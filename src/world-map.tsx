@@ -6,7 +6,7 @@ import {
   useZoomPanContext,
   ZoomableGroup,
 } from 'react-simple-maps'
-import { countries, countriesById, type Country } from './countries'
+import { countries, placesById, type Place } from './places'
 
 const WIDTH = 960
 const HEIGHT = 640
@@ -19,11 +19,6 @@ const dotCountries = countries.filter((country) => country.dot)
 const Dot = () => {
   const { k: zoom } = useZoomPanContext()
   return <circle r={DOT_RADIUS / zoom} />
-}
-
-export type Place = {
-  name: string
-  country?: Country
 }
 
 type WorldMapProps = {
@@ -55,20 +50,20 @@ export const WorldMap = ({ onHover }: WorldMapProps) => {
         >
           <Geographies geography="/world.json">
             {({ geographies }) =>
-              geographies.map((geo) => {
-                const country = countriesById.get(String(geo.id))
-                const name = country?.name ?? geo.properties?.name
-                return (
-                  <Geography key={geo.rsmKey} geography={geo} {...placeProps({ name, country })} />
-                )
-              })
+              geographies.map((geo) => (
+                <Geography
+                  key={geo.rsmKey}
+                  geography={geo}
+                  {...placeProps(placesById.get(String(geo.id))!)}
+                />
+              ))
             }
           </Geographies>
           {dotCountries.map((country) => (
             <Marker
               key={country.id}
               coordinates={country.position}
-              {...placeProps({ name: country.name, country })}
+              {...placeProps(country)}
             >
               <Dot />
             </Marker>

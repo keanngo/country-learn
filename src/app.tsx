@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { WorldMap, type Place } from './world-map'
+import type { Place } from './places'
+import { WorldMap } from './world-map'
 
 export const App = () => {
   const [hovered, setHovered] = useState<Place | null>(null)
@@ -9,12 +10,10 @@ export const App = () => {
       <WorldMap onHover={setHovered} />
       {hovered && (
         <div className="place-label">
-          {hovered.country && (
-            <span className={`fi fi-${hovered.country.code.toLowerCase()}`} />
-          )}
+          {hovered.code && <span className={`fi fi-${hovered.code.toLowerCase()}`} />}
           <div>
             <div>{hovered.name}</div>
-            {hovered.country && <small>{hovered.country.capital.join(', ')}</small>}
+            <small>{hovered.capital.join(', ')}</small>
           </div>
         </div>
       )}
