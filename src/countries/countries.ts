@@ -1,0 +1,21 @@
+import data from './countries.json'
+import positions from './countries-positions.json'
+
+export type Country = {
+  id: string
+  code: string
+  name: string
+  otherNames: string[]
+  capitals: { name: string; position: [number, number] }[]
+  continent: string
+  bounds: [west: number, south: number, east: number, north: number]
+  numberPosition: [number, number]
+}
+
+const positionsById = new Map(positions.map((position) => [position.id, position]))
+
+export const countries = data.map((country) => ({
+  ...country,
+  ...positionsById.get(country.id),
+})) as Country[]
+export const countriesById = new Map(countries.map((country) => [country.id, country]))

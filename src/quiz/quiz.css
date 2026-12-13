@@ -1,0 +1,84 @@
+.country.asked {
+  fill: #ec8f80;
+  stroke: #c62828;
+  stroke-width: 3;
+}
+
+.country.asked.current {
+  fill: #c62828;
+  stroke: #8e1414;
+}
+
+.country.asked.correct {
+  fill: #8cc08a;
+  stroke: #2e7d32;
+}
+
+.country.asked.correct.current {
+  fill: #2e7d32;
+  stroke: #14521a;
+}
+
+.country-number {
+  fill: #c62828;
+  font-size: 9px;
+  font-weight: 700;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.country-number.current {
+  fill: #8e1414;
+}
+
+.country-number.correct {
+  fill: #2e7d32;
+}
+
+.country-number circle {
+  stroke: #fff;
+}
+
+.country-number text {
+  fill: #fff;
+}
+
+.quiz-bar {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff;
+  white-space: nowrap;
+}
+
+.quiz-bar button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.quiz-bar input,
+.start-hint,
+.result {
+  box-sizing: border-box;
+  min-width: 280px;
+  text-align: center;
+}
+
+.result {
+  color: #c62828;
+}
+
+.result.right {
+  color: #2e7d32;
+}
+
+.start-hint,
+.progress {
+  color: #66757f;
+}

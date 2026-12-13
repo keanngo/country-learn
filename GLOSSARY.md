@@ -20,10 +20,10 @@ _Avoid_: Known, completed
 A **Country** that shares a land border with another. Countries separated by sea are not neighbours.
 _Avoid_: Nearby country
 
-**Run**:
-One attempt at the quiz: five countries are shown together, and all five answers are submitted at once.
-_Avoid_: Game, round, session
+**Quiz**:
+One attempt at naming countries: five countries are shown together, and all five answers are submitted at once.
+_Avoid_: Run, game, round, session
 
 **Score**:
-The number of countries named correctly in a **Run**.
+The number of countries named correctly in a **Quiz**.
 _Avoid_: Points, streak

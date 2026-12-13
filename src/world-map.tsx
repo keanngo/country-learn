@@ -1,5 +1,4 @@
-import { useRef, useState } from 'react'
-import { interpolateZoom } from 'd3-interpolate'
+import type { ReactNode } from 'react'
 import {
   ComposableMap,
   Geographies,
@@ -8,99 +7,65 @@ import {
   useZoomPanContext,
   ZoomableGroup,
 } from 'react-simple-maps'
-import type { GeoProjection } from 'd3-geo'
-import { countriesById, type Country } from './countries'
+import { countriesById, type Country } from './countries/countries'
+import { EDGE_SPACE, HEIGHT, MAP_BOTTOM, MIN_ZOOM, projection, WIDTH, type Camera } from './use-camera'
 
-const WIDTH = 960
-const HEIGHT = 640
-const MAP_BOTTOM = 930
-const EDGE_SPACE = 50
-const CENTER: [number, number] = [0, 44]
-const SCREEN_FILL = 0.75
-const MAX_CLICK_ZOOM = 40
-const CAMERA_PAN_MS = 1500
-const CAPITAL_TRIANGLE = '0,-4 3.5,2 -3.5,2'
+const CAPITAL_TRIANGLE = '0,-6 5.25,3 -5.25,3'
+const TRIANGLE_GROWTH = 0.15
 
 const CapitalTriangle = () => {
   const { k: zoom } = useZoomPanContext()
-  return <polygon points={CAPITAL_TRIANGLE} transform={`scale(${1 / zoom})`} />
-}
-
-const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max)
-
-const easeInOut = (progress: number) => progress * progress * (3 - 2 * progress)
-
-const getCountryView = ({ bounds }: Country, projection: GeoProjection) => {
-  const [west, south, east, north] = bounds
-  const [left, top] = projection([west, north])!
-  const [right, bottom] = projection([east, south])!
-  const fitZoom = Math.min(
-    (WIDTH * SCREEN_FILL) / (right - left),
-    (HEIGHT * SCREEN_FILL) / (bottom - top),
-  )
-  const zoom = clamp(fitZoom, 1, MAX_CLICK_ZOOM)
-  const halfWidth = WIDTH / 2 / zoom
-  const halfHeight = HEIGHT / 2 / zoom
-  const x = clamp((left + right) / 2, halfWidth - EDGE_SPACE, WIDTH + EDGE_SPACE - halfWidth)
-  const y = clamp((top + bottom) / 2, halfHeight, MAP_BOTTOM - halfHeight)
-  return { center: projection.invert!([x, y])!, zoom }
+  return <polygon points={CAPITAL_TRIANGLE} transform={`scale(${zoom ** (TRIANGLE_GROWTH - 1)})`} />
 }
 
 type WorldMapProps = {
+  camera: Camera
   hoveredCountry: Country | null
+  getCountryClassName: (country: Country) => string
   onHover: (country: Country | null) => void
+  onClick: (country: Country) => void
+  extraMarkers: ReactNode
 }
 
-export const WorldMap = ({ hoveredCountry, onHover }: WorldMapProps) => {
-  const [view, setView] = useState({ center: CENTER, zoom: 1 })
-
-  const [isCameraPanning, setIsCameraPanning] = useState(false)
-  const cameraPan = useRef(0)
-
-  const stopCameraPan = () => {
-    cancelAnimationFrame(cameraPan.current)
-    setIsCameraPanning(false)
-  }
-
-  const panCameraTo = (country: Country, projection: GeoProjection) => {
-    const toCamera = ({ center, zoom }: typeof view): [number, number, number] => {
-      const [x, y] = projection(center)!
-      return [x, y, WIDTH / zoom]
-    }
-    const getCamera = interpolateZoom(toCamera(view), toCamera(getCountryView(country, projection)))
-    const start = performance.now()
-
-    const moveCamera = (now: number) => {
-      const progress = clamp((now - start) / CAMERA_PAN_MS, 0, 1)
-      const [x, y, width] = getCamera(easeInOut(progress))
-      setView({ center: projection.invert!([x, y])!, zoom: Math.max(WIDTH / width, 1) })
-      if (progress < 1) cameraPan.current = requestAnimationFrame(moveCamera)
-      else setIsCameraPanning(false)
-    }
-    setIsCameraPanning(true)
-    cameraPan.current = requestAnimationFrame(moveCamera)
-  }
-
+export const WorldMap = ({
+  camera,
+  hoveredCountry,
+  getCountryClassName,
+  onHover,
+  onClick,
+  extraMarkers,
+}: WorldMapProps) => {
   const countryProps = (country: Country) => ({
-    className: 'country',
+    className: `country ${getCountryClassName(country)}`,
     'data-testid': country.code,
     onMouseEnter: () => onHover(country),
     onMouseLeave: () => onHover(null),
+    onClick: () => onClick(country),
+    onContextMenu: (event: React.MouseEvent) => {
+      event.preventDefault()
+      camera.snapTo(country)
+    },
   })
 
+  const hasClassName = (id: unknown) => {
+    const country = countriesById.get(String(id))
+    return country !== undefined && getCountryClassName(country) !== ''
+  }
+
   return (
-    <div className={isCameraPanning ? 'world-map camera-panning' : 'world-map'}>
-      <ComposableMap
-        width={WIDTH}
-        height={HEIGHT}
-        projection="geoMercator"
-        projectionConfig={{ center: CENTER }}
-      >
+    <div
+      className={camera.isPanning ? 'world-map camera-panning' : 'world-map'}
+      onMouseDownCapture={(event) => event.preventDefault()}
+    >
+      <ComposableMap width={WIDTH} height={HEIGHT} projection={projection}>
         <ZoomableGroup
-          center={view.center}
-          zoom={view.zoom}
-          onMoveStart={stopCameraPan}
-          onMoveEnd={({ coordinates, zoom }) => setView({ center: coordinates!, zoom: zoom! })}
+          center={camera.view.center}
+          zoom={camera.view.zoom}
+          onMoveStart={camera.stop}
+          onMoveEnd={({ coordinates, zoom }) =>
+            camera.setView({ center: coordinates!, zoom: zoom! })
+          }
+          minZoom={MIN_ZOOM}
           maxZoom={100}
           translateExtent={[
             [-EDGE_SPACE, 0],
@@ -108,25 +73,22 @@ export const WorldMap = ({ hoveredCountry, onHover }: WorldMapProps) => {
           ]}
         >
           <Geographies geography="/world.json">
-            {({ geographies, projection }) =>
-              geographies.map((geo) => {
-                const country = countriesById.get(String(geo.id))
-                return (
-                  <Geography
-                    key={geo.rsmKey}
-                    geography={geo}
-                    {...(country && countryProps(country))}
-                    onClick={() => country && panCameraTo(country, projection)}
-                    onContextMenu={(event) => {
-                      if (!country) return
-                      event.preventDefault()
-                      setView(getCountryView(country, projection))
-                    }}
-                  />
-                )
-              })
+            {({ geographies }) =>
+              geographies
+                .toSorted((a, b) => Number(hasClassName(a.id)) - Number(hasClassName(b.id)))
+                .map((geo) => {
+                  const country = countriesById.get(String(geo.id))
+                  return (
+                    <Geography
+                      key={geo.rsmKey}
+                      geography={geo}
+                      {...(country && countryProps(country))}
+                    />
+                  )
+                })
             }
           </Geographies>
+          {extraMarkers}
           {hoveredCountry?.capitals.map((capital) => (
             <Marker key={capital.name} className="capital" coordinates={capital.position}>
               <CapitalTriangle />

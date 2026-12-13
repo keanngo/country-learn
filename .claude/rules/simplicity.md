@@ -16,6 +16,7 @@ Follow the official docs and common online examples before inventing a structure
 - **Map:** follow https://www.react-simple-maps.io/docs/getting-started/. Nest `ComposableMap` > `ZoomableGroup` > `Geographies` > `Geography`, and serve the map file from `public/`.
 - **Folders:** follow https://www.robinwieruch.de/react-folder-structure/.
   - Start with a few files directly in `src/`. Split a component out when it is reused or its file gets hard to read.
+  - Quiz files go in `src/quiz/`. The map and camera files do not import from it.
   - Add `components/`, `hooks/` or `utils/` only when there is something to put in them. No `features/` folder until `components/` is crowded.
   - Name files in kebab-case, such as `side-panel.tsx`. Nest at most two levels deep.
 

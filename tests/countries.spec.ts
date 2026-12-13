@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test'
-import countries from '../src/data/countries.json' with { type: 'json' }
+import countries from '../src/countries/countries.json' with { type: 'json' }
 
 // Finds a spot on screen where the mouse would touch the country, and not the sea between its islands.
 const findLand = (shape: Locator) =>
@@ -51,3 +51,59 @@ for (const { code, name, capitals } of countries) {
     await expect(page.locator('.capital')).toHaveCount(capitals.length)
   })
 }
+
+test('a quiz', async ({ page }) => {
+  // Makes the quiz pick the first five countries: Afghanistan, Albania, Algeria, Andorra and Angola.
+  await page.addInitScript(() => (Math.random = () => 0))
+  await page.goto('/')
+  const map = page.locator('.world-map')
+  const input = page.getByLabel('Country name')
+  const previous = page.getByLabel('Previous country')
+  const next = page.getByLabel('Next country')
+
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(page.locator('.country-number')).toHaveCount(5)
+  await expect(page.locator('.progress')).toHaveText('Map')
+  await expect(input).toHaveCount(0)
+  await next.click()
+  await expect(page.locator('.progress')).toHaveText('1 of 5')
+  await expect(map).not.toHaveClass(/camera-panning/)
+  await expect(previous).toBeDisabled()
+
+  const land = await findLand(page.getByTestId('AF'))
+  await page.mouse.move(land!.x, land!.y)
+  await expect(page.getByTestId('AF')).toHaveCSS('pointer-events', 'auto')
+  await expect(page.locator('.country-label')).toHaveCount(0)
+  await expect(page.locator('.capital')).toHaveCount(1)
+  const neighbourLand = await findLand(page.getByTestId('PK'))
+  await page.mouse.move(neighbourLand!.x, neighbourLand!.y)
+  await expect(page.locator('.country-label')).toContainText('Pakistan')
+
+  await input.fill('Afghanistan')
+  await input.press('Enter')
+  await expect(input).toHaveValue('')
+  await input.fill('Albenia')
+  await next.click()
+  await input.fill('Nigeria')
+  await input.press('ArrowLeft')
+  await expect(input).toHaveValue('Albenia')
+  await input.press('ArrowRight')
+  await expect(input).toHaveValue('Nigeria')
+  await input.press('ArrowRight')
+  await input.press('ArrowRight')
+  await expect(page.locator('.progress')).toHaveText('5 of 5')
+  await expect(next).toBeDisabled()
+  await input.press('Enter')
+
+  await expect(page.locator('.score')).toHaveText('2 out of 5')
+  await expect(page.locator('.country.correct')).toHaveCount(2)
+  await expect(page.locator('.result')).toHaveText('✗ No answer → Angola')
+  await previous.click()
+  await previous.click()
+  await expect(page.locator('.result')).toHaveText('✗ Nigeria → Algeria')
+  await previous.click()
+  await expect(page.locator('.result')).toHaveText('✓ Albenia → Albania')
+
+  await page.getByRole('button', { name: 'Back to map' }).click()
+  await expect(page.getByRole('button', { name: 'Start quiz' })).toBeVisible()
+})

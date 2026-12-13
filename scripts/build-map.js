@@ -50,7 +50,7 @@ const countries = shapes
   .sort((a, b) => a.properties.name.localeCompare(b.properties.name))
 
 // Ids are official ISO country numbers. Kosovo doesn't have one, so it gets its unofficial code, XK.
-// This must match Kosovo's id in src/data/countries.json.
+// This must match Kosovo's id in src/countries/countries.json.
 countries.find((country) => country.properties.name === 'Kosovo').id = 'XK'
 
 // One entry per line keeps the file readable.

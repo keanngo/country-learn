@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-`npm test` clicks and hovers all 197 countries in Chrome, which needs to be installed.
+`npm test` clicks and hovers all 197 countries and plays one quiz in Chrome, which needs to be installed.
 
 ## Data
 
@@ -20,9 +20,9 @@ npm run build-map
 npm run build-countries
 ```
 
-`build-map` goes first because `build-countries` reads the map shapes to work out each country's `bounds`, the area the map zooms to when you click it.
+`build-map` goes first because `build-countries` reads the map shapes to work out the positions in `src/countries/countries-positions.json`: the area the map zooms to when you click a country, and where the quiz puts its number.
 
 - **Map shapes** (`public/world.json`): [world-atlas](https://github.com/topojson/world-atlas) 2.0.2, built from [Natural Earth](https://www.naturalearthdata.com). Made by `npm run build-map`.
-- **Country details** (`src/data/countries.json`): [world-countries](https://github.com/mledoze/countries) 5.1.0, under the [ODbL license](https://opendatacommons.org/licenses/odbl/1-0/). The original is `countries.raw.json`. Made by `npm run build-countries`.
+- **Country details** (`src/countries/countries.json`): [world-countries](https://github.com/mledoze/countries) 5.1.0, under the [ODbL license](https://opendatacommons.org/licenses/odbl/1-0/). The original is `countries.raw.json`. Made by `npm run build-countries`.
 - **Capital positions**: [Natural Earth](https://www.naturalearthdata.com) populated places 5.1.2. Added by `npm run build-countries`.
 - **Flags**: [flag-icons](https://github.com/lipis/flag-icons).

@@ -4,6 +4,20 @@ body {
   color: #26343d;
 }
 
+button,
+input {
+  padding: 8px 12px;
+  border: 1px solid #c3ccd1;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
 .world-map {
   height: 100vh;
   background: #e3eef3;
@@ -64,4 +78,10 @@ body {
 
 .country-label small {
   color: #66757f;
+}
+
+.full-map-button {
+  position: fixed;
+  top: 16px;
+  right: 16px;
 }
