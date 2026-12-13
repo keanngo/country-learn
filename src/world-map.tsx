@@ -1,4 +1,3 @@
-import { useState, type MouseEvent } from 'react'
 import {
   ComposableMap,
   Geographies,
@@ -10,7 +9,9 @@ import {
 import { countries, countriesById, type Country } from './countries'
 
 const WIDTH = 960
-const HEIGHT = 480
+const HEIGHT = 640
+const MAP_BOTTOM = 930
+const CENTER: [number, number] = [0, 44]
 const DOT_RADIUS = 2.7
 
 const dotCountries = countries.filter((country) => country.dot)
@@ -20,33 +21,36 @@ const Dot = () => {
   return <circle r={DOT_RADIUS / zoom} />
 }
 
-type WorldMapProps = {
-  selected: Country | null
-  onSelect: (country: Country, clickX: number) => void
-  onSeaClick: () => void
+export type Place = {
+  name: string
+  country?: Country
 }
 
-export const WorldMap = ({ selected, onSelect, onSeaClick }: WorldMapProps) => {
-  const [hoveredName, setHoveredName] = useState('')
+type WorldMapProps = {
+  onHover: (place: Place | null) => void
+}
 
-  const placeProps = (name: string, country?: Country) => ({
-    className: country && country === selected ? 'place selected' : 'place',
-    onMouseEnter: () => setHoveredName(name),
-    onMouseLeave: () => setHoveredName(''),
-    onClick: (event: MouseEvent) => {
-      event.stopPropagation()
-      if (country) onSelect(country, event.clientX)
-    },
+export const WorldMap = ({ onHover }: WorldMapProps) => {
+  const placeProps = (place: Place) => ({
+    className: 'place',
+    onMouseEnter: () => onHover(place),
+    onMouseLeave: () => onHover(null),
   })
 
   return (
-    <div className="world-map" onClick={onSeaClick}>
-      <ComposableMap width={WIDTH} height={HEIGHT}>
+    <div className="world-map">
+      <ComposableMap
+        width={WIDTH}
+        height={HEIGHT}
+        projection="geoMercator"
+        projectionConfig={{ center: CENTER }}
+      >
         <ZoomableGroup
+          center={CENTER}
           maxZoom={20}
           translateExtent={[
             [0, 0],
-            [WIDTH, HEIGHT],
+            [WIDTH, MAP_BOTTOM],
           ]}
         >
           <Geographies geography="/world.json">
@@ -54,7 +58,9 @@ export const WorldMap = ({ selected, onSelect, onSeaClick }: WorldMapProps) => {
               geographies.map((geo) => {
                 const country = countriesById.get(String(geo.id))
                 const name = country?.name ?? geo.properties?.name
-                return <Geography key={geo.rsmKey} geography={geo} {...placeProps(name, country)} />
+                return (
+                  <Geography key={geo.rsmKey} geography={geo} {...placeProps({ name, country })} />
+                )
               })
             }
           </Geographies>
@@ -62,14 +68,13 @@ export const WorldMap = ({ selected, onSelect, onSeaClick }: WorldMapProps) => {
             <Marker
               key={country.id}
               coordinates={country.position}
-              {...placeProps(country.name, country)}
+              {...placeProps({ name: country.name, country })}
             >
               <Dot />
             </Marker>
           ))}
         </ZoomableGroup>
       </ComposableMap>
-      {hoveredName && <div className="hovered-name">{hoveredName}</div>}
     </div>
   )
 }

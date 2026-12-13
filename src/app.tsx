@@ -1,31 +1,23 @@
-import { useEffect, useState } from 'react'
-import type { Country } from './countries'
-import { SidePanel } from './side-panel'
-import { WorldMap } from './world-map'
+import { useState } from 'react'
+import { WorldMap, type Place } from './world-map'
 
 export const App = () => {
-  const [selected, setSelected] = useState<Country | null>(null)
-  const [panelSide, setPanelSide] = useState<'left' | 'right'>('right')
-
-  const close = () => setSelected(null)
-
-  const select = (country: Country, clickX: number) => {
-    setSelected(country)
-    setPanelSide(clickX > window.innerWidth / 2 ? 'left' : 'right')
-  }
-
-  useEffect(() => {
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') close()
-    }
-    window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [])
+  const [hovered, setHovered] = useState<Place | null>(null)
 
   return (
     <>
-      <WorldMap selected={selected} onSelect={select} onSeaClick={close} />
-      {selected && <SidePanel country={selected} side={panelSide} onClose={close} />}
+      <WorldMap onHover={setHovered} />
+      {hovered && (
+        <div className="place-label">
+          {hovered.country && (
+            <span className={`fi fi-${hovered.country.code.toLowerCase()}`} />
+          )}
+          <div>
+            <div>{hovered.name}</div>
+            {hovered.country && <small>{hovered.country.capital.join(', ')}</small>}
+          </div>
+        </div>
+      )}
     </>
   )
 }

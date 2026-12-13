@@ -33,62 +33,25 @@ body {
   fill: #e5b567;
 }
 
-.place.selected,
-.place.selected circle {
-  fill: #d98236;
-}
-
-.hovered-name {
+.place-label {
   position: fixed;
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 8px 16px;
   border-radius: 8px;
   background: #fff;
+  white-space: nowrap;
   pointer-events: none;
 }
 
-.side-panel {
-  position: fixed;
-  top: 16px;
-  bottom: 16px;
-  width: 240px;
-  padding: 24px;
-  border-radius: 8px;
-  background: #fff;
+.place-label .fi {
+  font-size: 32px;
 }
 
-.side-panel.left {
-  left: 16px;
-}
-
-.side-panel.right {
-  right: 16px;
-}
-
-.side-panel button {
-  display: block;
-  margin-left: auto;
-  border: 0;
-  background: none;
-  font-size: 24px;
-  cursor: pointer;
-}
-
-.side-panel .flag {
-  font-size: 96px;
-}
-
-.side-panel h1 {
-  font-size: 24px;
-}
-
-.side-panel dt {
+.place-label small {
   color: #66757f;
-  font-size: 14px;
-}
-
-.side-panel dd {
-  margin: 0 0 16px;
 }

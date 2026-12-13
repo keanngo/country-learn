@@ -21,7 +21,7 @@ A **Country** or **Territory** that shares a land border with another. Places se
 _Avoid_: Nearby country
 
 **Run**:
-One attempt at the quiz, from the first place shown until the first wrong answer or until every place is named.
+One attempt at the quiz: five places are shown together, and all five answers are submitted at once.
 _Avoid_: Game, round, session
 
 **Score**:
