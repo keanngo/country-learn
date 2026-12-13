@@ -15,7 +15,8 @@ body {
   height: 100%;
 }
 
-.place {
+.rsm-geography,
+.country {
   fill: #c3cbb8;
   stroke: #fff;
   stroke-width: 0.5;
@@ -23,17 +24,17 @@ body {
   outline: none;
 }
 
-.place circle {
+.country circle {
   fill: #7d8f74;
   vector-effect: non-scaling-stroke;
 }
 
-.place:hover,
-.place:hover circle {
+.country:hover,
+.country:hover circle {
   fill: #e5b567;
 }
 
-.place-label {
+.country-label {
   position: fixed;
   top: 16px;
   left: 50%;
@@ -48,10 +49,10 @@ body {
   pointer-events: none;
 }
 
-.place-label .fi {
+.country-label .fi {
   font-size: 32px;
 }
 
-.place-label small {
+.country-label small {
   color: #66757f;
 }

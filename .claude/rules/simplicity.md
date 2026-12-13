@@ -21,10 +21,12 @@ Follow the official docs and common online examples before inventing a structure
 
 ## README
 
-Keep it to three short parts: one sentence on what the app is, how to run it, and how to deploy it. No feature list.
+Keep it to four short parts: one sentence on what the app is, how to run it, where the data came from, and how to deploy it. No feature list.
 
 Hosting will be Cloudflare, set up later. Leave out the deploy part until then, and make it one command, `npm run deploy`.
 
 ## Git
+
+Only commit or push when the user tells you to. Approval covers that one time, not later changes.
 
 Commit straight to `main`. No branches or pull requests.
