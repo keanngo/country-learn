@@ -28,6 +28,10 @@ body {
   fill: #e5b567;
 }
 
+.camera-panning .country {
+  pointer-events: none;
+}
+
 .capital {
   fill: #b5442e;
   stroke: #fff;

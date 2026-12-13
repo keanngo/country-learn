@@ -6,7 +6,7 @@ export type Country = {
   name: string
   capitals: { name: string; position: [number, number] }[]
   continent: string
-  position: [number, number]
+  bounds: [west: number, south: number, east: number, north: number]
 }
 
 export const countries = data as Country[]

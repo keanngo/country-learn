@@ -1,6 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs'
+import { feature } from 'topojson-client'
 
 const rawCountries = JSON.parse(readFileSync('src/data/countries.raw.json', 'utf8'))
+const worldMap = JSON.parse(readFileSync('public/world.json', 'utf8'))
+const shapesGeojson = feature(worldMap, worldMap.objects.countries).features
 
 // Natural Earth's list of cities, used for the capital positions.
 const response = await fetch('https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_10m_populated_places_simple.geojson')
@@ -33,20 +36,19 @@ const capitalPositions = {
   Yaren: [166.92, -0.55],
 }
 
-// The raw positions for these are in open sea, so they are moved to the largest island.
-const positions = {
-  Bahamas: [-78.04, 24.7],
-  'Cape Verde': [-23.64, 15.08],
-  Fiji: [177.97, -17.82],
-  Maldives: [73.5, 4.2],
-  'Marshall Islands': [171.19, 7.11],
-  'São Tomé and Príncipe': [6.61, 0.24],
-  Seychelles: [55.48, -4.66],
-  Tonga: [-175.22, -21.17],
-  'Trinidad and Tobago': [-61.29, 10.42],
-  Tuvalu: [179.2, -8.53],
-  Vanuatu: [166.85, -15.23],
+// Written as [west, south, east, north].
+// Russia and Fiji cross the edge of the map, Kiribati is spread over the Pacific, and Malaysia has two far-apart halves.
+// The United States includes Alaska.
+const customBounds = {
+  Fiji: [176.8, -19.2, 180, -16.1],
+  Kiribati: [172.8, -2.7, 177, 3.4],
+  Malaysia: [99.6, 0.8, 119.3, 7.4],
+  Russia: [27.3, 41.2, 180, 77.7],
+  'United States': [-168.1, 24.5, -67, 71.4],
 }
+
+// Islands further than this from the main land are left out, such as Hawaii. In degrees.
+const MAX_GAP = 3
 
 // The raw data groups North and South America together as "Americas".
 const getContinent = ({ region, subregion }) => {
@@ -68,6 +70,40 @@ const getCapital = (name, code) => {
   return { name, position: getPosition(city.latitude, city.longitude) }
 }
 
+const getBox = ([outline]) => {
+  const longitudes = outline.map(([longitude]) => longitude)
+  const latitudes = outline.map(([, latitude]) => latitude)
+  return [Math.min(...longitudes), Math.min(...latitudes), Math.max(...longitudes), Math.max(...latitudes)]
+}
+
+const getSize = ([west, south, east, north]) => (east - west) * (north - south)
+
+const isNear = (a, b) =>
+  Math.max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]) <= MAX_GAP
+
+const joinBoxes = (a, b) => [
+  Math.min(a[0], b[0]),
+  Math.min(a[1], b[1]),
+  Math.max(a[2], b[2]),
+  Math.max(a[3], b[3]),
+]
+
+// Starts from the biggest piece of land, then keeps adding land near it.
+const getBounds = (id) => {
+  let boxes = shapesGeojson
+    .filter((shape) => shape.id === id)
+    .flatMap(({ geometry }) => (geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates))
+    .map(getBox)
+    .sort((a, b) => getSize(b) - getSize(a))
+  let bounds = boxes.shift()
+  while (boxes.some((box) => isNear(bounds, box))) {
+    const nearBoxes = boxes.filter((box) => isNear(bounds, box))
+    boxes = boxes.filter((box) => !nearBoxes.includes(box))
+    bounds = nearBoxes.reduce(joinBoxes, bounds)
+  }
+  return bounds.map((value) => Number(value.toFixed(2)))
+}
+
 const countries = rawCountries
   .filter((country) => country.unMember || extraCountries.includes(country.name.common))
   .map((country) => {
@@ -80,7 +116,7 @@ const countries = rawCountries
       name,
       capitals: (capitalNames[name] ?? country.capital).map((capital) => getCapital(capital, country.cca2)),
       continent: getContinent(country),
-      position: positions[name] ?? getPosition(...country.latlng),
+      bounds: customBounds[name] ?? getBounds(id),
     }
   })
   .sort((a, b) => a.name.localeCompare(b.name))
