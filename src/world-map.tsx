@@ -83,6 +83,7 @@ export const WorldMap = ({ hoveredCountry, onHover }: WorldMapProps) => {
 
   const countryProps = (country: Country) => ({
     className: 'country',
+    'data-testid': country.code,
     onMouseEnter: () => onHover(country),
     onMouseLeave: () => onHover(null),
   })
@@ -116,6 +117,11 @@ export const WorldMap = ({ hoveredCountry, onHover }: WorldMapProps) => {
                     geography={geo}
                     {...(country && countryProps(country))}
                     onClick={() => country && panCameraTo(country, projection)}
+                    onContextMenu={(event) => {
+                      if (!country) return
+                      event.preventDefault()
+                      setView(getCountryView(country, projection))
+                    }}
                   />
                 )
               })

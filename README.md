@@ -9,6 +9,8 @@ npm install
 npm run dev
 ```
 
+`npm test` clicks and hovers all 197 countries in Chrome, which needs to be installed.
+
 ## Data
 
 The data files are saved in git, so you only rebuild them to change the map or country details. Run both, in this order:
