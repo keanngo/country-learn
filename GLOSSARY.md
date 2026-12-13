@@ -15,3 +15,15 @@ _Avoid_: Other place, dependency, region
 **Learned**:
 A **Country** is learned when you can name it from seeing its location on the map.
 _Avoid_: Known, completed
+
+**Neighbour**:
+A **Country** or **Territory** that shares a land border with another. Places separated by sea are not neighbours.
+_Avoid_: Nearby country
+
+**Run**:
+One attempt at the quiz, from the first place shown until the first wrong answer or until every place is named.
+_Avoid_: Game, round, session
+
+**Score**:
+The number of places named correctly in a **Run**.
+_Avoid_: Points, streak
