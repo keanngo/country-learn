@@ -4,10 +4,9 @@ export type Country = {
   id: string
   code: string
   name: string
-  capital: string[]
+  capitals: { name: string; position: [number, number] }[]
   continent: string
   position: [number, number]
-  dot?: boolean
 }
 
 export const countries = data as Country[]

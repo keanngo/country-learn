@@ -2,14 +2,35 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 const rawCountries = JSON.parse(readFileSync('src/data/countries.raw.json', 'utf8'))
 
+// Natural Earth's list of cities, used for the capital positions.
+const response = await fetch('https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_10m_populated_places_simple.geojson')
+const cities = (await response.json()).features.map((city) => city.properties)
+
 // The 197 countries are the UN members plus these four.
 const extraCountries = ['Vatican City', 'Palestine', 'Taiwan', 'Kosovo']
 
 // The raw data lists only one capital for these.
-const capitals = {
+const capitalNames = {
   Bolivia: ['Sucre', 'La Paz'],
   Eswatini: ['Mbabane', 'Lobamba'],
   'Sri Lanka': ['Sri Jayawardenepura Kotte', 'Colombo'],
+}
+
+// The city list is missing these, spells them differently, or has two with the same name.
+const capitalPositions = {
+  'Andorra la Vella': [1.52, 42.51],
+  Bogotá: [-74.09, 4.6],
+  'City of San Marino': [12.44, 43.94],
+  Copenhagen: [12.56, 55.68],
+  Ngerulmud: [134.62, 7.5],
+  Niamey: [2.11, 13.52],
+  'Port of Spain': [-61.52, 10.65],
+  Pristina: [21.17, 42.67],
+  "Sana'a": [44.2, 15.36],
+  'South Tarawa': [173.02, 1.34],
+  "St. George's": [-61.74, 12.05],
+  'Ulan Bator': [106.91, 47.92],
+  Yaren: [166.92, -0.55],
 }
 
 // The raw positions for these are in open sea, so they are moved to the largest island.
@@ -23,19 +44,9 @@ const positions = {
   Seychelles: [55.48, -4.66],
   Tonga: [-175.22, -21.17],
   'Trinidad and Tobago': [-61.29, 10.42],
+  Tuvalu: [179.2, -8.53],
   Vanuatu: [166.85, -15.23],
 }
-
-// Countries too small to see on the world map get a dot.
-const dots = [
-  'Andorra', 'Antigua and Barbuda', 'Bahamas', 'Bahrain', 'Barbados', 'Brunei', 'Cape Verde',
-  'Comoros', 'Cyprus', 'Dominica', 'Fiji', 'Gambia', 'Grenada', 'Jamaica', 'Kiribati', 'Kosovo',
-  'Lebanon', 'Liechtenstein', 'Luxembourg', 'Maldives', 'Malta', 'Marshall Islands', 'Mauritius',
-  'Micronesia', 'Monaco', 'Montenegro', 'Nauru', 'Palau', 'Palestine', 'Qatar',
-  'Saint Kitts and Nevis', 'Saint Lucia', 'Saint Vincent and the Grenadines', 'Samoa',
-  'San Marino', 'São Tomé and Príncipe', 'Seychelles', 'Singapore', 'Solomon Islands',
-  'Timor-Leste', 'Tonga', 'Trinidad and Tobago', 'Tuvalu', 'Vanuatu', 'Vatican City',
-]
 
 // The raw data groups North and South America together as "Americas".
 const getContinent = ({ region, subregion }) => {
@@ -43,25 +54,33 @@ const getContinent = ({ region, subregion }) => {
   return subregion === 'South America' ? 'South America' : 'North America'
 }
 
-// The raw data stores latitude first, but the map needs longitude first.
-const getPosition = ([latitude, longitude]) => [
+// The map needs longitude first.
+const getPosition = (latitude, longitude) => [
   Number(longitude.toFixed(2)),
   Number(latitude.toFixed(2)),
 ]
+
+const getCapital = (name, code) => {
+  if (capitalPositions[name]) return { name, position: capitalPositions[name] }
+  const city = cities.find(
+    (city) => city.iso_a2 === code && [city.name, city.nameascii, city.namealt].includes(name),
+  )
+  return { name, position: getPosition(city.latitude, city.longitude) }
+}
 
 const countries = rawCountries
   .filter((country) => country.unMember || extraCountries.includes(country.name.common))
   .map((country) => {
     const name = country.name.common
+    // Kosovo has no official ISO number. This must match its id in scripts/build-map.js.
+    const id = name === 'Kosovo' ? 'XK' : country.ccn3
     return {
-      // Kosovo has no official ISO number. This must match its id in scripts/build-map.js.
-      id: name === 'Kosovo' ? 'XK' : country.ccn3,
+      id,
       code: country.cca2,
       name,
-      capital: capitals[name] ?? country.capital,
+      capitals: (capitalNames[name] ?? country.capital).map((capital) => getCapital(capital, country.cca2)),
       continent: getContinent(country),
-      position: positions[name] ?? getPosition(country.latlng),
-      ...(dots.includes(name) && { dot: true }),
+      position: positions[name] ?? getPosition(...country.latlng),
     }
   })
   .sort((a, b) => a.name.localeCompare(b.name))

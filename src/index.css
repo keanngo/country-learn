@@ -24,14 +24,19 @@ body {
   outline: none;
 }
 
-.country circle {
-  fill: #7d8f74;
-  vector-effect: non-scaling-stroke;
+.country:hover {
+  fill: #e5b567;
 }
 
-.country:hover,
-.country:hover circle {
-  fill: #e5b567;
+.capital {
+  fill: #b5442e;
+  stroke: #fff;
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.capital polygon {
+  vector-effect: non-scaling-stroke;
 }
 
 .country-label {

@@ -6,26 +6,25 @@ import {
   useZoomPanContext,
   ZoomableGroup,
 } from 'react-simple-maps'
-import { countries, countriesById, type Country } from './countries'
+import { countriesById, type Country } from './countries'
 
 const WIDTH = 960
 const HEIGHT = 640
 const MAP_BOTTOM = 930
 const CENTER: [number, number] = [0, 44]
-const DOT_RADIUS = 2.7
+const CAPITAL_TRIANGLE = '0,-4 3.5,2 -3.5,2'
 
-const dotCountries = countries.filter((country) => country.dot)
-
-const Dot = () => {
+const CapitalTriangle = () => {
   const { k: zoom } = useZoomPanContext()
-  return <circle r={DOT_RADIUS / zoom} />
+  return <polygon points={CAPITAL_TRIANGLE} transform={`scale(${1 / zoom})`} />
 }
 
 type WorldMapProps = {
+  hoveredCountry: Country | null
   onHover: (country: Country | null) => void
 }
 
-export const WorldMap = ({ onHover }: WorldMapProps) => {
+export const WorldMap = ({ hoveredCountry, onHover }: WorldMapProps) => {
   const countryProps = (country: Country) => ({
     className: 'country',
     onMouseEnter: () => onHover(country),
@@ -42,7 +41,7 @@ export const WorldMap = ({ onHover }: WorldMapProps) => {
       >
         <ZoomableGroup
           center={CENTER}
-          maxZoom={20}
+          maxZoom={100}
           translateExtent={[
             [0, 0],
             [WIDTH, MAP_BOTTOM],
@@ -62,13 +61,9 @@ export const WorldMap = ({ onHover }: WorldMapProps) => {
               })
             }
           </Geographies>
-          {dotCountries.map((country) => (
-            <Marker
-              key={country.id}
-              coordinates={country.position}
-              {...countryProps(country)}
-            >
-              <Dot />
+          {hoveredCountry?.capitals.map((capital) => (
+            <Marker key={capital.name} className="capital" coordinates={capital.position}>
+              <CapitalTriangle />
             </Marker>
           ))}
         </ZoomableGroup>
