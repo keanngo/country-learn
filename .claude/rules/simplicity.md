@@ -1,0 +1,30 @@
+# Keep it simple
+
+Write code a person can read top to bottom. Build the bare minimum that works, then stop.
+
+## Code
+
+- Build only what was asked for. No extra options, abstractions or handling for cases that can't happen.
+- Prefer clear names and short functions over comments.
+- No TODO comments, and no comments explaining why a choice was made.
+- Add a dependency only when it replaces code that would be hard to write well.
+
+## Patterns
+
+Follow the official docs and common online examples before inventing a structure.
+
+- **Map:** follow https://www.react-simple-maps.io/docs/getting-started/. Nest `ComposableMap` > `ZoomableGroup` > `Geographies` > `Geography`, and serve the map file from `public/`.
+- **Folders:** follow https://www.robinwieruch.de/react-folder-structure/.
+  - Start with a few files directly in `src/`. Split a component out when it is reused or its file gets hard to read.
+  - Add `components/`, `hooks/` or `utils/` only when there is something to put in them. No `features/` folder until `components/` is crowded.
+  - Name files in kebab-case, such as `side-panel.tsx`. Nest at most two levels deep.
+
+## README
+
+Keep it to three short parts: one sentence on what the app is, how to run it, and how to deploy it. No feature list.
+
+Hosting will be Cloudflare, set up later. Leave out the deploy part until then, and make it one command, `npm run deploy`.
+
+## Git
+
+Commit straight to `main`. No branches or pull requests.
