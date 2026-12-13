@@ -9,7 +9,7 @@ One of the 197 places this project sets out to teach: the 193 UN members plus Va
 _Avoid_: Nation, state
 
 **Territory**:
-Any named place on the map that is not a **Country**, such as Hong Kong, Greenland or Antarctica. The word makes no claim about political status.
+Land on the map that is not a **Country**, such as Hong Kong, Greenland or Antarctica. Drawn on the map, but not taught. The word makes no claim about political status.
 _Avoid_: Other place, dependency, region
 
 **Learned**:
@@ -17,13 +17,13 @@ A **Country** is learned when you can name it from seeing its location on the ma
 _Avoid_: Known, completed
 
 **Neighbour**:
-A **Country** or **Territory** that shares a land border with another. Places separated by sea are not neighbours.
+A **Country** that shares a land border with another. Countries separated by sea are not neighbours.
 _Avoid_: Nearby country
 
 **Run**:
-One attempt at the quiz: five places are shown together, and all five answers are submitted at once.
+One attempt at the quiz: five countries are shown together, and all five answers are submitted at once.
 _Avoid_: Game, round, session
 
 **Score**:
-The number of places named correctly in a **Run**.
+The number of countries named correctly in a **Run**.
 _Avoid_: Points, streak
