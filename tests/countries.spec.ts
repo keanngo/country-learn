@@ -52,6 +52,26 @@ for (const { code, name, capitals } of countries) {
   })
 }
 
+test('Show labels shows every name', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByLabel('Show labels')).toBeChecked()
+  const names = countries.map((country) => country.name)
+
+  for (const continent of [...new Set(countries.map((country) => country.continent)), '']) {
+    await page.getByLabel('Continent').selectOption(continent)
+    await expect(page.locator('.country-name')).toHaveText(names)
+  }
+
+  await page.getByLabel('Show labels').uncheck()
+  await expect(page.locator('.country-name')).toHaveCount(0)
+  await page.getByLabel('Show labels').check()
+
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(page.locator('.country-name')).toHaveCount(0)
+  await expect(page.getByLabel('Show labels')).toBeDisabled()
+  await expect(page.getByLabel('Continent')).toBeDisabled()
+})
+
 test('a quiz', async ({ page }) => {
   // Makes the quiz pick the first five countries: Afghanistan, Albania, Algeria, Andorra and Angola.
   await page.addInitScript(() => (Math.random = () => 0))

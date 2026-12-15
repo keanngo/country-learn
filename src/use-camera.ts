@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { geoMercator } from 'd3-geo'
 import { interpolateZoom } from 'd3-interpolate'
-import type { Country } from './countries/countries'
+import type { Box, Country } from './countries/countries'
 
 export const WIDTH = 960
 export const HEIGHT = 640
@@ -30,8 +30,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(Math.max(val
 
 const easeInOut = (progress: number) => progress * progress * (3 - 2 * progress)
 
-const getCountryView = ({ bounds }: Country): View => {
-  const [west, south, east, north] = bounds
+const getView = ([west, south, east, north]: Box): View => {
   const [left, top] = projection([west, north])!
   const [right, bottom] = projection([east, south])!
   const fitZoom = Math.min(
@@ -83,9 +82,10 @@ export const useCamera = () => {
     setView,
     isPanning,
     stop,
-    panTo: (country: Country) => pan(getCountryView(country)),
+    panTo: (country: Country) => pan(getView(country.bounds)),
+    panToBox: (box: Box) => pan(getView(box)),
     panToWorld: () => pan(WORLD_VIEW),
-    snapTo: (country: Country) => setView(getCountryView(country)),
+    snapTo: (country: Country) => setView(getView(country.bounds)),
   }
 }
 

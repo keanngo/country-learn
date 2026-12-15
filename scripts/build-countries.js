@@ -175,6 +175,30 @@ const getNumberPosition = (id, [west, south, east, north]) => {
   return getPosition(latitude, longitude)
 }
 
+// ---------- Continent boxes: the area the continent dropdown pans to ----------
+
+// Written as [west, south, east, north].
+// Europe stops at the Urals, and Europe and North America leave out the Arctic islands. Oceania leaves out Samoa and Tonga, across the edge of the map.
+const continentLimits = {
+  Europe: [-180, -90, 60, 72],
+  'North America': [-180, -90, 180, 72],
+  Oceania: [110, -90, 180, 90],
+}
+
+const clipBox = (box, limits = [-180, -90, 180, 90]) => [
+  Math.max(box[0], limits[0]),
+  Math.max(box[1], limits[1]),
+  Math.min(box[2], limits[2]),
+  Math.min(box[3], limits[3]),
+]
+
+const getContinentBox = (name, countries, positions) =>
+  countries
+    .filter((country) => country.continent === name)
+    .map((country) => clipBox(positions.find(({ id }) => id === country.id).bounds, continentLimits[name]))
+    .filter(([west, south, east, north]) => west < east && south < north)
+    .reduce(joinBoxes)
+
 // ---------- Build the files ----------
 
 const countries = rawCountries
@@ -195,6 +219,10 @@ const positions = countries.map(({ id, name }) => {
   return { id, bounds, numberPosition }
 })
 
+const continents = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'].map(
+  (name) => ({ name, bounds: getContinentBox(name, countries, positions) }),
+)
+
 const writeOnePerLine = (path, items) => {
   const lines = items.map((item) => `  ${JSON.stringify(item)}`).join(',\n')
   writeFileSync(path, `[\n${lines}\n]\n`)
@@ -202,3 +230,4 @@ const writeOnePerLine = (path, items) => {
 
 writeOnePerLine('src/countries/countries.json', countries)
 writeOnePerLine('src/countries/countries-positions.json', positions)
+writeOnePerLine('src/countries/continents.json', continents)

@@ -1,5 +1,10 @@
 import data from './countries.json'
 import positions from './countries-positions.json'
+import continentData from './continents.json'
+
+export type Box = [west: number, south: number, east: number, north: number]
+
+export type Continent = 'Africa' | 'Asia' | 'Europe' | 'North America' | 'South America' | 'Oceania'
 
 export type Country = {
   id: string
@@ -7,8 +12,8 @@ export type Country = {
   name: string
   otherNames: string[]
   capitals: { name: string; position: [number, number] }[]
-  continent: string
-  bounds: [west: number, south: number, east: number, north: number]
+  continent: Continent
+  bounds: Box
   numberPosition: [number, number]
 }
 
@@ -19,3 +24,5 @@ export const countries = data.map((country) => ({
   ...positionsById.get(country.id),
 })) as Country[]
 export const countriesById = new Map(countries.map((country) => [country.id, country]))
+
+export const continents = continentData as { name: Continent; bounds: Box }[]

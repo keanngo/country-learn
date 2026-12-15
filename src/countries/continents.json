@@ -1,0 +1,8 @@
+[
+  {"name":"Africa","bounds":[-25.34,-34.79,57.79,37.34]},
+  {"name":"Asia","bounds":[25.67,-10.91,145.83,55.39]},
+  {"name":"Europe","bounds":[-24.47,34.57,60,72]},
+  {"name":"North America","bounds":[-168.1,7.22,-52.65,72]},
+  {"name":"South America","bounds":[-81.34,-55.89,-34.81,12.43]},
+  {"name":"Oceania","bounds":[112.91,-47.26,180,7.71]}
+]
