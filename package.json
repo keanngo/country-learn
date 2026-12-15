@@ -12,6 +12,8 @@
     "build-countries": "node scripts/build-countries.js"
   },
   "dependencies": {
+    "@mantine/core": "^9.9.1",
+    "@mantine/hooks": "^9.9.1",
     "d3-geo": "^3.1.2",
     "d3-interpolate": "^3.0.2",
     "damerau-levenshtein": "^1.0.8",

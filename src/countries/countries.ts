@@ -13,6 +13,8 @@ export type Country = {
   otherNames: string[]
   capitals: { name: string; position: [number, number] }[]
   continent: Continent
+  population: number
+  knownRank: number
   bounds: Box
   numberPosition: [number, number]
 }

@@ -1,5 +1,5 @@
 import { Marker, useZoomPanContext } from 'react-simple-maps'
-import { countries } from './countries/countries'
+import type { Country } from './countries/countries'
 
 const TEXT_SIZE = 7
 const MAX_TEXT_SIZE = 13
@@ -15,7 +15,7 @@ const CountryName = ({ name }: { name: string }) => {
   )
 }
 
-export const CountryNames = () =>
+export const CountryNames = ({ countries }: { countries: Country[] }) =>
   countries.map((country) => (
     <Marker key={country.id} className="country-name" coordinates={country.numberPosition}>
       <CountryName name={country.name} />

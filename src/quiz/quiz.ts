@@ -1,7 +1,7 @@
 import { isCorrect } from './check-answer'
-import { countries, type Country } from '../countries/countries'
+import type { Country } from '../countries/countries'
 
-const QUIZ_SIZE = 5
+export const DEFAULT_QUIZ_SIZE = 5
 export const WHOLE_MAP = -1
 
 export type Quiz = {
@@ -11,17 +11,17 @@ export type Quiz = {
   results: boolean[] | null
 }
 
-const pickRandomCountries = () => {
-  const pool = [...countries]
+const pickRandomCountries = (from: Country[], size: number) => {
+  const pool = [...from]
   return Array.from(
-    { length: QUIZ_SIZE },
+    { length: size },
     () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0],
   )
 }
 
-export const createQuiz = (): Quiz => ({
-  countries: pickRandomCountries(),
-  answers: Array(QUIZ_SIZE).fill(''),
+export const createQuiz = (from: Country[], size: number): Quiz => ({
+  countries: pickRandomCountries(from, size),
+  answers: Array(size).fill(''),
   current: WHOLE_MAP,
   results: null,
 })

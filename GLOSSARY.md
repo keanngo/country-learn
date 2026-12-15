@@ -21,7 +21,7 @@ A **Country** that shares a land border with another. Countries separated by sea
 _Avoid_: Nearby country
 
 **Quiz**:
-One attempt at naming countries: five countries are shown together, and all five answers are submitted at once.
+One attempt at naming countries: five countries by default are shown together, and all the answers are submitted at once.
 _Avoid_: Run, game, round, session
 
 **Score**:
@@ -29,9 +29,13 @@ The number of countries named correctly in a **Quiz**.
 _Avoid_: Points, streak
 
 **Labels**:
-Country names drawn on the map for all 197, turned on with Show labels in the sidebar.
+Country names drawn on the map, turned on with Show labels in the sidebar. Only countries that match the sidebar filters get one.
 _Avoid_: Countries view, learn mode, continent screen
 
 **Continent box**:
 The area the map pans to when a continent is picked in the sidebar dropdown: west, south, east and north edges, worked out by the build script.
 _Avoid_: Continent bounds, region
+
+**Best-known**:
+A **Country** among the top N by known rank, out of those that pass the other sidebar filters. N is set by the Best-known slider in steps of 5, 50 by default. The rank comes from how prominently Natural Earth labels the country, then its population.
+_Avoid_: Popular, famous, top country

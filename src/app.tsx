@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { continents, type Continent, type Country } from './countries/countries'
 import { CountryNames } from './country-names'
-import { createQuiz, submitQuiz, type Quiz } from './quiz/quiz'
+import { createQuiz, DEFAULT_QUIZ_SIZE, submitQuiz, type Quiz } from './quiz/quiz'
+import { CountryFilters, DEFAULT_FILTERS, getMatchingCountries, type Filters } from './country-filters'
 import { QuizBar } from './quiz/quiz-bar'
 import { getQuizClassName, QuizNumbers } from './quiz/quiz-numbers'
 import { useCamera } from './use-camera'
@@ -12,23 +13,39 @@ export const App = () => {
   const [hoveredCountry, setHoveredCountry] = useState<Country | null>(null)
   const [quiz, setQuiz] = useState<Quiz | null>(null)
   const [isShowingNames, setIsShowingNames] = useState(true)
-  const [continent, setContinent] = useState<Continent | ''>('')
+  const [isShowingCountryPanel, setIsShowingCountryPanel] = useState(true)
+  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
+  const [quizSize, setQuizSize] = useState(String(DEFAULT_QUIZ_SIZE))
   const camera = useCamera()
 
   const isBeingAsked =
     quiz && !quiz.results && hoveredCountry && quiz.countries.includes(hoveredCountry)
   const shownCountry = isBeingAsked ? null : hoveredCountry
 
-  const pickContinent = (name: Continent | '') => {
-    setContinent(name)
+  const matchingCountries = getMatchingCountries(filters)
+  const size = Number(quizSize)
+  const canStartQuiz = Number.isInteger(size) && size >= 1 && size <= matchingCountries.length
+
+  const panToContinent = (name: Continent | '') => {
     const picked = continents.find((continent) => continent.name === name)
     if (picked) camera.panToBox(picked.bounds)
     else camera.panToWorld()
   }
 
-  const startQuiz = () => {
-    setQuiz(createQuiz())
+  const changeFilters = (next: Filters) => {
+    if (next.continent !== filters.continent) panToContinent(next.continent)
+    setFilters(next)
+  }
+
+  const resetFilters = () => {
+    setFilters(DEFAULT_FILTERS)
     camera.panToWorld()
+    setQuizSize(String(DEFAULT_QUIZ_SIZE))
+  }
+
+  const startQuiz = () => {
+    setQuiz(createQuiz(matchingCountries, size))
+    panToContinent(filters.continent)
   }
 
   const moveTo = (index: number) => {
@@ -47,7 +64,28 @@ export const App = () => {
   return (
     <div className="app">
       <nav className="sidebar">
-        <button onClick={startQuiz}>Start quiz</button>
+        <button disabled={!canStartQuiz} onClick={startQuiz}>
+          Start quiz
+        </button>
+        <label className="quiz-size">
+          Countries in quiz
+          <input
+            type="number"
+            min={1}
+            max={matchingCountries.length}
+            value={quizSize}
+            disabled={quiz !== null}
+            onChange={(event) => setQuizSize(event.target.value)}
+          />
+        </label>
+        <CountryFilters
+          filters={filters}
+          matchCount={matchingCountries.length}
+          disabled={quiz !== null}
+          onChange={changeFilters}
+          onReset={resetFilters}
+        />
+        <hr />
         <label>
           <input
             type="checkbox"
@@ -57,17 +95,14 @@ export const App = () => {
           />
           Show labels
         </label>
-        <select
-          aria-label="Continent"
-          value={continent}
-          disabled={quiz !== null}
-          onChange={(event) => pickContinent(event.target.value as Continent | '')}
-        >
-          <option value="">World</option>
-          {continents.map(({ name }) => (
-            <option key={name}>{name}</option>
-          ))}
-        </select>
+        <label>
+          <input
+            type="checkbox"
+            checked={isShowingCountryPanel}
+            onChange={(event) => setIsShowingCountryPanel(event.target.checked)}
+          />
+          Show country panel
+        </label>
       </nav>
       <main className="map-area">
         <WorldMap
@@ -75,13 +110,13 @@ export const App = () => {
           hoveredCountry={hoveredCountry}
           getCountryClassName={(country) => (quiz ? getQuizClassName(quiz, country) : '')}
           extraMarkers={
-            quiz ? <QuizNumbers quiz={quiz} /> : isShowingNames && <CountryNames />
+            quiz ? <QuizNumbers quiz={quiz} /> : isShowingNames && <CountryNames countries={matchingCountries} />
           }
           onHover={setHoveredCountry}
           onClick={clickCountry}
         />
-        {shownCountry && (
-          <div className="country-label">
+        {isShowingCountryPanel && shownCountry && (
+          <div className="country-panel">
             <span className={`fi fi-${shownCountry.code.toLowerCase()}`} />
             <div>
               <div>{shownCountry.name}</div>

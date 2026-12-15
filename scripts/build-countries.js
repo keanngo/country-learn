@@ -12,6 +12,14 @@ const shapesGeojson = feature(worldMap, worldMap.objects.countries).features
 const response = await fetch('https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_10m_populated_places_simple.geojson')
 const cities = (await response.json()).features.map((city) => city.properties)
 
+// Natural Earth's country list, used for how well known each country is.
+const countriesResponse = await fetch('https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_10m_admin_0_countries.geojson')
+const naturalEarthCountries = (await countriesResponse.json()).features.map((country) => country.properties)
+
+// The World Bank's latest population figures.
+const populationResponse = await fetch('https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&mrnev=1&per_page=400')
+const [, populationRows] = await populationResponse.json()
+
 // ---------- Shared helpers ----------
 
 // The map needs longitude first.
@@ -199,19 +207,47 @@ const getContinentBox = (name, countries, positions) =>
     .filter(([west, south, east, north]) => west < east && south < north)
     .reduce(joinBoxes)
 
+// ---------- Population ----------
+
+// The World Bank has no figures for these.
+const customPopulations = { Taiwan: 23_400_000, 'Vatican City': 800 }
+
+// Kosovo has no official three-letter code. The World Bank uses XKX.
+const getPopulation = ({ name, cca3 }) => {
+  if (customPopulations[name.common]) return customPopulations[name.common]
+  const code = name.common === 'Kosovo' ? 'XKX' : cca3
+  return populationRows.find((row) => row.countryiso3code === code).value
+}
+
+// ---------- Known rank: 1 is the best-known country ----------
+
+// Natural Earth's label rank says how prominent a country is on a map. Bigger populations break ties.
+const getLabelRank = ({ code }) =>
+  naturalEarthCountries.find((country) => [country.ISO_A2_EH, country.ISO_A2].includes(code)).LABELRANK
+
+const addKnownRanks = (countries) => {
+  const ranked = countries.toSorted(
+    (a, b) => getLabelRank(a) - getLabelRank(b) || b.population - a.population,
+  )
+  return countries.map((country) => ({ ...country, knownRank: ranked.indexOf(country) + 1 }))
+}
+
 // ---------- Build the files ----------
 
-const countries = rawCountries
-  .filter(isTaughtCountry)
-  .map((country) => ({
-    id: getId(country),
-    code: country.cca2,
-    name: country.name.common,
-    otherNames: getOtherNames(country),
-    capitals: getCapitals(country),
-    continent: getContinent(country),
-  }))
-  .sort((a, b) => a.name.localeCompare(b.name))
+const countries = addKnownRanks(
+  rawCountries
+    .filter(isTaughtCountry)
+    .map((country) => ({
+      id: getId(country),
+      code: country.cca2,
+      name: country.name.common,
+      otherNames: getOtherNames(country),
+      capitals: getCapitals(country),
+      continent: getContinent(country),
+      population: getPopulation(country),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name)),
+)
 
 const positions = countries.map(({ id, name }) => {
   const bounds = customBounds[name] ?? getBounds(id)
