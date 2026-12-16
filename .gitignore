@@ -16,6 +16,8 @@ Thumbs.db
 
 # Build output
 dist/
+.cloudflare/
+.wrangler/
 
 # Test output
 test-results/

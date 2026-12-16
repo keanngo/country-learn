@@ -25,4 +25,13 @@ npm run build-countries
 - **Map shapes** (`public/world.json`): [world-atlas](https://github.com/topojson/world-atlas) 2.0.2, built from [Natural Earth](https://www.naturalearthdata.com). Made by `npm run build-map`.
 - **Country details** (`src/countries/countries.json`): [world-countries](https://github.com/mledoze/countries) 5.1.0, under the [ODbL license](https://opendatacommons.org/licenses/odbl/1-0/). The original is `countries.raw.json`. Made by `npm run build-countries`.
 - **Capital positions**: [Natural Earth](https://www.naturalearthdata.com) populated places 5.1.2. Added by `npm run build-countries`.
+- **Population**: [World Bank](https://data.worldbank.org/indicator/SP.POP.TOTL) 2025, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Added by `npm run build-countries`.
 - **Flags**: [flag-icons](https://github.com/lipis/flag-icons).
+
+## Deploy
+
+```
+npm run deploy
+```
+
+It builds the app and uploads it to Cloudflare Workers at [countries.keanngo.com](https://countries.keanngo.com), using the settings in `cloudflare.config.ts`. Run `npx cf auth login` once first.

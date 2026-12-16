@@ -206,6 +206,13 @@ export const App = () => {
           onHover={setHoveredCountry}
           onClick={clickCountry}
         />
+        <small className="credits">
+          Data: <a href="https://github.com/mledoze/countries">world-countries</a> (
+          <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>),{' '}
+          <a href="https://www.naturalearthdata.com">Natural Earth</a>,{' '}
+          <a href="https://data.worldbank.org/indicator/SP.POP.TOTL">World Bank</a> (
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
+        </small>
         {isShowingCountryPanel && shownCountry && (
           <div className="country-panel">
             <span className={`fi fi-${shownCountry.code.toLowerCase()}`} />
