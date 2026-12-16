@@ -36,6 +36,10 @@ _Avoid_: Free quiz, list quiz
 The number of countries named correctly in a **Quiz**.
 _Avoid_: Points, streak
 
+**Quiz history**:
+Every finished **Quiz**, kept in the browser: when it ended, its type, the filters, and which countries were right and which were wrong. Shown as JSON by View quizzes. A quiz that is quit is not kept.
+_Avoid_: Scores, results log
+
 **Labels**:
 Country names drawn on the map, turned on with Show labels in the sidebar. Only countries that match the sidebar filters get one.
 _Avoid_: Countries view, learn mode, continent screen

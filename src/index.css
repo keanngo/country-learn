@@ -53,6 +53,25 @@ button {
   text-decoration: underline;
 }
 
+.delete-quizzes {
+  margin-left: 12px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.delete-quizzes:hover {
+  font-weight: bold;
+}
+
+.delete-quizzes span {
+  font-size: 1.5em;
+}
+
+.sidebar .view-quizzes {
+  margin-top: auto;
+}
+
 .sidebar hr {
   width: 100%;
   margin: 4px 0;

@@ -1,8 +1,8 @@
 import { RangeSlider, Slider } from '@mantine/core'
 import { continents, countries, regions, type Continent, type Region } from './countries/countries'
 
-const POPULATION_STOPS = [0, 1e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8, 2e8, 5e8, 1e9]
-const LAST_STOP = POPULATION_STOPS.length - 1
+export const POPULATION_STOPS = [0, 1e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8, 2e8, 5e8, 1e9]
+export const LAST_STOP = POPULATION_STOPS.length - 1
 const BEST_KNOWN_STEP = 5
 const BEST_KNOWN_STOPS = [
   ...Array.from({ length: Math.floor((countries.length - 1) / BEST_KNOWN_STEP) }, (_, index) => (index + 1) * BEST_KNOWN_STEP),

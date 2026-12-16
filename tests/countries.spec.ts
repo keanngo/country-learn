@@ -261,6 +261,38 @@ test('a name-them-all quiz', async ({ page }) => {
   await expect(page.getByLabel('Quiz type')).toBeEnabled()
 })
 
+test('a finished quiz shows in View quizzes after a reload', async ({ page }) => {
+  await page.addInitScript(() => (Math.random = () => 0))
+  await page.goto('/')
+  const viewQuizzes = page.getByRole('button', { name: 'View quizzes' })
+
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(viewQuizzes).toBeDisabled()
+  await page.getByLabel('Next country').click()
+  await page.getByLabel('Country name').fill('Afghanistan')
+  await page.getByRole('button', { name: 'Submit' }).click()
+  await expect(page.locator('.score')).toHaveText('1 out of 5')
+  await page.getByRole('button', { name: 'Back to map' }).click()
+
+  await page.reload()
+  await viewQuizzes.click()
+  const history = JSON.parse(await page.getByRole('dialog').locator('pre').innerText())
+  expect(history).toHaveLength(1)
+  expect(history[0]).toMatchObject({
+    id: 1,
+    type: 'Country by country',
+    filters: { continent: 'World', region: null, population: { min: null, max: null }, bestKnown: 197 },
+    numCountries: 5,
+    right: ['Afghanistan'],
+    wrong: ['Albania', 'Algeria', 'Andorra', 'Angola'],
+  })
+  page.once('dialog', (confirm) => confirm.accept())
+  await page.getByRole('button', { name: 'Remove' }).click()
+  await expect(page.getByRole('dialog').locator('pre')).toHaveText('[]')
+  await page.getByRole('dialog').getByRole('button').last().click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
 test('a name-them-all quiz on one region', async ({ page }) => {
   await page.goto('/')
   const centralAsia = countries.filter((country) => country.region === 'Central Asia')

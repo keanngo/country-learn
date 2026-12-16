@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Code, Modal } from '@mantine/core'
 import { continents, regions, type Country } from './countries/countries'
 import { CountryNames } from './country-names'
 import { createQuiz, DEFAULT_QUIZ_SIZE, retryQuiz, submitQuiz, type Quiz } from './quiz/quiz'
@@ -16,6 +17,7 @@ import {
   type NameThemAll,
 } from './quiz/name-them-all'
 import { getQuizClassName, QuizNumbers } from './quiz/quiz-numbers'
+import { clearQuizHistory, loadQuizHistory, saveQuiz, type QuizRecord } from './quiz/quiz-history'
 import { useCamera } from './use-camera'
 import { WorldMap } from './world-map'
 
@@ -41,6 +43,7 @@ export const App = () => {
   const [isShowingCountryPanel, setIsShowingCountryPanel] = useState(true)
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
   const [quizSize, setQuizSize] = useState(String(DEFAULT_QUIZ_SIZE))
+  const [quizHistory, setQuizHistory] = useState<QuizRecord[] | null>(null)
   const camera = useCamera()
 
   const isQuizzing = quiz !== null || nameThemAll !== null
@@ -81,13 +84,34 @@ export const App = () => {
     panToArea(filters)
   }
 
+  const submit = () => {
+    const submitted = submitQuiz(quiz!)
+    setQuiz(submitted)
+    const isRight = submitted.results!
+    const rightCountries = submitted.countries.filter((_, index) => isRight[index])
+    saveQuiz(QUIZ_TYPE_NAMES[QuizType.CountryByCountry], filters, submitted.countries, rightCountries)
+  }
+
+  const endNameThemAllQuiz = (ended: NameThemAll) => {
+    setNameThemAll(ended)
+    saveQuiz(QUIZ_TYPE_NAMES[QuizType.NameThemAll], filters, ended.countries, ended.named)
+  }
+
   const guessCountry = (guess: string): GuessResult => {
     const country = findGuessedCountry(getUnnamed(nameThemAll!), guess)
     if (country) {
-      setNameThemAll(nameCountry(nameThemAll!, country))
+      const named = nameCountry(nameThemAll!, country)
+      if (named.isOver) endNameThemAllQuiz(named)
+      else setNameThemAll(named)
       return GuessResult.Right
     }
     return findGuessedCountry(nameThemAll!.named, guess) ? GuessResult.AlreadyNamed : GuessResult.Wrong
+  }
+
+  const deleteAllQuizzes = () => {
+    if (!window.confirm('Delete all quizzes?')) return
+    clearQuizHistory()
+    setQuizHistory([])
   }
 
   const getCountryClassName = (country: Country) => {
@@ -174,7 +198,25 @@ export const App = () => {
           />
           Show country panel
         </label>
+        <button className="view-quizzes" disabled={isQuizzing} onClick={() => setQuizHistory(loadQuizHistory())}>
+          View quizzes
+        </button>
       </nav>
+      <Modal
+        opened={quizHistory !== null}
+        onClose={() => setQuizHistory(null)}
+        title={
+          <>
+            Quizzes
+            <button className="delete-quizzes" onClick={deleteAllQuizzes}>
+              Remove <span>🗑</span>
+            </button>
+          </>
+        }
+        size="lg"
+      >
+        <Code block>{JSON.stringify(quizHistory, null, 2)}</Code>
+      </Modal>
       <main className="map-area">
         <WorldMap
           camera={camera}
@@ -199,7 +241,7 @@ export const App = () => {
             quiz={quiz}
             onMove={moveTo}
             onAnswer={saveAnswer}
-            onSubmit={() => setQuiz(submitQuiz(quiz))}
+            onSubmit={submit}
             onRetry={() => {
               setQuiz(retryQuiz(quiz))
               panToArea(filters)
@@ -212,7 +254,7 @@ export const App = () => {
           <NameThemAllBar
             quiz={nameThemAll}
             onGuess={guessCountry}
-            onGiveUp={() => setNameThemAll(giveUp(nameThemAll))}
+            onGiveUp={() => endNameThemAllQuiz(giveUp(nameThemAll))}
             onStart={startQuiz}
             onQuit={() => setNameThemAll(null)}
           />
