@@ -1,5 +1,5 @@
 import { RangeSlider, Slider } from '@mantine/core'
-import { continents, countries, type Continent } from './countries/countries'
+import { continents, countries, regions, type Continent, type Region } from './countries/countries'
 
 const POPULATION_STOPS = [0, 1e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8, 2e8, 5e8, 1e9]
 const LAST_STOP = POPULATION_STOPS.length - 1
@@ -11,11 +11,12 @@ const BEST_KNOWN_STOPS = [
 
 export type Filters = {
   continent: Continent | ''
+  region: Region | ''
   population: [number, number]
   bestKnownCount: number
 }
 
-export const DEFAULT_FILTERS: Filters = { continent: '', population: [0, LAST_STOP], bestKnownCount: 50 }
+export const DEFAULT_FILTERS: Filters = { continent: '', region: '', population: [0, LAST_STOP], bestKnownCount: countries.length }
 
 const formatStop = (stop: number) => {
   if (stop === 0) return 'Min'
@@ -27,12 +28,12 @@ const formatStop = (stop: number) => {
 const formatBestKnown = (count: number) =>
   count === countries.length ? `all ${count}` : `top ${count}`
 
-export const getMatchingCountries = ({ continent, population, bestKnownCount }: Filters) => {
+export const getMatchingCountries = ({ continent, region, population, bestKnownCount }: Filters) => {
   const lowest = POPULATION_STOPS[population[0]]
   const highest = population[1] === LAST_STOP ? Infinity : POPULATION_STOPS[population[1]]
   const matching = countries.filter(
     (country) =>
-      (continent === '' || country.continent === continent) &&
+      (region === '' ? continent === '' || country.continent === continent : country.region === region) &&
       country.population >= lowest &&
       country.population <= highest,
   )
@@ -57,12 +58,25 @@ export const CountryFilters = ({ filters, matchCount, disabled, onChange, onRese
       aria-label="Continent"
       value={filters.continent}
       disabled={disabled}
-      onChange={(event) => onChange({ ...filters, continent: event.target.value as Continent | '' })}
+      onChange={(event) => onChange({ ...filters, continent: event.target.value as Continent | '', region: '' })}
     >
       <option value="">World</option>
       {continents.map(({ name }) => (
         <option key={name}>{name}</option>
       ))}
+    </select>
+    <select
+      aria-label="Region"
+      value={filters.region}
+      disabled={disabled || filters.continent === ''}
+      onChange={(event) => onChange({ ...filters, region: event.target.value as Region | '' })}
+    >
+      <option value="">All regions</option>
+      {regions
+        .filter((region) => region.continent === filters.continent)
+        .map(({ name }) => (
+          <option key={name}>{name}</option>
+        ))}
     </select>
     <div className="population">
       <div>

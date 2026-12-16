@@ -10,7 +10,7 @@ _Avoid_: Nation, state
 
 **Territory**:
 Land on the map that is not a **Country**, such as Hong Kong, Greenland or Antarctica. Drawn on the map, but not taught. The word makes no claim about political status.
-_Avoid_: Other place, dependency, region
+_Avoid_: Other place, dependency
 
 **Learned**:
 A **Country** is learned when you can name it from seeing its location on the map.
@@ -42,8 +42,16 @@ _Avoid_: Countries view, learn mode, continent screen
 
 **Continent box**:
 The area the map pans to when a continent is picked in the sidebar dropdown: west, south, east and north edges, worked out by the build script.
-_Avoid_: Continent bounds, region
+_Avoid_: Continent bounds
+
+**Region**:
+One of the 22 UN M49 regions, such as Caribbean or Western Africa. Picked in the Region dropdown once a continent is picked. Each is listed under the continent most of its countries are in, so Western Asia, under Asia, also holds Cyprus.
+_Avoid_: Subregion, zone
+
+**Region box**:
+The area the map pans to when a **Region** is picked: west, south, east and north edges, worked out by the build script like a **Continent box**.
+_Avoid_: Region bounds
 
 **Best-known**:
-A **Country** among the top N by known rank, out of those that pass the other sidebar filters. N is set by the Best-known slider in steps of 5, 50 by default. The rank comes from how prominently Natural Earth labels the country, then its population.
+A **Country** among the top N by known rank, out of those that pass the other sidebar filters. N is set by the Best-known slider in steps of 5, all 197 by default. The rank comes from how prominently Natural Earth labels the country, then its population.
 _Avoid_: Popular, famous, top country

@@ -126,6 +126,34 @@ const getContinent = ({ region, subregion }) => {
   return subregion === 'South America' ? 'South America' : 'North America'
 }
 
+// ---------- Region ----------
+
+// Regions follow UN M49. These countries are in a different region in the raw data.
+const customRegions = {
+  Albania: 'Southern Europe',
+  Austria: 'Western Europe',
+  'Bosnia and Herzegovina': 'Southern Europe',
+  Bulgaria: 'Eastern Europe',
+  Canada: 'Northern America',
+  Croatia: 'Southern Europe',
+  Cyprus: 'Western Asia',
+  Czechia: 'Eastern Europe',
+  Hungary: 'Eastern Europe',
+  Kosovo: 'Southern Europe',
+  Mexico: 'Central America',
+  Montenegro: 'Southern Europe',
+  'North Macedonia': 'Southern Europe',
+  Poland: 'Eastern Europe',
+  Romania: 'Eastern Europe',
+  Serbia: 'Southern Europe',
+  Slovakia: 'Eastern Europe',
+  Slovenia: 'Southern Europe',
+  'South Sudan': 'Eastern Africa',
+  'United States': 'Northern America',
+}
+
+const getRegion = ({ name, subregion }) => customRegions[name.common] ?? subregion
+
 // ---------- Bounds: the area the map zooms to ----------
 
 // Written as [west, south, east, north].
@@ -183,7 +211,7 @@ const getNumberPosition = (id, [west, south, east, north]) => {
   return getPosition(latitude, longitude)
 }
 
-// ---------- Continent boxes: the area the continent dropdown pans to ----------
+// ---------- Continent and region boxes: the area the dropdowns pan to ----------
 
 // Written as [west, south, east, north].
 // Europe stops at the Urals, and Europe and North America leave out the Arctic islands. Oceania leaves out Samoa and Tonga, across the edge of the map.
@@ -193,6 +221,14 @@ const continentLimits = {
   Oceania: [110, -90, 180, 90],
 }
 
+// Eastern Europe stops at the Urals, and Northern Europe and Northern America leave out the Arctic islands. Polynesia leaves out Tuvalu, across the edge of the map.
+const regionLimits = {
+  'Eastern Europe': [-180, -90, 60, 72],
+  'Northern Europe': [-180, -90, 180, 72],
+  'Northern America': [-180, -90, 180, 72],
+  Polynesia: [-180, -90, -170, 90],
+}
+
 const clipBox = (box, limits = [-180, -90, 180, 90]) => [
   Math.max(box[0], limits[0]),
   Math.max(box[1], limits[1]),
@@ -200,10 +236,9 @@ const clipBox = (box, limits = [-180, -90, 180, 90]) => [
   Math.min(box[3], limits[3]),
 ]
 
-const getContinentBox = (name, countries, positions) =>
-  countries
-    .filter((country) => country.continent === name)
-    .map((country) => clipBox(positions.find(({ id }) => id === country.id).bounds, continentLimits[name]))
+const getAreaBox = (areaCountries, positions, limits) =>
+  areaCountries
+    .map((country) => clipBox(positions.find(({ id }) => id === country.id).bounds, limits))
     .filter(([west, south, east, north]) => west < east && south < north)
     .reduce(joinBoxes)
 
@@ -244,6 +279,7 @@ const countries = addKnownRanks(
       otherNames: getOtherNames(country),
       capitals: getCapitals(country),
       continent: getContinent(country),
+      region: getRegion(country),
       population: getPopulation(country),
     }))
     .sort((a, b) => a.name.localeCompare(b.name)),
@@ -255,9 +291,38 @@ const positions = countries.map(({ id, name }) => {
   return { id, bounds, numberPosition }
 })
 
-const continents = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'].map(
-  (name) => ({ name, bounds: getContinentBox(name, countries, positions) }),
-)
+const continentNames = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania']
+
+const continents = continentNames.map((name) => ({
+  name,
+  bounds: getAreaBox(
+    countries.filter((country) => country.continent === name),
+    positions,
+    continentLimits[name],
+  ),
+}))
+
+// A region is listed under the continent most of its countries are in. Cyprus is in Europe but in Western Asia.
+const getMainContinent = (regionCountries) =>
+  continentNames.toSorted(
+    (a, b) =>
+      regionCountries.filter((country) => country.continent === b).length -
+      regionCountries.filter((country) => country.continent === a).length,
+  )[0]
+
+const regions = [...new Set(countries.map((country) => country.region))]
+  .map((name) => {
+    const regionCountries = countries.filter((country) => country.region === name)
+    return {
+      name,
+      continent: getMainContinent(regionCountries),
+      bounds: getAreaBox(regionCountries, positions, regionLimits[name]),
+    }
+  })
+  .sort(
+    (a, b) =>
+      continentNames.indexOf(a.continent) - continentNames.indexOf(b.continent) || a.name.localeCompare(b.name),
+  )
 
 const writeOnePerLine = (path, items) => {
   const lines = items.map((item) => `  ${JSON.stringify(item)}`).join(',\n')
@@ -267,3 +332,4 @@ const writeOnePerLine = (path, items) => {
 writeOnePerLine('src/countries/countries.json', countries)
 writeOnePerLine('src/countries/countries-positions.json', positions)
 writeOnePerLine('src/countries/continents.json', continents)
+writeOnePerLine('src/countries/regions.json', regions)

@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from '@playwright/test'
 import countries from '../src/countries/countries.json' with { type: 'json' }
+import regions from '../src/countries/regions.json' with { type: 'json' }
 
 // Finds a spot on screen where the mouse would touch the country, and not the sea between its islands.
 const findLand = (shape: Locator) =>
@@ -52,11 +53,17 @@ for (const { code, name, capitals } of countries) {
   })
 }
 
-test('Show labels shows every name in the picked continent', async ({ page }) => {
+test('Show labels shows every name in the picked continent and region', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByLabel('Show labels')).toBeChecked()
-  await page.getByRole('slider', { name: 'Best-known countries' }).press('End')
   await expect(page.getByText('Best-known: all 197')).toBeVisible()
+
+  for (const region of regions) {
+    await page.getByLabel('Continent').selectOption(region.continent)
+    await page.getByLabel('Region').selectOption(region.name)
+    const names = countries.filter((country) => country.region === region.name).map((country) => country.name)
+    await expect(page.locator('.country-name')).toHaveText(names)
+  }
 
   for (const continent of [...new Set(countries.map((country) => country.continent)), '']) {
     await page.getByLabel('Continent').selectOption(continent)
@@ -65,6 +72,7 @@ test('Show labels shows every name in the picked continent', async ({ page }) =>
       .map((country) => country.name)
     await expect(page.locator('.country-name')).toHaveText(names)
   }
+  await expect(page.getByLabel('Region')).toBeDisabled()
 
   await page.getByLabel('Show labels').uncheck()
   await expect(page.locator('.country-name')).toHaveCount(0)
@@ -99,13 +107,12 @@ test('a filtered quiz asks only matching countries', async ({ page }) => {
   for (let i = 0; i < 4; i++) await minPopulation.press('ArrowRight')
   await maxPopulation.focus()
   for (let i = 0; i < 4; i++) await maxPopulation.press('ArrowLeft')
-  await expect(page.getByText('Best-known: top 50')).toBeVisible()
+  await expect(page.getByText('Best-known: all 197')).toBeVisible()
   await expect(page.getByText('Population: 2M – 50M')).toBeVisible()
 
-  const matching = countries
-    .filter((country) => country.continent === 'Europe' && country.population >= 2e6 && country.population <= 5e7)
-    .toSorted((a, b) => a.knownRank - b.knownRank)
-    .slice(0, 50)
+  const matching = countries.filter(
+    (country) => country.continent === 'Europe' && country.population >= 2e6 && country.population <= 5e7,
+  )
   await expect(page.locator('.match-count')).toHaveText(`${matching.length} countries match`)
   await expect(page.locator('.country-name')).toHaveText(
     countries.filter((country) => matching.includes(country)).map((country) => country.name),
@@ -124,11 +131,11 @@ test('a filtered quiz asks only matching countries', async ({ page }) => {
   await expect(page.getByLabel('Continent')).toBeDisabled()
 
   await page.getByRole('button', { name: 'Quit' }).click()
-  await page.getByRole('slider', { name: 'Best-known countries' }).press('End')
+  await page.getByRole('slider', { name: 'Best-known countries' }).press('Home')
   await page.getByRole('button', { name: 'Reset all' }).click()
   await expect(page.getByLabel('Continent')).toHaveValue('')
-  await expect(page.getByText('Best-known: top 50')).toBeVisible()
-  await expect(page.locator('.match-count')).toHaveText('50 countries match')
+  await expect(page.getByText('Best-known: all 197')).toBeVisible()
+  await expect(page.locator('.match-count')).toHaveText('197 countries match')
   await expect(page.getByLabel('Countries in quiz')).toHaveValue('5')
   await minPopulation.focus()
   for (let i = 0; i < 12; i++) await minPopulation.press('ArrowRight')
@@ -145,7 +152,6 @@ test('a quiz', async ({ page }) => {
   const previous = page.getByLabel('Previous country')
   const next = page.getByLabel('Next country')
 
-  await page.getByRole('slider', { name: 'Best-known countries' }).press('End')
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(page.locator('.country-number')).toHaveCount(5)
   await expect(page.locator('.progress')).toHaveText('Map')
@@ -238,4 +244,27 @@ test('a name-them-all quiz', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Back to map' }).click()
   await expect(page.getByLabel('Quiz type')).toBeEnabled()
+})
+
+test('a name-them-all quiz on one region', async ({ page }) => {
+  await page.goto('/')
+  const centralAsia = countries.filter((country) => country.region === 'Central Asia')
+
+  await page.getByLabel('Continent').selectOption('Asia')
+  await page.getByLabel('Region').selectOption('Central Asia')
+  await expect(page.locator('.match-count')).toHaveText('5 countries match')
+  await page.getByLabel('Quiz type').selectOption('Name them all')
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(page.getByLabel('Region')).toBeDisabled()
+  await expect(page.locator('.name-counter')).toHaveText('0 / 5')
+  await expect(page.locator('.country.unnamed')).toHaveCount(5)
+  for (const { code } of centralAsia) await expect(page.getByTestId(code)).toHaveClass(/unnamed/)
+
+  await page.getByRole('button', { name: 'Quit' }).click()
+  await page.getByLabel('Continent').selectOption('Europe')
+  await expect(page.getByLabel('Region')).toHaveValue('')
+  await page.getByLabel('Region').selectOption('Western Europe')
+  await page.getByRole('button', { name: 'Reset all' }).click()
+  await expect(page.getByLabel('Region')).toHaveValue('')
+  await expect(page.getByLabel('Region')).toBeDisabled()
 })

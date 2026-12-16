@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { continents, type Continent, type Country } from './countries/countries'
+import { continents, regions, type Country } from './countries/countries'
 import { CountryNames } from './country-names'
 import { createQuiz, DEFAULT_QUIZ_SIZE, submitQuiz, type Quiz } from './quiz/quiz'
 import { CountryFilters, DEFAULT_FILTERS, getMatchingCountries, type Filters } from './country-filters'
@@ -57,14 +57,15 @@ export const App = () => {
       ? matchingCountries.length > 0
       : Number.isInteger(size) && size >= 1 && size <= matchingCountries.length
 
-  const panToContinent = (name: Continent | '') => {
-    const picked = continents.find((continent) => continent.name === name)
+  const panToArea = ({ continent, region }: Filters) => {
+    const picked =
+      regions.find(({ name }) => name === region) ?? continents.find(({ name }) => name === continent)
     if (picked) camera.panToBox(picked.bounds)
     else camera.panToWorld()
   }
 
   const changeFilters = (next: Filters) => {
-    if (next.continent !== filters.continent) panToContinent(next.continent)
+    if (next.continent !== filters.continent || next.region !== filters.region) panToArea(next)
     setFilters(next)
   }
 
@@ -77,7 +78,7 @@ export const App = () => {
   const startQuiz = () => {
     if (quizType === QuizType.NameThemAll) setNameThemAll(createNameThemAll(matchingCountries))
     else setQuiz(createQuiz(matchingCountries, size))
-    panToContinent(filters.continent)
+    panToArea(filters)
   }
 
   const guessCountry = (guess: string): GuessResult => {
