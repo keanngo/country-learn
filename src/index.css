@@ -173,3 +173,9 @@ button {
 .country-panel small {
   color: #66757f;
 }
+
+.sidebar .quiz-type {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+}

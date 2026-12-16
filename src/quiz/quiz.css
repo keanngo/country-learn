@@ -82,3 +82,45 @@
 .progress {
   color: #66757f;
 }
+
+.country.unnamed {
+  fill: #f5d76e;
+  stroke: #c9a000;
+  stroke-width: 3;
+}
+
+.country.named {
+  fill: #8cc08a;
+  stroke: #2e7d32;
+  stroke-width: 3;
+}
+
+.country.missed {
+  fill: #ec8f80;
+  stroke: #c62828;
+  stroke-width: 3;
+}
+
+.quiz-bar input.wrong {
+  animation: wrong-flash 0.4s;
+}
+
+@keyframes wrong-flash {
+  from {
+    border-color: #c62828;
+    background: #f9bebe;
+  }
+}
+
+.already-named {
+  color: #66757f;
+}
+
+.name-counter {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: #fff;
+}

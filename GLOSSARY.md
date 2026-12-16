@@ -21,8 +21,16 @@ A **Country** that shares a land border with another. Countries separated by sea
 _Avoid_: Nearby country
 
 **Quiz**:
-One attempt at naming countries: five countries by default are shown together, and all the answers are submitted at once.
+One attempt at naming countries drawn from those that match the sidebar filters. It is either a **Country-by-country quiz** or a **Name-them-all quiz**, picked in the Quiz type dropdown.
 _Avoid_: Run, game, round, session
+
+**Country-by-country quiz**:
+A **Quiz** of a set number of random countries, five by default, numbered and answered in order, with all the answers submitted at once.
+_Avoid_: Normal quiz, classic quiz
+
+**Name-them-all quiz**:
+A **Quiz** that asks for every matching country, shown in yellow. Each guess is checked on Enter, in any order, and a correct one turns its country green.
+_Avoid_: Free quiz, list quiz
 
 **Score**:
 The number of countries named correctly in a **Quiz**.

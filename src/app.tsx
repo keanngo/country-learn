@@ -4,27 +4,58 @@ import { CountryNames } from './country-names'
 import { createQuiz, DEFAULT_QUIZ_SIZE, submitQuiz, type Quiz } from './quiz/quiz'
 import { CountryFilters, DEFAULT_FILTERS, getMatchingCountries, type Filters } from './country-filters'
 import { QuizBar } from './quiz/quiz-bar'
+import { NameThemAllBar } from './quiz/name-them-all-bar'
+import {
+  createNameThemAll,
+  findGuessedCountry,
+  getNameThemAllClassName,
+  getUnnamed,
+  giveUp,
+  nameCountry,
+  GuessResult,
+  type NameThemAll,
+} from './quiz/name-them-all'
 import { getQuizClassName, QuizNumbers } from './quiz/quiz-numbers'
 import { useCamera } from './use-camera'
 import { WorldMap } from './world-map'
 
+const QuizType = {
+  CountryByCountry: 'country-by-country',
+  NameThemAll: 'name-them-all',
+} as const
+
+type QuizType = (typeof QuizType)[keyof typeof QuizType]
+
+const QUIZ_TYPE_NAMES: Record<QuizType, string> = {
+  [QuizType.CountryByCountry]: 'Country by country',
+  [QuizType.NameThemAll]: 'Name them all',
+}
+
 export const App = () => {
   // lets have app hold most the state that is passed between components
   const [hoveredCountry, setHoveredCountry] = useState<Country | null>(null)
+  const [quizType, setQuizType] = useState<QuizType>(QuizType.CountryByCountry)
   const [quiz, setQuiz] = useState<Quiz | null>(null)
+  const [nameThemAll, setNameThemAll] = useState<NameThemAll | null>(null)
   const [isShowingNames, setIsShowingNames] = useState(true)
   const [isShowingCountryPanel, setIsShowingCountryPanel] = useState(true)
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
   const [quizSize, setQuizSize] = useState(String(DEFAULT_QUIZ_SIZE))
   const camera = useCamera()
 
+  const isQuizzing = quiz !== null || nameThemAll !== null
   const isBeingAsked =
-    quiz && !quiz.results && hoveredCountry && quiz.countries.includes(hoveredCountry)
+    hoveredCountry &&
+    ((quiz && !quiz.results && quiz.countries.includes(hoveredCountry)) ||
+      (nameThemAll && !nameThemAll.isOver && getUnnamed(nameThemAll).includes(hoveredCountry)))
   const shownCountry = isBeingAsked ? null : hoveredCountry
 
   const matchingCountries = getMatchingCountries(filters)
   const size = Number(quizSize)
-  const canStartQuiz = Number.isInteger(size) && size >= 1 && size <= matchingCountries.length
+  const canStartQuiz =
+    quizType === QuizType.NameThemAll
+      ? matchingCountries.length > 0
+      : Number.isInteger(size) && size >= 1 && size <= matchingCountries.length
 
   const panToContinent = (name: Continent | '') => {
     const picked = continents.find((continent) => continent.name === name)
@@ -44,8 +75,31 @@ export const App = () => {
   }
 
   const startQuiz = () => {
-    setQuiz(createQuiz(matchingCountries, size))
+    if (quizType === QuizType.NameThemAll) setNameThemAll(createNameThemAll(matchingCountries))
+    else setQuiz(createQuiz(matchingCountries, size))
     panToContinent(filters.continent)
+  }
+
+  const guessCountry = (guess: string): GuessResult => {
+    const country = findGuessedCountry(getUnnamed(nameThemAll!), guess)
+    if (country) {
+      setNameThemAll(nameCountry(nameThemAll!, country))
+      return GuessResult.Right
+    }
+    return findGuessedCountry(nameThemAll!.named, guess) ? GuessResult.AlreadyNamed : GuessResult.Wrong
+  }
+
+  const getCountryClassName = (country: Country) => {
+    if (quiz) return getQuizClassName(quiz, country)
+    if (nameThemAll) return getNameThemAllClassName(nameThemAll, country)
+    return ''
+  }
+
+  const getExtraMarkers = () => {
+    if (quiz) return <QuizNumbers quiz={quiz} />
+    if (nameThemAll)
+      return <CountryNames countries={nameThemAll.isOver ? nameThemAll.countries : nameThemAll.named} />
+    return isShowingNames && <CountryNames countries={matchingCountries} />
   }
 
   const moveTo = (index: number) => {
@@ -64,24 +118,40 @@ export const App = () => {
   return (
     <div className="app">
       <nav className="sidebar">
+        <label className="quiz-type">
+          Quiz type
+          <select
+            value={quizType}
+            disabled={isQuizzing}
+            onChange={(event) => setQuizType(event.target.value as QuizType)}
+          >
+            {Object.values(QuizType).map((type) => (
+              <option key={type} value={type}>
+                {QUIZ_TYPE_NAMES[type]}
+              </option>
+            ))}
+          </select>
+        </label>
         <button disabled={!canStartQuiz} onClick={startQuiz}>
           Start quiz
         </button>
-        <label className="quiz-size">
-          Countries in quiz
-          <input
-            type="number"
-            min={1}
-            max={matchingCountries.length}
-            value={quizSize}
-            disabled={quiz !== null}
-            onChange={(event) => setQuizSize(event.target.value)}
-          />
-        </label>
+        {quizType === QuizType.CountryByCountry && (
+          <label className="quiz-size">
+            Countries in quiz
+            <input
+              type="number"
+              min={1}
+              max={matchingCountries.length}
+              value={quizSize}
+              disabled={isQuizzing}
+              onChange={(event) => setQuizSize(event.target.value)}
+            />
+          </label>
+        )}
         <CountryFilters
           filters={filters}
           matchCount={matchingCountries.length}
-          disabled={quiz !== null}
+          disabled={isQuizzing}
           onChange={changeFilters}
           onReset={resetFilters}
         />
@@ -90,7 +160,7 @@ export const App = () => {
           <input
             type="checkbox"
             checked={isShowingNames}
-            disabled={quiz !== null}
+            disabled={isQuizzing}
             onChange={(event) => setIsShowingNames(event.target.checked)}
           />
           Show labels
@@ -108,10 +178,8 @@ export const App = () => {
         <WorldMap
           camera={camera}
           hoveredCountry={hoveredCountry}
-          getCountryClassName={(country) => (quiz ? getQuizClassName(quiz, country) : '')}
-          extraMarkers={
-            quiz ? <QuizNumbers quiz={quiz} /> : isShowingNames && <CountryNames countries={matchingCountries} />
-          }
+          getCountryClassName={getCountryClassName}
+          extraMarkers={getExtraMarkers()}
           onHover={setHoveredCountry}
           onClick={clickCountry}
         />
@@ -133,6 +201,15 @@ export const App = () => {
             onSubmit={() => setQuiz(submitQuiz(quiz))}
             onStart={startQuiz}
             onQuit={() => setQuiz(null)}
+          />
+        )}
+        {nameThemAll && (
+          <NameThemAllBar
+            quiz={nameThemAll}
+            onGuess={guessCountry}
+            onGiveUp={() => setNameThemAll(giveUp(nameThemAll))}
+            onStart={startQuiz}
+            onQuit={() => setNameThemAll(null)}
           />
         )}
       </main>

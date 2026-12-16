@@ -192,3 +192,50 @@ test('a quiz', async ({ page }) => {
   await page.getByRole('button', { name: 'Back to map' }).click()
   await expect(page.getByRole('button', { name: 'Start quiz' })).toBeVisible()
 })
+
+test('a name-them-all quiz', async ({ page }) => {
+  await page.goto('/')
+  const input = page.getByLabel('Country name')
+  const counter = page.locator('.name-counter')
+  const asked = countries
+    .filter((country) => country.continent === 'Oceania')
+    .toSorted((a, b) => a.knownRank - b.knownRank)
+    .slice(0, 5)
+
+  await page.getByLabel('Continent').selectOption('Oceania')
+  await page.getByRole('slider', { name: 'Best-known countries' }).press('Home')
+  await expect(page.getByText('Best-known: top 5')).toBeVisible()
+  await page.getByLabel('Quiz type').selectOption('Name them all')
+  await expect(page.getByLabel('Countries in quiz')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(page.getByLabel('Quiz type')).toBeDisabled()
+  await expect(counter).toHaveText('0 / 5')
+  for (const { code } of asked) await expect(page.getByTestId(code).first()).toHaveClass(/unnamed/)
+  await expect(page.locator('.country-name')).toHaveCount(0)
+
+  await input.fill(asked[0].name)
+  await input.press('Enter')
+  await expect(input).toHaveValue('')
+  await expect(counter).toHaveText('1 / 5')
+  await expect(page.getByTestId(asked[0].code).first()).toHaveClass(/\bnamed\b/)
+  await expect(page.locator('.country-name')).toHaveText([asked[0].name])
+
+  await input.fill('France')
+  await input.press('Enter')
+  await expect(input).toHaveValue('France')
+  await expect(counter).toHaveText('1 / 5')
+
+  await input.fill(asked[0].name)
+  await input.press('Enter')
+  await expect(page.getByText('Already named')).toBeVisible()
+  await expect(counter).toHaveText('1 / 5')
+
+  await page.getByRole('button', { name: 'Give up' }).click()
+  await expect(counter).toHaveText('1 out of 5')
+  for (const { code } of asked.slice(1)) await expect(page.getByTestId(code).first()).toHaveClass(/missed/)
+  await expect(page.locator('.country-name')).toHaveCount(5)
+  await expect(page.getByRole('button', { name: 'New quiz' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Back to map' }).click()
+  await expect(page.getByLabel('Quiz type')).toBeEnabled()
+})
