@@ -41,10 +41,6 @@ export const WorldMap = ({
     onMouseEnter: () => onHover(country),
     onMouseLeave: () => onHover(null),
     onClick: () => onClick(country),
-    onContextMenu: (event: React.MouseEvent) => {
-      event.preventDefault()
-      camera.snapTo(country)
-    },
   })
 
   const hasClassName = (id: unknown) => {

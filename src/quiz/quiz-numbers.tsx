@@ -5,7 +5,8 @@ import type { Quiz } from './quiz'
 export const getQuizClassName = (quiz: Quiz, country: Country) => {
   const index = quiz.countries.indexOf(country)
   if (index === -1) return ''
-  return `asked ${index === quiz.current ? 'current' : ''} ${quiz.results?.[index] ? 'correct' : ''}`
+  const isAnswered = !quiz.results && quiz.answers[index].trim() !== ''
+  return `asked ${index === quiz.current ? 'current' : ''} ${isAnswered ? 'answered' : ''} ${quiz.results?.[index] ? 'correct' : ''}`
 }
 
 const CountryQuizNumber = ({ number }: { number: number }) => {

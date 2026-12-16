@@ -26,6 +26,13 @@ export const createQuiz = (from: Country[], size: number): Quiz => ({
   results: null,
 })
 
+export const retryQuiz = (quiz: Quiz): Quiz => ({
+  ...quiz,
+  answers: Array(quiz.countries.length).fill(''),
+  current: WHOLE_MAP,
+  results: null,
+})
+
 export const submitQuiz = (quiz: Quiz): Quiz => ({
   ...quiz,
   results: quiz.countries.map((country, index) => isCorrect(quiz.answers[index], country)),

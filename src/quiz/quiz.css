@@ -9,6 +9,16 @@
   stroke: #8e1414;
 }
 
+.country.asked.answered {
+  fill: #f5d76e;
+  stroke: #c9a000;
+}
+
+.country.asked.answered.current {
+  fill: #c9a000;
+  stroke: #8a6d00;
+}
+
 .country.asked.correct {
   fill: #8cc08a;
   stroke: #2e7d32;
@@ -29,6 +39,14 @@
 
 .country-number.current {
   fill: #8e1414;
+}
+
+.country-number.answered {
+  fill: #c9a000;
+}
+
+.country-number.answered.current {
+  fill: #8a6d00;
 }
 
 .country-number.correct {

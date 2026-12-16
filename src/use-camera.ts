@@ -85,7 +85,6 @@ export const useCamera = () => {
     panTo: (country: Country) => pan(getView(country.bounds)),
     panToBox: (box: Box) => pan(getView(box)),
     panToWorld: () => pan(WORLD_VIEW),
-    snapTo: (country: Country) => setView(getView(country.bounds)),
   }
 }
 

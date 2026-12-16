@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { continents, regions, type Country } from './countries/countries'
 import { CountryNames } from './country-names'
-import { createQuiz, DEFAULT_QUIZ_SIZE, submitQuiz, type Quiz } from './quiz/quiz'
+import { createQuiz, DEFAULT_QUIZ_SIZE, retryQuiz, submitQuiz, type Quiz } from './quiz/quiz'
 import { CountryFilters, DEFAULT_FILTERS, getMatchingCountries, type Filters } from './country-filters'
 import { QuizBar } from './quiz/quiz-bar'
 import { NameThemAllBar } from './quiz/name-them-all-bar'
@@ -200,6 +200,10 @@ export const App = () => {
             onMove={moveTo}
             onAnswer={saveAnswer}
             onSubmit={() => setQuiz(submitQuiz(quiz))}
+            onRetry={() => {
+              setQuiz(retryQuiz(quiz))
+              panToArea(filters)
+            }}
             onStart={startQuiz}
             onQuit={() => setQuiz(null)}
           />

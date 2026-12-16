@@ -7,6 +7,7 @@ type QuizBarProps = {
   onMove: (index: number) => void
   onAnswer: (answer: string) => void
   onSubmit: () => void
+  onRetry: () => void
   onStart: () => void
   onQuit: () => void
 }
@@ -21,7 +22,7 @@ const Result = ({ quiz, isRight }: { quiz: Quiz; isRight: boolean }) => {
   )
 }
 
-export const QuizBar = ({ quiz, onMove, onAnswer, onSubmit, onStart, onQuit }: QuizBarProps) => {
+export const QuizBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry, onStart, onQuit }: QuizBarProps) => {
   const { current, answers, results } = quiz
   const isWholeMap = current === WHOLE_MAP
   const isFirst = current <= 0
@@ -75,7 +76,10 @@ export const QuizBar = ({ quiz, onMove, onAnswer, onSubmit, onStart, onQuit }: Q
         {isWholeMap ? 'Map' : `${current + 1} of ${answers.length}`}
       </span>
       {results ? (
-        <button key="new-quiz" onClick={onStart}>New quiz</button>
+        <>
+          <button key="try-again" onClick={onRetry}>Try again</button>
+          <button key="new-quiz" onClick={onStart}>New quiz</button>
+        </>
       ) : (
         <button key="submit" disabled={isWholeMap} onClick={onSubmit}>Submit</button>
       )}
