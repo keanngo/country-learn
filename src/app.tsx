@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Code, Modal } from '@mantine/core'
 import { continents, regions, type Country } from './countries/countries'
 import { CountryNames } from './country-names'
 import { createQuiz, DEFAULT_QUIZ_SIZE, retryQuiz, submitQuiz, type Quiz } from './quiz/quiz'
@@ -17,7 +16,8 @@ import {
   type NameThemAll,
 } from './quiz/name-them-all'
 import { getQuizClassName, QuizNumbers } from './quiz/quiz-numbers'
-import { clearQuizHistory, loadQuizHistory, saveQuiz, type QuizRecord } from './quiz/quiz-history'
+import { saveQuiz } from './quiz/quiz-history'
+import { QuizHistoryPopup } from './quiz/quiz-history-popup'
 import { useCamera } from './use-camera'
 import { WorldMap } from './world-map'
 
@@ -43,7 +43,7 @@ export const App = () => {
   const [isShowingCountryPanel, setIsShowingCountryPanel] = useState(true)
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
   const [quizSize, setQuizSize] = useState(String(DEFAULT_QUIZ_SIZE))
-  const [quizHistory, setQuizHistory] = useState<QuizRecord[] | null>(null)
+  const [isViewingQuizzes, setIsViewingQuizzes] = useState(false)
   const camera = useCamera()
 
   const isQuizzing = quiz !== null || nameThemAll !== null
@@ -106,12 +106,6 @@ export const App = () => {
       return GuessResult.Right
     }
     return findGuessedCountry(nameThemAll!.named, guess) ? GuessResult.AlreadyNamed : GuessResult.Wrong
-  }
-
-  const deleteAllQuizzes = () => {
-    if (!window.confirm('Delete all quizzes?')) return
-    clearQuizHistory()
-    setQuizHistory([])
   }
 
   const getCountryClassName = (country: Country) => {
@@ -198,25 +192,11 @@ export const App = () => {
           />
           Show country panel
         </label>
-        <button className="view-quizzes" disabled={isQuizzing} onClick={() => setQuizHistory(loadQuizHistory())}>
+        <button className="view-quizzes" disabled={isQuizzing} onClick={() => setIsViewingQuizzes(true)}>
           View quizzes
         </button>
       </nav>
-      <Modal
-        opened={quizHistory !== null}
-        onClose={() => setQuizHistory(null)}
-        title={
-          <>
-            Quizzes
-            <button className="delete-quizzes" onClick={deleteAllQuizzes}>
-              Remove <span>🗑</span>
-            </button>
-          </>
-        }
-        size="lg"
-      >
-        <Code block>{JSON.stringify(quizHistory, null, 2)}</Code>
-      </Modal>
+      {isViewingQuizzes && <QuizHistoryPopup onClose={() => setIsViewingQuizzes(false)} />}
       <main className="map-area">
         <WorldMap
           camera={camera}

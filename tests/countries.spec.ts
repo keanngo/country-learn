@@ -261,10 +261,13 @@ test('a name-them-all quiz', async ({ page }) => {
   await expect(page.getByLabel('Quiz type')).toBeEnabled()
 })
 
-test('a finished quiz shows in View quizzes after a reload', async ({ page }) => {
+test('a finished quiz shows in View quizzes after a reload', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.addInitScript(() => (Math.random = () => 0))
   await page.goto('/')
   const viewQuizzes = page.getByRole('button', { name: 'View quizzes' })
+  const dialog = page.getByRole('dialog')
+  const readHistory = async () => JSON.parse(await dialog.locator('pre').innerText())
 
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(viewQuizzes).toBeDisabled()
@@ -276,21 +279,36 @@ test('a finished quiz shows in View quizzes after a reload', async ({ page }) =>
 
   await page.reload()
   await viewQuizzes.click()
-  const history = JSON.parse(await page.getByRole('dialog').locator('pre').innerText())
+  const history = await readHistory()
   expect(history).toHaveLength(1)
+  expect(history[0].id).toMatch(/^[a-z0-9]{12}$/)
   expect(history[0]).toMatchObject({
-    id: 1,
     type: 'Country by country',
     filters: { continent: 'World', region: null, population: { min: null, max: null }, bestKnown: 197 },
     numCountries: 5,
     right: ['Afghanistan'],
     wrong: ['Albania', 'Algeria', 'Andorra', 'Angola'],
   })
+
+  await dialog.getByRole('button', { name: 'Export' }).click()
+  await expect(dialog.getByText('Copied to clipboard')).toBeVisible()
+  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual(history)
+
+  const older = { ...history[0], id: 'olderquiz001', finishedAt: '2000-01-01T00:00:00.000Z' }
+  const newer = { ...history[0], id: 'newerquiz001', finishedAt: '2999-01-01T00:00:00.000Z' }
+  await dialog.getByRole('button', { name: 'Import' }).click()
+  await dialog.getByLabel('Quiz JSON to import').fill('not json')
+  await dialog.getByRole('button', { name: 'Add to history' }).click()
+  await expect(dialog.getByText('That is not quiz JSON')).toBeVisible()
+  await dialog.getByLabel('Quiz JSON to import').fill(JSON.stringify([older, history[0], newer]))
+  await dialog.getByRole('button', { name: 'Add to history' }).click()
+  expect((await readHistory()).map(({ id }: { id: string }) => id)).toEqual(['newerquiz001', history[0].id, 'olderquiz001'])
+
   page.once('dialog', (confirm) => confirm.accept())
-  await page.getByRole('button', { name: 'Remove' }).click()
-  await expect(page.getByRole('dialog').locator('pre')).toHaveText('[]')
-  await page.getByRole('dialog').getByRole('button').last().click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await dialog.getByRole('button', { name: 'Remove' }).click()
+  await expect(dialog.locator('pre')).toHaveText('[]')
+  await dialog.locator('.mantine-Modal-close').click()
+  await expect(dialog).toHaveCount(0)
 })
 
 test('a name-them-all quiz on one region', async ({ page }) => {

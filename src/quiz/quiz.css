@@ -142,3 +142,47 @@
   border-radius: 8px;
   background: #fff;
 }
+
+.delete-quizzes {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.delete-quizzes:hover {
+  font-weight: bold;
+}
+
+.delete-quizzes span {
+  font-size: 1.5em;
+}
+
+.quiz-history-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.quiz-history-actions .copied {
+  color: #2f9e44;
+}
+
+.quiz-history-import {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.quiz-history-import textarea {
+  height: 120px;
+  font-family: monospace;
+}
+
+.quiz-history-import button {
+  align-self: flex-start;
+}
+
+.import-error {
+  color: #e03131;
+}
