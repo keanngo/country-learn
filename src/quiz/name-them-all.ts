@@ -1,8 +1,8 @@
 import { isCorrect } from './check-answer'
+import { createQuizId, type Quiz } from './quiz'
 import type { Country } from '../countries/countries'
 
-export type NameThemAll = {
-  countries: Country[]
+export type NameThemAll = Quiz & {
   named: Country[]
   isOver: boolean
 }
@@ -16,6 +16,7 @@ export const GuessResult = {
 export type GuessResult = (typeof GuessResult)[keyof typeof GuessResult]
 
 export const createNameThemAll = (countries: Country[]): NameThemAll => ({
+  id: createQuizId(),
   countries,
   named: [],
   isOver: false,
@@ -23,6 +24,18 @@ export const createNameThemAll = (countries: Country[]): NameThemAll => ({
 
 export const getUnnamed = (quiz: NameThemAll) =>
   quiz.countries.filter((country) => !quiz.named.includes(country))
+
+export const retryNameThemAll = (quiz: NameThemAll): NameThemAll => ({
+  ...quiz,
+  id: createQuizId(),
+  named: [],
+  isOver: false,
+})
+
+export const createNameThemAllRetryIncorrect = (quiz: NameThemAll): NameThemAll => ({
+  ...createNameThemAll(getUnnamed(quiz)),
+  retryIncorrectOfId: quiz.id,
+})
 
 export const findGuessedCountry = (countries: Country[], guess: string) =>
   countries.find((country) => isCorrect(guess, country))

@@ -6,11 +6,12 @@ type NameThemAllBarProps = {
   quiz: NameThemAll
   onGuess: (guess: string) => GuessResult
   onGiveUp: () => void
-  onStart: () => void
+  onTryAgain: () => void
+  onRetryIncorrect: () => void
   onQuit: () => void
 }
 
-export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onStart, onQuit }: NameThemAllBarProps) => {
+export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryIncorrect, onQuit }: NameThemAllBarProps) => {
   const [guess, setGuess] = useState('')
   const [feedback, setFeedback] = useState<GuessResult | null>(null)
   const namedCount = quiz.named.length
@@ -28,7 +29,8 @@ export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onStart, onQuit }: Nam
       <div className="quiz-bar">
         {quiz.isOver ? (
           <>
-            <button onClick={onStart}>New quiz</button>
+            <button onClick={onTryAgain}>Try again</button>
+            {namedCount < total && <button onClick={onRetryIncorrect}>Retry incorrect</button>}
             <button onClick={onQuit}>Back to map</button>
           </>
         ) : (

@@ -1,9 +1,8 @@
 import { LAST_STOP, POPULATION_STOPS, type Filters } from '../country-filters'
 import type { Country } from '../countries/countries'
+import type { Quiz } from './quiz'
 
 const STORAGE_KEY = 'quiz-history'
-const ID_LENGTH = 12
-const ID_CHARACTERS = 'abcdefghijklmnopqrstuvwxyz0123456789'
 
 export type QuizRecord = {
   id: string
@@ -16,6 +15,7 @@ export type QuizRecord = {
     bestKnown: number
   }
   numCountries: number
+  retryIncorrectOfId: string | null
   right: string[]
   wrong: string[]
 }
@@ -35,15 +35,12 @@ export const addToQuizHistory = (imported: QuizRecord[]) => {
   return merged
 }
 
-const createId = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(ID_LENGTH)), (byte) => ID_CHARACTERS[byte % ID_CHARACTERS.length]).join('')
-
 const toSortedNames = (countries: Country[]) => countries.map(({ name }) => name).toSorted()
 
-export const saveQuiz = (type: string, filters: Filters, asked: Country[], right: Country[]) => {
+export const saveQuiz = (type: string, filters: Filters, quiz: Quiz, right: Country[]) => {
   const [lowest, highest] = filters.population
   const record: QuizRecord = {
-    id: createId(),
+    id: quiz.id,
     finishedAt: new Date().toISOString(),
     type,
     filters: {
@@ -55,9 +52,10 @@ export const saveQuiz = (type: string, filters: Filters, asked: Country[], right
       },
       bestKnown: filters.bestKnownCount,
     },
-    numCountries: asked.length,
+    numCountries: quiz.countries.length,
+    retryIncorrectOfId: quiz.retryIncorrectOfId ?? null,
     right: toSortedNames(right),
-    wrong: toSortedNames(asked.filter((country) => !right.includes(country))),
+    wrong: toSortedNames(quiz.countries.filter((country) => !right.includes(country))),
   }
   storeQuizHistory([record, ...loadQuizHistory()])
 }

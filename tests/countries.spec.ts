@@ -255,7 +255,13 @@ test('a name-them-all quiz', async ({ page }) => {
   await expect(counter).toHaveText('1 out of 5')
   for (const { code } of asked.slice(1)) await expect(page.getByTestId(code).first()).toHaveClass(/missed/)
   await expect(page.locator('.country-name')).toHaveCount(5)
-  await expect(page.getByRole('button', { name: 'New quiz' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Retry incorrect' }).click()
+  await expect(counter).toHaveText('0 / 4')
+  await expect(page.getByTestId(asked[0].code).first()).not.toHaveClass(/named/)
+  await page.getByRole('button', { name: 'Give up' }).click()
+  await expect(counter).toHaveText('0 out of 4')
 
   await page.getByRole('button', { name: 'Back to map' }).click()
   await expect(page.getByLabel('Quiz type')).toBeEnabled()
@@ -275,18 +281,32 @@ test('a finished quiz shows in View quizzes after a reload', async ({ page, cont
   await page.getByLabel('Country name').fill('Afghanistan')
   await page.getByRole('button', { name: 'Submit' }).click()
   await expect(page.locator('.score')).toHaveText('1 out of 5')
+  await page.getByRole('button', { name: 'Retry incorrect' }).click()
+  await expect(page.locator('.country-number')).toHaveCount(4)
+  await page.getByLabel('Next country').click()
+  await page.getByRole('button', { name: 'Submit' }).click()
+  await expect(page.locator('.score')).toHaveText('0 out of 4')
   await page.getByRole('button', { name: 'Back to map' }).click()
 
   await page.reload()
   await viewQuizzes.click()
   const history = await readHistory()
-  expect(history).toHaveLength(1)
-  expect(history[0].id).toMatch(/^[a-z0-9]{12}$/)
-  expect(history[0]).toMatchObject({
+  expect(history).toHaveLength(2)
+  const [retry, first] = history
+  expect(first.id).toMatch(/^[a-z0-9]{12}$/)
+  expect(first).toMatchObject({
     type: 'Country by country',
     filters: { continent: 'World', region: null, population: { min: null, max: null }, bestKnown: 197 },
     numCountries: 5,
+    retryIncorrectOfId: null,
     right: ['Afghanistan'],
+    wrong: ['Albania', 'Algeria', 'Andorra', 'Angola'],
+  })
+  expect(retry).toMatchObject({
+    filters: first.filters,
+    numCountries: 4,
+    retryIncorrectOfId: first.id,
+    right: [],
     wrong: ['Albania', 'Algeria', 'Andorra', 'Angola'],
   })
 
@@ -294,15 +314,15 @@ test('a finished quiz shows in View quizzes after a reload', async ({ page, cont
   await expect(dialog.getByText('Copied to clipboard')).toBeVisible()
   expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual(history)
 
-  const older = { ...history[0], id: 'olderquiz001', finishedAt: '2000-01-01T00:00:00.000Z' }
-  const newer = { ...history[0], id: 'newerquiz001', finishedAt: '2999-01-01T00:00:00.000Z' }
+  const older = { ...first, id: 'olderquiz001', finishedAt: '2000-01-01T00:00:00.000Z' }
+  const newer = { ...first, id: 'newerquiz001', finishedAt: '2999-01-01T00:00:00.000Z' }
   await dialog.getByRole('button', { name: 'Import' }).click()
   await dialog.getByLabel('Quiz JSON to import').fill('not json')
   await dialog.getByRole('button', { name: 'Add to history' }).click()
   await expect(dialog.getByText('That is not quiz JSON')).toBeVisible()
-  await dialog.getByLabel('Quiz JSON to import').fill(JSON.stringify([older, history[0], newer]))
+  await dialog.getByLabel('Quiz JSON to import').fill(JSON.stringify([older, first, newer]))
   await dialog.getByRole('button', { name: 'Add to history' }).click()
-  expect((await readHistory()).map(({ id }: { id: string }) => id)).toEqual(['newerquiz001', history[0].id, 'olderquiz001'])
+  expect((await readHistory()).map(({ id }: { id: string }) => id)).toEqual(['newerquiz001', retry.id, first.id, 'olderquiz001'])
 
   page.once('dialog', (confirm) => confirm.accept())
   await dialog.getByRole('button', { name: 'Remove' }).click()

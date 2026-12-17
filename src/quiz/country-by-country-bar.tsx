@@ -1,18 +1,19 @@
 import { useEffect } from 'react'
-import { WHOLE_MAP, type Quiz } from './quiz'
+import { getIncorrect, WHOLE_MAP, type CountryByCountry } from './country-by-country'
 import './quiz.css'
 
-type QuizBarProps = {
-  quiz: Quiz
+type CountryByCountryBarProps = {
+  quiz: CountryByCountry
   onMove: (index: number) => void
   onAnswer: (answer: string) => void
   onSubmit: () => void
   onRetry: () => void
+  onRetryIncorrect: () => void
   onStart: () => void
   onQuit: () => void
 }
 
-const Result = ({ quiz, isRight }: { quiz: Quiz; isRight: boolean }) => {
+const Result = ({ quiz, isRight }: { quiz: CountryByCountry; isRight: boolean }) => {
   const answer = quiz.answers[quiz.current].trim()
   const { name } = quiz.countries[quiz.current]
   return (
@@ -22,7 +23,7 @@ const Result = ({ quiz, isRight }: { quiz: Quiz; isRight: boolean }) => {
   )
 }
 
-export const QuizBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry, onStart, onQuit }: QuizBarProps) => {
+export const CountryByCountryBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry, onRetryIncorrect, onStart, onQuit }: CountryByCountryBarProps) => {
   const { current, answers, results } = quiz
   const isWholeMap = current === WHOLE_MAP
   const isFirst = current <= 0
@@ -78,6 +79,9 @@ export const QuizBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry, onStart, on
       {results ? (
         <>
           <button key="try-again" onClick={onRetry}>Try again</button>
+          {getIncorrect(quiz).length > 0 && (
+            <button key="retry-incorrect" onClick={onRetryIncorrect}>Retry incorrect</button>
+          )}
           <button key="new-quiz" onClick={onStart}>New quiz</button>
         </>
       ) : (

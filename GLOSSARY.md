@@ -32,6 +32,10 @@ _Avoid_: Normal quiz, classic quiz
 A **Quiz** that asks for every matching country, shown in yellow. Each guess is checked on Enter, in any order, and a correct one turns its country green.
 _Avoid_: Free quiz, list quiz
 
+**Retry incorrect**:
+A **Quiz** of only the countries answered wrong in the quiz just finished, of the same type, started with the Retry incorrect button. Its **Quiz history** entry keeps the same filters and names the quiz it repeats in `retryIncorrectOfId`.
+_Avoid_: Redo, review, missed quiz
+
 **Score**:
 The number of countries named correctly in a **Quiz**.
 _Avoid_: Points, streak

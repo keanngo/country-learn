@@ -1,8 +1,8 @@
 import { Marker, useZoomPanContext } from 'react-simple-maps'
 import type { Country } from '../countries/countries'
-import type { Quiz } from './quiz'
+import type { CountryByCountry } from './country-by-country'
 
-export const getQuizClassName = (quiz: Quiz, country: Country) => {
+export const getCountryByCountryClassName = (quiz: CountryByCountry, country: Country) => {
   const index = quiz.countries.indexOf(country)
   if (index === -1) return ''
   const isAnswered = !quiz.results && quiz.answers[index].trim() !== ''
@@ -19,11 +19,11 @@ const CountryQuizNumber = ({ number }: { number: number }) => {
   )
 }
 
-export const QuizNumbers = ({ quiz }: { quiz: Quiz }) =>
+export const CountryNumbers = ({ quiz }: { quiz: CountryByCountry }) =>
   quiz.countries.map((country, index) => (
     <Marker
       key={country.id}
-      className={`country-number ${getQuizClassName(quiz, country)}`}
+      className={`country-number ${getCountryByCountryClassName(quiz, country)}`}
       coordinates={country.numberPosition}
     >
       <CountryQuizNumber number={index + 1} />

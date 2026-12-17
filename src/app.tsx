@@ -1,21 +1,30 @@
 import { useState } from 'react'
 import { continents, regions, type Country } from './countries/countries'
 import { CountryNames } from './country-names'
-import { createQuiz, DEFAULT_QUIZ_SIZE, retryQuiz, submitQuiz, type Quiz } from './quiz/quiz'
+import {
+  createCountryByCountry,
+  createCountryByCountryRetryIncorrect,
+  DEFAULT_QUIZ_SIZE,
+  retryCountryByCountry,
+  submitCountryByCountry,
+  type CountryByCountry,
+} from './quiz/country-by-country'
 import { CountryFilters, DEFAULT_FILTERS, getMatchingCountries, type Filters } from './country-filters'
-import { QuizBar } from './quiz/quiz-bar'
+import { CountryByCountryBar } from './quiz/country-by-country-bar'
 import { NameThemAllBar } from './quiz/name-them-all-bar'
 import {
   createNameThemAll,
+  createNameThemAllRetryIncorrect,
   findGuessedCountry,
   getNameThemAllClassName,
   getUnnamed,
   giveUp,
   nameCountry,
+  retryNameThemAll,
   GuessResult,
   type NameThemAll,
 } from './quiz/name-them-all'
-import { getQuizClassName, QuizNumbers } from './quiz/quiz-numbers'
+import { CountryNumbers, getCountryByCountryClassName } from './quiz/country-numbers'
 import { saveQuiz } from './quiz/quiz-history'
 import { QuizHistoryPopup } from './quiz/quiz-history-popup'
 import { useCamera } from './use-camera'
@@ -37,7 +46,7 @@ export const App = () => {
   // lets have app hold most the state that is passed between components
   const [hoveredCountry, setHoveredCountry] = useState<Country | null>(null)
   const [quizType, setQuizType] = useState<QuizType>(QuizType.CountryByCountry)
-  const [quiz, setQuiz] = useState<Quiz | null>(null)
+  const [countryByCountry, setCountryByCountry] = useState<CountryByCountry | null>(null)
   const [nameThemAll, setNameThemAll] = useState<NameThemAll | null>(null)
   const [isShowingNames, setIsShowingNames] = useState(true)
   const [isShowingCountryPanel, setIsShowingCountryPanel] = useState(true)
@@ -46,10 +55,10 @@ export const App = () => {
   const [isViewingQuizzes, setIsViewingQuizzes] = useState(false)
   const camera = useCamera()
 
-  const isQuizzing = quiz !== null || nameThemAll !== null
+  const isQuizzing = countryByCountry !== null || nameThemAll !== null
   const isBeingAsked =
     hoveredCountry &&
-    ((quiz && !quiz.results && quiz.countries.includes(hoveredCountry)) ||
+    ((countryByCountry && !countryByCountry.results && countryByCountry.countries.includes(hoveredCountry)) ||
       (nameThemAll && !nameThemAll.isOver && getUnnamed(nameThemAll).includes(hoveredCountry)))
   const shownCountry = isBeingAsked ? null : hoveredCountry
 
@@ -80,21 +89,21 @@ export const App = () => {
 
   const startQuiz = () => {
     if (quizType === QuizType.NameThemAll) setNameThemAll(createNameThemAll(matchingCountries))
-    else setQuiz(createQuiz(matchingCountries, size))
+    else setCountryByCountry(createCountryByCountry(matchingCountries, size))
     panToArea(filters)
   }
 
   const submit = () => {
-    const submitted = submitQuiz(quiz!)
-    setQuiz(submitted)
+    const submitted = submitCountryByCountry(countryByCountry!)
+    setCountryByCountry(submitted)
     const isRight = submitted.results!
     const rightCountries = submitted.countries.filter((_, index) => isRight[index])
-    saveQuiz(QUIZ_TYPE_NAMES[QuizType.CountryByCountry], filters, submitted.countries, rightCountries)
+    saveQuiz(QUIZ_TYPE_NAMES[QuizType.CountryByCountry], filters, submitted, rightCountries)
   }
 
-  const endNameThemAllQuiz = (ended: NameThemAll) => {
-    setNameThemAll(ended)
-    saveQuiz(QUIZ_TYPE_NAMES[QuizType.NameThemAll], filters, ended.countries, ended.named)
+  const endNameThemAllQuiz = (nameThemAllQuiz: NameThemAll) => {
+    setNameThemAll(nameThemAllQuiz)
+    saveQuiz(QUIZ_TYPE_NAMES[QuizType.NameThemAll], filters, nameThemAllQuiz, nameThemAllQuiz.named)
   }
 
   const guessCountry = (guess: string): GuessResult => {
@@ -109,28 +118,31 @@ export const App = () => {
   }
 
   const getCountryClassName = (country: Country) => {
-    if (quiz) return getQuizClassName(quiz, country)
+    if (countryByCountry) return getCountryByCountryClassName(countryByCountry, country)
     if (nameThemAll) return getNameThemAllClassName(nameThemAll, country)
     return ''
   }
 
   const getExtraMarkers = () => {
-    if (quiz) return <QuizNumbers quiz={quiz} />
+    if (countryByCountry) return <CountryNumbers quiz={countryByCountry} />
     if (nameThemAll)
       return <CountryNames countries={nameThemAll.isOver ? nameThemAll.countries : nameThemAll.named} />
     return isShowingNames && <CountryNames countries={matchingCountries} />
   }
 
   const moveTo = (index: number) => {
-    setQuiz({ ...quiz!, current: index })
-    camera.panTo(quiz!.countries[index])
+    setCountryByCountry({ ...countryByCountry!, current: index })
+    camera.panTo(countryByCountry!.countries[index])
   }
 
   const saveAnswer = (answer: string) =>
-    setQuiz({ ...quiz!, answers: quiz!.answers.with(quiz!.current, answer) })
+    setCountryByCountry({
+      ...countryByCountry!,
+      answers: countryByCountry!.answers.with(countryByCountry!.current, answer),
+    })
 
   const clickCountry = (country: Country) => {
-    if (quiz?.countries.includes(country)) moveTo(quiz.countries.indexOf(country))
+    if (countryByCountry?.countries.includes(country)) moveTo(countryByCountry.countries.indexOf(country))
     else camera.panTo(country)
   }
 
@@ -223,18 +235,22 @@ export const App = () => {
             </div>
           </div>
         )}
-        {quiz && (
-          <QuizBar
-            quiz={quiz}
+        {countryByCountry && (
+          <CountryByCountryBar
+            quiz={countryByCountry}
             onMove={moveTo}
             onAnswer={saveAnswer}
             onSubmit={submit}
             onRetry={() => {
-              setQuiz(retryQuiz(quiz))
+              setCountryByCountry(retryCountryByCountry(countryByCountry))
+              panToArea(filters)
+            }}
+            onRetryIncorrect={() => {
+              setCountryByCountry(createCountryByCountryRetryIncorrect(countryByCountry))
               panToArea(filters)
             }}
             onStart={startQuiz}
-            onQuit={() => setQuiz(null)}
+            onQuit={() => setCountryByCountry(null)}
           />
         )}
         {nameThemAll && (
@@ -242,7 +258,14 @@ export const App = () => {
             quiz={nameThemAll}
             onGuess={guessCountry}
             onGiveUp={() => endNameThemAllQuiz(giveUp(nameThemAll))}
-            onStart={startQuiz}
+            onTryAgain={() => {
+              setNameThemAll(retryNameThemAll(nameThemAll))
+              panToArea(filters)
+            }}
+            onRetryIncorrect={() => {
+              setNameThemAll(createNameThemAllRetryIncorrect(nameThemAll))
+              panToArea(filters)
+            }}
             onQuit={() => setNameThemAll(null)}
           />
         )}
