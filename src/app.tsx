@@ -4,7 +4,6 @@ import { CountryNames } from './country-names'
 import {
   createCountryByCountry,
   createCountryByCountryRetryIncorrect,
-  DEFAULT_QUIZ_SIZE,
   retryCountryByCountry,
   submitCountryByCountry,
   type CountryByCountry,
@@ -26,7 +25,9 @@ import {
 } from './quiz/name-them-all'
 import { CountryNumbers, getCountryByCountryClassName } from './quiz/country-numbers'
 import { saveQuiz } from './quiz/quiz-history'
-import { QuizHistoryPopup } from './quiz/quiz-history-popup'
+import { LearningPopup } from './quiz/learning-popup'
+import { cycleMark, getMark, loadMarks, Mark, storeMarks, type Marks } from './marks'
+import { DEFAULT_QUIZ_SIZE } from './settings'
 import { useCamera } from './use-camera'
 import { WorldMap } from './world-map'
 
@@ -52,7 +53,8 @@ export const App = () => {
   const [isShowingCountryPanel, setIsShowingCountryPanel] = useState(true)
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
   const [quizSize, setQuizSize] = useState(String(DEFAULT_QUIZ_SIZE))
-  const [isViewingQuizzes, setIsViewingQuizzes] = useState(false)
+  const [isViewingLearning, setIsViewingLearning] = useState(false)
+  const [marks, setMarks] = useState(loadMarks)
   const camera = useCamera()
 
   const isQuizzing = countryByCountry !== null || nameThemAll !== null
@@ -89,7 +91,7 @@ export const App = () => {
 
   const startQuiz = () => {
     if (quizType === QuizType.NameThemAll) setNameThemAll(createNameThemAll(matchingCountries))
-    else setCountryByCountry(createCountryByCountry(matchingCountries, size))
+    else setCountryByCountry(createCountryByCountry(matchingCountries, size, marks))
     panToArea(filters)
   }
 
@@ -120,7 +122,17 @@ export const App = () => {
   const getCountryClassName = (country: Country) => {
     if (countryByCountry) return getCountryByCountryClassName(countryByCountry, country)
     if (nameThemAll) return getNameThemAllClassName(nameThemAll, country)
-    return ''
+    const mark = getMark(marks, country)
+    return mark === Mark.None ? '' : mark
+  }
+
+  const changeMarks = (next: Marks) => {
+    storeMarks(next)
+    setMarks(next)
+  }
+
+  const rightClickCountry = (country: Country) => {
+    if (!isQuizzing) changeMarks(cycleMark(marks, country))
   }
 
   const getExtraMarkers = () => {
@@ -204,12 +216,28 @@ export const App = () => {
           />
           Show country panel
         </label>
-        <button className="view-quizzes" disabled={isQuizzing} onClick={() => setIsViewingQuizzes(true)}>
-          View quizzes
+        <div className="mark-legend">
+          Right-click a country
+          <div className="mark-legend-row">
+            <span>
+              <span className="mark-swatch prioritise" /> Prioritise
+            </span>
+            <span>
+              <span className="mark-swatch learnt" /> Learnt
+            </span>
+            <span>
+              <span className="mark-swatch" /> Normal
+            </span>
+          </div>
+        </div>
+        <button className="view-learning" disabled={isQuizzing} onClick={() => setIsViewingLearning(true)}>
+          View learning
         </button>
       </nav>
-      {isViewingQuizzes && <QuizHistoryPopup onClose={() => setIsViewingQuizzes(false)} />}
-      <main className="map-area">
+      {isViewingLearning && (
+        <LearningPopup marks={marks} onMarksChange={changeMarks} onClose={() => setIsViewingLearning(false)} />
+      )}
+      <main className="map-area" onContextMenu={(event) => event.preventDefault()}>
         <WorldMap
           camera={camera}
           hoveredCountry={hoveredCountry}
@@ -217,6 +245,7 @@ export const App = () => {
           extraMarkers={getExtraMarkers()}
           onHover={setHoveredCountry}
           onClick={clickCountry}
+          onRightClick={rightClickCountry}
         />
         <small className="credits">
           Data: <a href="https://github.com/mledoze/countries">world-countries</a> (

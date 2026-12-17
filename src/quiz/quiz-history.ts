@@ -1,4 +1,5 @@
-import { LAST_STOP, POPULATION_STOPS, type Filters } from '../country-filters'
+import { LAST_STOP, type Filters } from '../country-filters'
+import { POPULATION_STOPS } from '../settings'
 import type { Country } from '../countries/countries'
 import type { Quiz } from './quiz'
 

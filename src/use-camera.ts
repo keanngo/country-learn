@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { geoMercator } from 'd3-geo'
 import { interpolateZoom } from 'd3-interpolate'
 import type { Box, Country } from './countries/countries'
+import { CAMERA_PAN_MS, CLICKED_COUNTRY_SCREEN_FILL, MAX_CLICK_ZOOM } from './settings'
 
 export const WIDTH = 960
 export const HEIGHT = 640
@@ -11,9 +12,6 @@ export const MIN_ZOOM = 0.87
 const QUIZ_BAR_SPACE = 85
 const VISIBLE_HEIGHT = HEIGHT - QUIZ_BAR_SPACE
 const CENTER: [number, number] = [0, 44]
-const SCREEN_FILL = 0.75
-const MAX_CLICK_ZOOM = 40
-const CAMERA_PAN_MS = 1500
 
 type View = { center: [number, number]; zoom: number }
 
@@ -34,8 +32,8 @@ const getView = ([west, south, east, north]: Box): View => {
   const [left, top] = projection([west, north])!
   const [right, bottom] = projection([east, south])!
   const fitZoom = Math.min(
-    (WIDTH * SCREEN_FILL) / (right - left),
-    (VISIBLE_HEIGHT * SCREEN_FILL) / (bottom - top),
+    (WIDTH * CLICKED_COUNTRY_SCREEN_FILL) / (right - left),
+    (VISIBLE_HEIGHT * CLICKED_COUNTRY_SCREEN_FILL) / (bottom - top),
   )
   const zoom = clamp(fitZoom, MIN_ZOOM, MAX_CLICK_ZOOM)
   const halfWidth = WIDTH / 2 / zoom

@@ -267,16 +267,17 @@ test('a name-them-all quiz', async ({ page }) => {
   await expect(page.getByLabel('Quiz type')).toBeEnabled()
 })
 
-test('a finished quiz shows in View quizzes after a reload', async ({ page, context }) => {
+test('a finished quiz shows in View learning after a reload', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.addInitScript(() => (Math.random = () => 0))
   await page.goto('/')
-  const viewQuizzes = page.getByRole('button', { name: 'View quizzes' })
+  const viewLearning = page.getByRole('button', { name: 'View learning' })
   const dialog = page.getByRole('dialog')
-  const readHistory = async () => JSON.parse(await dialog.locator('pre').innerText())
+  const readLearning = async () => JSON.parse(await dialog.locator('pre').innerText())
+  const readHistory = async () => (await readLearning()).quizzes
 
   await page.getByRole('button', { name: 'Start quiz' }).click()
-  await expect(viewQuizzes).toBeDisabled()
+  await expect(viewLearning).toBeDisabled()
   await page.getByLabel('Next country').click()
   await page.getByLabel('Country name').fill('Afghanistan')
   await page.getByRole('button', { name: 'Submit' }).click()
@@ -289,7 +290,7 @@ test('a finished quiz shows in View quizzes after a reload', async ({ page, cont
   await page.getByRole('button', { name: 'Back to map' }).click()
 
   await page.reload()
-  await viewQuizzes.click()
+  await viewLearning.click()
   const history = await readHistory()
   expect(history).toHaveLength(2)
   const [retry, first] = history
@@ -312,21 +313,21 @@ test('a finished quiz shows in View quizzes after a reload', async ({ page, cont
 
   await dialog.getByRole('button', { name: 'Export' }).click()
   await expect(dialog.getByText('Copied to clipboard')).toBeVisible()
-  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual(history)
+  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual({ marks: {}, quizzes: history })
 
   const older = { ...first, id: 'olderquiz001', finishedAt: '2000-01-01T00:00:00.000Z' }
   const newer = { ...first, id: 'newerquiz001', finishedAt: '2999-01-01T00:00:00.000Z' }
   await dialog.getByRole('button', { name: 'Import' }).click()
-  await dialog.getByLabel('Quiz JSON to import').fill('not json')
-  await dialog.getByRole('button', { name: 'Add to history' }).click()
-  await expect(dialog.getByText('That is not quiz JSON')).toBeVisible()
-  await dialog.getByLabel('Quiz JSON to import').fill(JSON.stringify([older, first, newer]))
-  await dialog.getByRole('button', { name: 'Add to history' }).click()
+  await dialog.getByLabel('Learning JSON to import').fill(JSON.stringify([older, first, newer]))
+  await dialog.getByRole('button', { name: 'Add to learning' }).click()
+  await expect(dialog.getByText('That is not learning JSON')).toBeVisible()
+  await dialog.getByLabel('Learning JSON to import').fill(JSON.stringify({ marks: {}, quizzes: [older, first, newer] }))
+  await dialog.getByRole('button', { name: 'Add to learning' }).click()
   expect((await readHistory()).map(({ id }: { id: string }) => id)).toEqual(['newerquiz001', retry.id, first.id, 'olderquiz001'])
 
   page.once('dialog', (confirm) => confirm.accept())
   await dialog.getByRole('button', { name: 'Remove' }).click()
-  await expect(dialog.locator('pre')).toHaveText('[]')
+  expect(await readLearning()).toEqual({ marks: {}, quizzes: [] })
   await dialog.locator('.mantine-Modal-close').click()
   await expect(dialog).toHaveCount(0)
 })
@@ -352,4 +353,48 @@ test('a name-them-all quiz on one region', async ({ page }) => {
   await page.getByRole('button', { name: 'Reset all' }).click()
   await expect(page.getByLabel('Region')).toHaveValue('')
   await expect(page.getByLabel('Region')).toBeDisabled()
+})
+
+test('right-click marks a country, and marks survive a reload and merge on import', async ({ page }) => {
+  await page.goto('/')
+  const brazil = page.getByTestId('BR')
+  const dialog = page.getByRole('dialog')
+  const rightClickBrazil = async () => {
+    const land = await findLand(brazil)
+    await page.mouse.click(land!.x, land!.y, { button: 'right' })
+  }
+  const importMark = async (mark: string, markedAt: string) => {
+    await page.getByRole('button', { name: 'View learning' }).click()
+    await dialog.getByRole('button', { name: 'Import' }).click()
+    await dialog.getByLabel('Learning JSON to import').fill(JSON.stringify({ marks: { Brazil: { mark, markedAt } }, quizzes: [] }))
+    await dialog.getByRole('button', { name: 'Add to learning' }).click()
+    await dialog.locator('.mantine-Modal-close').click()
+  }
+
+  await expect(page.locator('.mark-legend')).toHaveText('Right-click a country Prioritise Learnt Normal')
+  await rightClickBrazil()
+  await expect(brazil).toHaveClass(/prioritise/)
+  await expect(brazil).toHaveCSS('fill', 'rgb(217, 96, 77)')
+  await rightClickBrazil()
+  await expect(brazil).toHaveClass(/learnt/)
+  await expect(brazil).toHaveCSS('fill', 'rgb(95, 163, 92)')
+  await page.reload()
+  await expect(brazil).toHaveClass(/learnt/)
+
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(page.locator('.world-map')).not.toHaveClass(/camera-panning/)
+  await expect(brazil).not.toHaveClass(/learnt/)
+  await rightClickBrazil()
+  await page.getByRole('button', { name: 'Quit' }).click()
+  await expect(brazil).toHaveClass(/learnt/)
+
+  await rightClickBrazil()
+  await expect(brazil).not.toHaveClass(/learnt|prioritise/)
+  await page.reload()
+  await expect(brazil).not.toHaveClass(/learnt|prioritise/)
+
+  await importMark('prioritise', '2000-01-01T00:00:00.000Z')
+  await expect(brazil).not.toHaveClass(/prioritise/)
+  await importMark('prioritise', '2999-01-01T00:00:00.000Z')
+  await expect(brazil).toHaveClass(/prioritise/)
 })

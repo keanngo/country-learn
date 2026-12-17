@@ -53,7 +53,7 @@ button {
   text-decoration: underline;
 }
 
-.sidebar .view-quizzes {
+.sidebar .view-learning {
   margin-top: auto;
 }
 
@@ -73,6 +73,39 @@ button {
 
 .match-count {
   color: #66757f;
+}
+
+.mark-legend {
+  margin: 0;
+  color: #66757f;
+  font-size: 0.875em;
+}
+
+.mark-legend-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.mark-legend-row > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mark-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #c3cbb8;
+}
+
+.mark-swatch.prioritise {
+  background: #ec8f80;
+}
+
+.mark-swatch.learnt {
+  background: #8cc08a;
 }
 
 .sidebar label {
@@ -126,8 +159,24 @@ button {
   outline: none;
 }
 
+.country.prioritise {
+  fill: #ec8f80;
+}
+
+.country.learnt {
+  fill: #8cc08a;
+}
+
 .country:hover {
   fill: #e5b567;
+}
+
+.country.prioritise:hover {
+  fill: #d9604d;
+}
+
+.country.learnt:hover {
+  fill: #5fa35c;
 }
 
 .camera-panning .country {

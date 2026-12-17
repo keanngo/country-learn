@@ -24,6 +24,7 @@ type WorldMapProps = {
   getCountryClassName: (country: Country) => string
   onHover: (country: Country | null) => void
   onClick: (country: Country) => void
+  onRightClick: (country: Country) => void
   extraMarkers: ReactNode
 }
 
@@ -33,6 +34,7 @@ export const WorldMap = ({
   getCountryClassName,
   onHover,
   onClick,
+  onRightClick,
   extraMarkers,
 }: WorldMapProps) => {
   const countryProps = (country: Country) => ({
@@ -41,6 +43,7 @@ export const WorldMap = ({
     onMouseEnter: () => onHover(country),
     onMouseLeave: () => onHover(null),
     onClick: () => onClick(country),
+    onContextMenu: () => onRightClick(country),
   })
 
   const hasClassName = (id: unknown) => {

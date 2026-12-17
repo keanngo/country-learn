@@ -1,15 +1,13 @@
 import { Marker, useZoomPanContext } from 'react-simple-maps'
 import type { Country } from './countries/countries'
+import { LABEL_GROWTH_WITH_ZOOM, LABEL_MAX_TEXT_SIZE, LABEL_TEXT_SIZE } from './settings'
 
-const TEXT_SIZE = 7
-const MAX_TEXT_SIZE = 13
-const TEXT_GROWTH = 0.3
 
 const CountryName = ({ name }: { name: string }) => {
   const { k: zoom } = useZoomPanContext()
-  const size = Math.min(TEXT_SIZE * zoom ** TEXT_GROWTH, MAX_TEXT_SIZE)
+  const size = Math.min(LABEL_TEXT_SIZE * zoom ** LABEL_GROWTH_WITH_ZOOM, LABEL_MAX_TEXT_SIZE)
   return (
-    <text transform={`scale(${size / TEXT_SIZE / zoom})`} dy="0.35em">
+    <text transform={`scale(${size / LABEL_TEXT_SIZE / zoom})`} dy="0.35em">
       {name}
     </text>
   )

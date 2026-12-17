@@ -8,6 +8,7 @@ Write code a person can read top to bottom. Build the bare minimum that works, t
 - Prefer clear names and short functions over comments.
 - No TODO comments, and no comments explaining why a choice was made.
 - Add a dependency only when it replaces code that would be hard to write well.
+- Values meant for tuning, such as weights, timings, sizes and slider stops, go in `src/settings.ts`. Internal values, such as storage keys and map geometry, stay with their code.
 
 ## Patterns
 

@@ -1,0 +1,22 @@
+import { Mark } from './marks'
+
+export const MARK_WEIGHTS: Record<Mark, number> = {
+  [Mark.Prioritise]: 10,
+  [Mark.None]: 1,
+  [Mark.Learnt]: 0.1,
+}
+
+export const DEFAULT_QUIZ_SIZE = 5
+
+export const CAMERA_PAN_MS = 1500
+export const CLICKED_COUNTRY_SCREEN_FILL = 0.75
+export const MAX_CLICK_ZOOM = 40
+
+export const LABEL_TEXT_SIZE = 7
+export const LABEL_MAX_TEXT_SIZE = 13
+export const LABEL_GROWTH_WITH_ZOOM = 0.3
+
+export const POPULATION_STOPS = [0, 1e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8, 2e8, 5e8, 1e9]
+export const BEST_KNOWN_STEP = 5
+
+export const COPIED_MESSAGE_MS = 2000

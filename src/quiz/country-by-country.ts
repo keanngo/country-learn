@@ -1,8 +1,9 @@
 import { isCorrect } from './check-answer'
 import { createQuizId, type Quiz } from './quiz'
 import type { Country } from '../countries/countries'
+import { getMark, type Marks } from '../marks'
+import { MARK_WEIGHTS } from '../settings'
 
-export const DEFAULT_QUIZ_SIZE = 5
 export const WHOLE_MAP = -1
 
 export type CountryByCountry = Quiz & {
@@ -11,12 +12,14 @@ export type CountryByCountry = Quiz & {
   results: boolean[] | null
 }
 
-const pickRandomCountries = (from: Country[], size: number) => {
+const pickWeightedCountries = (from: Country[], size: number, marks: Marks) => {
   const pool = [...from]
-  return Array.from(
-    { length: size },
-    () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0],
-  )
+  return Array.from({ length: size }, () => {
+    const weights = pool.map((country) => MARK_WEIGHTS[getMark(marks, country)])
+    let target = Math.random() * weights.reduce((total, weight) => total + weight, 0)
+    const index = weights.findIndex((weight) => (target -= weight) < 0)
+    return pool.splice(index, 1)[0]
+  })
 }
 
 const createCountryByCountryOf = (countries: Country[]): CountryByCountry => ({
@@ -27,7 +30,8 @@ const createCountryByCountryOf = (countries: Country[]): CountryByCountry => ({
   results: null,
 })
 
-export const createCountryByCountry = (from: Country[], size: number) => createCountryByCountryOf(pickRandomCountries(from, size))
+export const createCountryByCountry = (from: Country[], size: number, marks: Marks) =>
+  createCountryByCountryOf(pickWeightedCountries(from, size, marks))
 
 export const getIncorrect = (quiz: CountryByCountry) => quiz.countries.filter((_, index) => !quiz.results![index])
 
