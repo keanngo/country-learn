@@ -18,6 +18,20 @@ const CapitalTriangle = () => {
   return <polygon points={CAPITAL_TRIANGLE} transform={`scale(${zoom ** (TRIANGLE_GROWTH - 1)})`} />
 }
 
+// A trackpad pinch arrives as a wheel event with ctrlKey held, so it is let through.
+const allowPinchZoom = (event: Event) => {
+  const { ctrlKey, button } = event as MouseEvent
+  const isCtrlClickOrDrag = ctrlKey && event.type !== 'wheel'
+  const isRightOrMiddleClick = button > 0
+  if (isCtrlClickOrDrag) return false
+  if (isRightOrMiddleClick) return false
+  return true
+}
+
+const stopPageZoom = (event: WheelEvent) => {
+  if (event.ctrlKey) event.preventDefault()
+}
+
 type WorldMapProps = {
   camera: Camera
   hoveredCountry: Country | null
@@ -53,6 +67,10 @@ export const WorldMap = ({
 
   return (
     <div
+      ref={(element) => {
+        element?.addEventListener('wheel', stopPageZoom, { passive: false })
+        return () => element?.removeEventListener('wheel', stopPageZoom)
+      }}
       className={camera.isPanning ? 'world-map camera-panning' : 'world-map'}
       onMouseDownCapture={(event) => event.preventDefault()}
     >
@@ -60,6 +78,7 @@ export const WorldMap = ({
         <ZoomableGroup
           center={camera.view.center}
           zoom={camera.view.zoom}
+          filterZoomEvent={allowPinchZoom}
           onMoveStart={camera.stop}
           onMoveEnd={({ coordinates, zoom }) =>
             camera.setView({ center: coordinates!, zoom: zoom! })

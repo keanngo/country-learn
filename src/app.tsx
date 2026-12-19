@@ -160,6 +160,7 @@ export const App = () => {
 
   return (
     <div className="app">
+      <div className="rotate-phone">Turn your phone sideways</div>
       <nav className="sidebar">
         <label className="quiz-type">
           Quiz type
@@ -175,7 +176,7 @@ export const App = () => {
             ))}
           </select>
         </label>
-        <button disabled={!canStartQuiz} onClick={startQuiz}>
+        <button disabled={isQuizzing || !canStartQuiz} onClick={startQuiz}>
           Start quiz
         </button>
         {quizType === QuizType.CountryByCountry && (

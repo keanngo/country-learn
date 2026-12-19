@@ -21,7 +21,7 @@ button {
 
 .app {
   display: flex;
-  height: 100vh;
+  height: 100dvh;
 }
 
 .sidebar {
@@ -30,6 +30,7 @@ button {
   gap: 12px;
   width: 220px;
   padding: 16px;
+  overflow-y: auto;
   background: #fff;
 }
 
@@ -243,4 +244,21 @@ button {
   flex-direction: column;
   align-items: stretch;
   gap: 4px;
+}
+
+.rotate-phone {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 700px) {
+  .rotate-phone {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    font-size: 1.25em;
+  }
 }
