@@ -41,12 +41,16 @@ The number of countries named correctly in a **Quiz**.
 _Avoid_: Points, streak
 
 **Quiz history**:
-Every finished **Quiz**, kept in the browser: when it ended, its type, the filters, and which countries were right and which were wrong. Shown as JSON by View learning, beside the **Marks**. A quiz that is quit is not kept.
+Every finished **Quiz**, kept in the browser: when it ended, its type, the filters, and which countries were right and which were wrong. Shown as JSON by View learning, beside the **Marks** and **Notes**. A quiz that is quit is not kept.
 _Avoid_: Scores, results log
 
 **Mark**:
 A colour you give a **Country** by right-clicking it: red to prioritise it, green once it is **Learned**, and a third right-click clears it. Kept in the browser with the time it was set, shown on the map outside a **Quiz**, and used to weight which countries a **Country-by-country quiz** picks.
 _Avoid_: Preference, flag, tag
+
+**Note**:
+Your own text pinned to a spot on the map, shown as a blue circle with an exclamation mark, to help you remember a **Country**. Added with Add note, kept in the browser and exported by View learning with the **Marks** and **Quiz history**.
+_Avoid_: Comment, annotation, pin
 
 **Labels**:
 Country names drawn on the map, turned on with Show labels in the sidebar. Only countries that match the sidebar filters get one.

@@ -1,29 +1,34 @@
 import { useState } from 'react'
 import { Code, Modal } from '@mantine/core'
 import { clearMarks, mergeMarks, type Marks } from '../marks'
+import { clearNotes, mergeNotes, type Note } from '../notes'
 import { COPIED_MESSAGE_MS } from '../settings'
 import { addToQuizHistory, clearQuizHistory, loadQuizHistory } from './quiz-history'
 import './quiz.css'
 
 type LearningPopupProps = {
   marks: Marks
+  notes: Note[]
   onMarksChange: (marks: Marks) => void
+  onNotesChange: (notes: Note[]) => void
   onClose: () => void
 }
 
-export const LearningPopup = ({ marks, onMarksChange, onClose }: LearningPopupProps) => {
+export const LearningPopup = ({ marks, notes, onMarksChange, onNotesChange, onClose }: LearningPopupProps) => {
   const [history, setHistory] = useState(loadQuizHistory)
   const [isCopied, setIsCopied] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
   const [importText, setImportText] = useState('')
   const [importError, setImportError] = useState('')
-  const json = JSON.stringify({ marks, quizzes: history }, null, 2)
+  const json = JSON.stringify({ marks, quizzes: history, notes }, null, 2)
 
   const removeAll = () => {
-    if (!window.confirm('Delete all marks and quizzes?')) return
+    if (!window.confirm('Delete all marks, quizzes and notes?')) return
     clearMarks()
     clearQuizHistory()
+    clearNotes()
     onMarksChange({})
+    onNotesChange([])
     setHistory([])
   }
 
@@ -37,8 +42,10 @@ export const LearningPopup = ({ marks, onMarksChange, onClose }: LearningPopupPr
     try {
       const imported = JSON.parse(importText)
       const mergedMarks = mergeMarks(marks, imported.marks)
+      const mergedNotes = mergeNotes(notes, imported.notes ?? [])
       setHistory(addToQuizHistory(imported.quizzes))
       onMarksChange(mergedMarks)
+      onNotesChange(mergedNotes)
       setIsImporting(false)
       setImportText('')
       setImportError('')

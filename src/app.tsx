@@ -28,7 +28,9 @@ import { saveQuiz } from './quiz/quiz-history'
 import { LearningPopup } from './quiz/learning-popup'
 import { cycleMark, getMark, loadMarks, Mark, storeMarks, type Marks } from './marks'
 import { DEFAULT_QUIZ_SIZE } from './settings'
-import { useCamera } from './use-camera'
+import { NoteLayer } from './map-notes'
+import { useNotes } from './hooks/use-notes'
+import { useCamera } from './hooks/use-camera'
 import { WorldMap } from './world-map'
 
 const QuizType = {
@@ -55,6 +57,7 @@ export const App = () => {
   const [quizSize, setQuizSize] = useState(String(DEFAULT_QUIZ_SIZE))
   const [isViewingLearning, setIsViewingLearning] = useState(false)
   const [marks, setMarks] = useState(loadMarks)
+  const notes = useNotes()
   const camera = useCamera()
 
   const isQuizzing = countryByCountry !== null || nameThemAll !== null
@@ -135,11 +138,10 @@ export const App = () => {
     if (!isQuizzing) changeMarks(cycleMark(marks, country))
   }
 
-  const getExtraMarkers = () => {
+  const getQuizLayer = () => {
     if (countryByCountry) return <CountryNumbers quiz={countryByCountry} />
     if (nameThemAll)
       return <CountryNames countries={nameThemAll.isOver ? nameThemAll.countries : nameThemAll.named} />
-    return isShowingNames && <CountryNames countries={matchingCountries} />
   }
 
   const moveTo = (index: number) => {
@@ -217,6 +219,15 @@ export const App = () => {
           />
           Show country panel
         </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={notes.isShowing}
+            disabled={isQuizzing}
+            onChange={(event) => notes.changeIsShowing(event.target.checked)}
+          />
+          Show notes
+        </label>
         <div className="mark-legend">
           Right-click a country
           <div className="mark-legend-row">
@@ -231,19 +242,39 @@ export const App = () => {
             </span>
           </div>
         </div>
+        <button
+          className="add-note"
+          aria-pressed={notes.isPlacing}
+          disabled={!notes.isShowing}
+          onClick={notes.togglePlacing}
+        >
+          Add note
+        </button>
         <button className="view-learning" disabled={isQuizzing} onClick={() => setIsViewingLearning(true)}>
           View learning
         </button>
       </nav>
       {isViewingLearning && (
-        <LearningPopup marks={marks} onMarksChange={changeMarks} onClose={() => setIsViewingLearning(false)} />
+        <LearningPopup
+          marks={marks}
+          notes={notes.notes}
+          onMarksChange={changeMarks}
+          onNotesChange={notes.change}
+          onClose={() => setIsViewingLearning(false)}
+        />
       )}
       <main className="map-area" onContextMenu={(event) => event.preventDefault()}>
         <WorldMap
           camera={camera}
           hoveredCountry={hoveredCountry}
           getCountryClassName={getCountryClassName}
-          extraMarkers={getExtraMarkers()}
+          layers={
+            <>
+              {getQuizLayer()}
+              {!isQuizzing && isShowingNames && <CountryNames countries={matchingCountries} />}
+              <NoteLayer notes={notes} />
+            </>
+          }
           onHover={setHoveredCountry}
           onClick={clickCountry}
           onRightClick={rightClickCountry}

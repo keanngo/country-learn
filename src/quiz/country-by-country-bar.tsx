@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useHotkeys } from '@mantine/hooks'
 import { getIncorrect, WHOLE_MAP, type CountryByCountry } from './country-by-country'
 import './quiz.css'
 
@@ -29,16 +29,13 @@ export const CountryByCountryBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry,
   const isFirst = current <= 0
   const isLast = current === answers.length - 1
 
-  useEffect(() => {
-    const moveWithArrowKeys = (event: KeyboardEvent) => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
-      event.preventDefault()
-      if (event.key === 'ArrowLeft' && !isFirst) onMove(current - 1)
-      if (event.key === 'ArrowRight' && !isLast) onMove(current + 1)
-    }
-    window.addEventListener('keydown', moveWithArrowKeys)
-    return () => window.removeEventListener('keydown', moveWithArrowKeys)
-  })
+  useHotkeys(
+    [
+      ['ArrowLeft', () => !isFirst && onMove(current - 1)],
+      ['ArrowRight', () => !isLast && onMove(current + 1)],
+    ],
+    ['TEXTAREA'],
+  )
 
   return (
     <div className="quiz-bar">

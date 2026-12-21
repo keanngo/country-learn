@@ -8,7 +8,7 @@ import {
   ZoomableGroup,
 } from 'react-simple-maps'
 import { countriesById, type Country } from './countries/countries'
-import { EDGE_SPACE, HEIGHT, MAP_BOTTOM, MIN_ZOOM, projection, WIDTH, type Camera } from './use-camera'
+import { EDGE_SPACE, HEIGHT, MAP_BOTTOM, MIN_ZOOM, projection, WIDTH, type Camera } from './hooks/use-camera'
 
 const CAPITAL_TRIANGLE = '0,-6 5.25,3 -5.25,3'
 const TRIANGLE_GROWTH = 0.15
@@ -39,7 +39,7 @@ type WorldMapProps = {
   onHover: (country: Country | null) => void
   onClick: (country: Country) => void
   onRightClick: (country: Country) => void
-  extraMarkers: ReactNode
+  layers: ReactNode
 }
 
 export const WorldMap = ({
@@ -49,7 +49,7 @@ export const WorldMap = ({
   onHover,
   onClick,
   onRightClick,
-  extraMarkers,
+  layers,
 }: WorldMapProps) => {
   const countryProps = (country: Country) => ({
     className: `country ${getCountryClassName(country)}`,
@@ -72,7 +72,9 @@ export const WorldMap = ({
         return () => element?.removeEventListener('wheel', stopPageZoom)
       }}
       className={camera.isPanning ? 'world-map camera-panning' : 'world-map'}
-      onMouseDownCapture={(event) => event.preventDefault()}
+      onMouseDownCapture={(event) => {
+        if (event.currentTarget.contains(event.target as Node)) event.preventDefault()
+      }}
     >
       <ComposableMap width={WIDTH} height={HEIGHT} projection={projection}>
         <ZoomableGroup
@@ -106,7 +108,7 @@ export const WorldMap = ({
                 })
             }
           </Geographies>
-          {extraMarkers}
+          {layers}
           {hoveredCountry?.capitals.map((capital) => (
             <Marker key={capital.name} className="capital" coordinates={capital.position}>
               <CapitalTriangle />

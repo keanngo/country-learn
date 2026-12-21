@@ -313,7 +313,7 @@ test('a finished quiz shows in View learning after a reload', async ({ page, con
 
   await dialog.getByRole('button', { name: 'Export' }).click()
   await expect(dialog.getByText('Copied to clipboard')).toBeVisible()
-  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual({ marks: {}, quizzes: history })
+  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual({ marks: {}, quizzes: history, notes: [] })
 
   const older = { ...first, id: 'olderquiz001', finishedAt: '2000-01-01T00:00:00.000Z' }
   const newer = { ...first, id: 'newerquiz001', finishedAt: '2999-01-01T00:00:00.000Z' }
@@ -327,7 +327,7 @@ test('a finished quiz shows in View learning after a reload', async ({ page, con
 
   page.once('dialog', (confirm) => confirm.accept())
   await dialog.getByRole('button', { name: 'Remove' }).click()
-  expect(await readLearning()).toEqual({ marks: {}, quizzes: [] })
+  expect(await readLearning()).toEqual({ marks: {}, quizzes: [], notes: [] })
   await dialog.locator('.mantine-Modal-close').click()
   await expect(dialog).toHaveCount(0)
 })
@@ -397,4 +397,74 @@ test('right-click marks a country, and marks survive a reload and merge on impor
   await expect(brazil).not.toHaveClass(/prioritise/)
   await importMark('prioritise', '2999-01-01T00:00:00.000Z')
   await expect(brazil).toHaveClass(/prioritise/)
+})
+
+test('a note is added, kept after a reload, edited and removed', async ({ page }) => {
+  await page.goto('/')
+  const addNote = page.getByRole('button', { name: 'Add note' })
+  const showNotes = page.getByLabel('Show notes')
+  const notes = page.locator('.note')
+  const noteBox = page.getByLabel('Note', { exact: true })
+  const map = page.locator('.world-map')
+  const box = (await map.boundingBox())!
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+
+  await addNote.click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.place-note-layer')).toHaveCount(0)
+
+  await addNote.click()
+  await page.mouse.click(center.x, center.y)
+  await expect(page.locator('.place-note-layer')).toHaveCount(0)
+  await expect(notes).toHaveCount(1)
+  await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled()
+  await page.getByRole('button', { name: 'Discard' }).click()
+  await expect(notes).toHaveCount(0)
+
+  await addNote.click()
+  await page.mouse.click(center.x, center.y)
+  await noteBox.fill('Not saved')
+  await page.mouse.click(center.x - 200, center.y)
+  await expect(notes).toHaveCount(0)
+
+  await addNote.click()
+  await page.mouse.click(center.x, center.y)
+  await noteBox.fill('Niger is the big one, Nigeria is on the coast')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(noteBox).toHaveCount(0)
+
+  await page.reload()
+  await expect(notes).toHaveCount(1)
+  await notes.click()
+  await expect(page.getByText('Niger is the big one, Nigeria is on the coast')).toBeVisible()
+  await page.getByRole('button', { name: 'Edit' }).click()
+  await noteBox.fill('Niger is inland')
+  await page.getByRole('button', { name: 'Discard' }).click()
+  await expect(page.getByText('Niger is the big one, Nigeria is on the coast')).toBeVisible()
+  await page.getByRole('button', { name: 'Edit' }).click()
+  await noteBox.fill('Niger is')
+  await page.locator('.note-text, .note-popup').first().click()
+  await noteBox.click()
+  await page.keyboard.type(' inland')
+  await page.getByRole('button', { name: 'Save' }).click()
+
+  await page.getByRole('button', { name: 'View learning' }).click()
+  const learning = JSON.parse(await page.getByRole('dialog').locator('pre').innerText())
+  expect(learning.notes).toHaveLength(1)
+  expect(learning.notes[0].text).toBe('Niger is inland')
+  await page.getByRole('dialog').locator('.mantine-Modal-close').click()
+
+  await showNotes.uncheck()
+  await expect(notes).toHaveCount(0)
+  await expect(addNote).toBeDisabled()
+  await showNotes.check()
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(showNotes).toBeDisabled()
+  await expect(addNote).toBeEnabled()
+  await page.getByRole('button', { name: 'Quit' }).click()
+
+  await notes.click()
+  page.once('dialog', (confirm) => confirm.accept())
+  await page.getByRole('button', { name: 'Remove' }).click()
+  await expect(notes).toHaveCount(0)
 })

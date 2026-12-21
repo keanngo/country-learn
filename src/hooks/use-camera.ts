@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
 import { geoMercator } from 'd3-geo'
 import { interpolateZoom } from 'd3-interpolate'
-import type { Box, Country } from './countries/countries'
-import { CAMERA_PAN_MS, CLICKED_COUNTRY_SCREEN_FILL, MAX_CLICK_ZOOM } from './settings'
+import type { Box, Country } from '../countries/countries'
+import { CAMERA_PAN_MS, CLICKED_COUNTRY_SCREEN_FILL, MAX_CLICK_ZOOM } from '../settings'
 
 export const WIDTH = 960
 export const HEIGHT = 640
