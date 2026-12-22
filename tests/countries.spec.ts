@@ -102,6 +102,7 @@ test('a filtered quiz asks only matching countries', async ({ page }) => {
   const minPopulation = page.getByRole('slider', { name: 'Min population' })
   const maxPopulation = page.getByRole('slider', { name: 'Max population' })
 
+  await page.getByLabel('Quiz type').selectOption('Country by country')
   await page.getByLabel('Continent').selectOption('Europe')
   await minPopulation.focus()
   for (let i = 0; i < 4; i++) await minPopulation.press('ArrowRight')
@@ -152,6 +153,7 @@ test('a quiz', async ({ page }) => {
   const previous = page.getByLabel('Previous country')
   const next = page.getByLabel('Next country')
 
+  await page.getByLabel('Quiz type').selectOption('Country by country')
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(page.locator('.country-number')).toHaveCount(5)
   await expect(page.locator('.progress')).toHaveText('1 of 5')
@@ -218,6 +220,72 @@ test('a quiz', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Start quiz' })).toBeVisible()
 })
 
+test('a sudden-death quiz', async ({ page }) => {
+  // Makes the quiz ask countries in A to Z order: Afghanistan, Albania, Algeria.
+  await page.goto('/')
+  await page.evaluate(() => (Math.random = () => 0))
+  const input = page.getByLabel('Country name')
+  const counter = page.locator('.name-counter')
+  const map = page.locator('.world-map')
+  const dialog = page.getByRole('dialog')
+  const expectToBeZoomedTo = async (code: string) => {
+    const [shape, area] = [(await page.getByTestId(code).boundingBox())!, (await map.boundingBox())!]
+    expect(shape.width > area.width * 0.15 || shape.height > area.height * 0.15, `the camera should be zoomed to ${code}`).toBe(true)
+  }
+
+  await expect(page.getByLabel('Quiz type')).toHaveValue('sudden-death')
+  await expect(page.getByLabel('Countries in quiz')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(counter).toHaveText('0 in a row · Best –')
+  await expect(page.getByTestId('AF')).toHaveClass(/current/)
+  await expect(map).not.toHaveClass(/camera-panning/)
+  await expectToBeZoomedTo('AF')
+
+  await input.press('Enter')
+  await expect(page.getByTestId('AF')).toHaveClass(/current/)
+  await input.fill('Afghanistan')
+  await input.press('Enter')
+  await expect(page.getByTestId('AF')).toHaveClass(/named/)
+  await expect(counter).toHaveText('1 in a row · Best –')
+  await expect(page.getByTestId('AL')).toHaveClass(/current/)
+  await expect(input).toHaveValue('')
+  await expectToBeZoomedTo('AL')
+
+  await input.fill('Albenia')
+  await input.press('Enter')
+  await expect(page.getByTestId('DZ')).toHaveClass(/current/)
+  await input.fill('Nigeria')
+  await input.press('Enter')
+  await expect(page.locator('.result')).toHaveText('✗ Nigeria → Algeria')
+  await expect(page.getByTestId('DZ')).toHaveClass(/missed/)
+  await expect(page.getByTestId('NG')).toHaveClass(/guessed/)
+  await expect(page.getByText('New best!')).toBeVisible()
+  await expect(counter).toHaveText('2 in a row · Best 2')
+  await expect(map).not.toHaveClass(/camera-panning/)
+  const [afghanistan, area] = [(await page.getByTestId('AF').boundingBox())!, (await map.boundingBox())!]
+  expect(afghanistan.width < area.width * 0.05, 'the camera should be back on the whole world').toBe(true)
+  await page.getByRole('button', { name: 'Back to map' }).click()
+
+  await page.reload()
+  await page.getByRole('button', { name: 'View learning' }).click()
+  const learning = JSON.parse(await dialog.locator('pre').innerText())
+  expect(learning.quizzes[0]).toMatchObject({
+    type: 'Sudden death',
+    numCountries: 3,
+    right: ['Afghanistan', 'Albania'],
+    wrong: ['Algeria'],
+  })
+  const worldFilters = { continent: 'World', region: null, population: { min: null, max: null }, bestKnown: 197 }
+  expect(learning.quizzes[0].filters).toEqual(worldFilters)
+  expect(learning.bests).toEqual([{ filters: worldFilters, best: 2, quizId: learning.quizzes[0].id }])
+  await dialog.locator('.mantine-Modal-close').click()
+
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(counter).toHaveText('0 in a row · Best 2')
+  await page.getByRole('button', { name: 'Quit' }).click()
+  await expect(page.getByLabel('Quiz type')).toBeEnabled()
+})
+
 test('a name-them-all quiz', async ({ page }) => {
   await page.goto('/')
   const input = page.getByLabel('Country name')
@@ -280,6 +348,7 @@ test('a finished quiz shows in View learning after a reload', async ({ page, con
   const readLearning = async () => JSON.parse(await dialog.locator('pre').innerText())
   const readHistory = async () => (await readLearning()).quizzes
 
+  await page.getByLabel('Quiz type').selectOption('Country by country')
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(viewLearning).toBeDisabled()
   await page.getByLabel('Country name').fill('Andorra')
@@ -315,7 +384,7 @@ test('a finished quiz shows in View learning after a reload', async ({ page, con
 
   await dialog.getByRole('button', { name: 'Export' }).click()
   await expect(dialog.getByText('Copied to clipboard')).toBeVisible()
-  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual({ marks: {}, quizzes: history, notes: [] })
+  expect(JSON.parse(await page.evaluate(() => navigator.clipboard.readText()))).toEqual({ marks: {}, quizzes: history, notes: [], bests: [] })
 
   const older = { ...first, id: 'olderquiz001', finishedAt: '2000-01-01T00:00:00.000Z' }
   const newer = { ...first, id: 'newerquiz001', finishedAt: '2999-01-01T00:00:00.000Z' }
@@ -329,7 +398,7 @@ test('a finished quiz shows in View learning after a reload', async ({ page, con
 
   page.once('dialog', (confirm) => confirm.accept())
   await dialog.getByRole('button', { name: 'Remove' }).click()
-  expect(await readLearning()).toEqual({ marks: {}, quizzes: [], notes: [] })
+  expect(await readLearning()).toEqual({ marks: {}, quizzes: [], notes: [], bests: [] })
   await dialog.locator('.mantine-Modal-close').click()
   await expect(dialog).toHaveCount(0)
 })

@@ -123,6 +123,12 @@
   stroke-width: 3;
 }
 
+.country.guessed {
+  fill: #f7b267;
+  stroke: #e07b00;
+  stroke-width: 3;
+}
+
 .quiz-bar input.wrong {
   animation: wrong-flash 0.4s;
 }
@@ -193,4 +199,8 @@
 
 .hiding-hover .country:not(.asked) {
   pointer-events: none;
+}
+
+.new-best {
+  color: #2e7d32;
 }

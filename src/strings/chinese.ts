@@ -1,6 +1,7 @@
 import type { english } from './english'
 
 export const chineseQuizTypes = {
+  'Sudden death': '一错即止',
   'Country by country': '逐个作答',
   'Name them all': '说出所有国家',
 }
@@ -52,7 +53,7 @@ export const chinese: typeof english = {
   export: '导出',
   import: '导入',
   copied: '已复制到剪贴板',
-  confirmRemoveLearning: '删除所有标记、测验和笔记？',
+  confirmRemoveLearning: '删除所有标记、测验、笔记和最佳成绩？',
   learningToImport: '要导入的学习记录 JSON',
   pasteLearning: '在此粘贴导出的学习记录 JSON',
   importError: '这不是学习记录 JSON',
@@ -72,6 +73,11 @@ export const chinese: typeof english = {
   retryIncorrect: '重做错题',
   newQuiz: '新测验',
   backToMap: '返回地图',
+  inARow: '连续答对 {{count}} 个',
+  best: '最佳 {{best}}',
+  noBest: '最佳 –',
+  newBest: '新纪录！',
+  allNamed: '全部 {{count}} 个都答对了！',
 
   data: '数据',
 }

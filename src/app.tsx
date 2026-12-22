@@ -25,6 +25,17 @@ import {
   type NameThemAll,
 } from './quiz/name-them-all'
 import { CountryNumbers, getCountryByCountryClassName } from './quiz/country-numbers'
+import {
+  answerSuddenDeath,
+  createSuddenDeath,
+  getAsked,
+  getCurrentCountry,
+  getSuddenDeathClassName,
+  moveToNextCountry,
+  type SuddenDeath,
+} from './quiz/sudden-death'
+import { SuddenDeathBar } from './quiz/sudden-death-bar'
+import { getBest, loadBests, setBest, storeBests, type Bests } from './quiz/sudden-death-bests'
 import { saveQuiz } from './quiz/quiz-history'
 import { LearningPopup } from './quiz/learning-popup'
 import { cycleMark, getMark, loadMarks, Mark, storeMarks, type Marks } from './marks'
@@ -37,6 +48,7 @@ import { useCamera } from './hooks/use-camera'
 import { WorldMap } from './world-map'
 
 const QuizType = {
+  SuddenDeath: 'sudden-death',
   CountryByCountry: 'country-by-country',
   NameThemAll: 'name-them-all',
 } as const
@@ -44,6 +56,7 @@ const QuizType = {
 type QuizType = (typeof QuizType)[keyof typeof QuizType]
 
 const QUIZ_TYPE_NAMES: Record<QuizType, string> = {
+  [QuizType.SuddenDeath]: 'Sudden death',
   [QuizType.CountryByCountry]: 'Country by country',
   [QuizType.NameThemAll]: 'Name them all',
 }
@@ -57,9 +70,11 @@ const MARK_LEGEND = [
 export const App = () => {
   // lets have app hold most the state that is passed between components
   const [hoveredCountry, setHoveredCountry] = useState<Country | null>(null)
-  const [quizType, setQuizType] = useState<QuizType>(QuizType.CountryByCountry)
+  const [quizType, setQuizType] = useState<QuizType>(QuizType.SuddenDeath)
   const [countryByCountry, setCountryByCountry] = useState<CountryByCountry | null>(null)
   const [nameThemAll, setNameThemAll] = useState<NameThemAll | null>(null)
+  const [suddenDeath, setSuddenDeath] = useState<SuddenDeath | null>(null)
+  const [isNewBest, setIsNewBest] = useState(false)
   const [isShowingNames, setIsShowingNames] = useState(true)
   const [isShowingCountryPanel, setIsShowingCountryPanel] = useState(true)
   const [isShowingHoverDuringQuiz, setIsShowingHoverDuringQuiz] = useState(false)
@@ -67,23 +82,27 @@ export const App = () => {
   const [quizSize, setQuizSize] = useState<number | string>(DEFAULT_QUIZ_SIZE)
   const [isViewingLearning, setIsViewingLearning] = useState(false)
   const [marks, setMarks] = useState(loadMarks)
+  const [bests, setBests] = useState(loadBests)
   const { t, i18n } = useTranslation()
   const notes = useNotes()
   const camera = useCamera()
 
-  const isQuizzing = countryByCountry !== null || nameThemAll !== null
+  const isQuizzing = countryByCountry !== null || nameThemAll !== null || suddenDeath !== null
   const isBeingAsked =
     hoveredCountry &&
     ((countryByCountry && !countryByCountry.results && countryByCountry.countries.includes(hoveredCountry)) ||
-      (nameThemAll && !nameThemAll.isOver && getUnnamed(nameThemAll).includes(hoveredCountry)))
+      (nameThemAll && !nameThemAll.isOver && getUnnamed(nameThemAll).includes(hoveredCountry)) ||
+      (suddenDeath && !suddenDeath.isOver && getCurrentCountry(suddenDeath) === hoveredCountry))
   const shownCountry = isBeingAsked ? null : hoveredCountry
+  const isHidingHover = (countryByCountry || (suddenDeath && !suddenDeath.isOver)) && !isShowingHoverDuringQuiz
 
   const matchingCountries = getMatchingCountries(filters)
   const size = Number(quizSize)
   const canStartQuiz =
-    quizType === QuizType.NameThemAll
-      ? matchingCountries.length > 0
-      : Number.isInteger(size) && size >= 1 && size <= matchingCountries.length
+    quizType === QuizType.CountryByCountry
+      ? Number.isInteger(size) && size >= 1 && size <= matchingCountries.length
+      : matchingCountries.length > 0
+  const best = getBest(bests, filters)
 
   const panToArea = ({ continent, region }: Filters) => {
     const picked =
@@ -103,10 +122,41 @@ export const App = () => {
     setQuizSize(DEFAULT_QUIZ_SIZE)
   }
 
+  const startSuddenDeath = () => {
+    const quiz = createSuddenDeath(matchingCountries, marks)
+    setSuddenDeath(quiz)
+    setIsNewBest(false)
+    camera.jumpTo(getCurrentCountry(quiz))
+  }
+
   const startQuiz = () => {
+    if (quizType === QuizType.SuddenDeath) return startSuddenDeath()
     if (quizType === QuizType.NameThemAll) setNameThemAll(createNameThemAll(matchingCountries))
     else setCountryByCountry(createCountryByCountry(matchingCountries, size, marks))
     panToArea(filters)
+  }
+
+  const changeBests = (next: Bests) => {
+    storeBests(next)
+    setBests(next)
+  }
+
+  const answerSuddenDeathQuiz = (answer: string) => {
+    const answered = answerSuddenDeath(suddenDeath!, answer)
+    setSuddenDeath(answered)
+    if (!answered.isOver) return
+    camera.panToWorld()
+    saveQuiz(QUIZ_TYPE_NAMES[QuizType.SuddenDeath], filters, { ...answered, countries: getAsked(answered) }, answered.countries.slice(0, answered.score))
+    if (answered.score > (best ?? 0)) {
+      changeBests(setBest(bests, filters, answered.score, answered.id))
+      setIsNewBest(true)
+    }
+  }
+
+  const moveSuddenDeathToNext = () => {
+    const moved = moveToNextCountry(suddenDeath!)
+    setSuddenDeath(moved)
+    camera.jumpTo(getCurrentCountry(moved))
   }
 
   const submit = () => {
@@ -136,6 +186,7 @@ export const App = () => {
   const getCountryClassName = (country: Country) => {
     if (countryByCountry) return getCountryByCountryClassName(countryByCountry, country)
     if (nameThemAll) return getNameThemAllClassName(nameThemAll, country)
+    if (suddenDeath) return getSuddenDeathClassName(suddenDeath, country)
     const mark = getMark(marks, country)
     return mark === Mark.None ? '' : mark
   }
@@ -267,13 +318,15 @@ export const App = () => {
         <LearningPopup
           marks={marks}
           notes={notes.notes}
+          bests={bests}
           onMarksChange={changeMarks}
           onNotesChange={notes.change}
+          onBestsChange={changeBests}
           onClose={() => setIsViewingLearning(false)}
         />
       )}
       <main
-        className={countryByCountry && !isShowingHoverDuringQuiz ? 'map-area hiding-hover' : 'map-area'}
+        className={isHidingHover ? 'map-area hiding-hover' : 'map-area'}
         onContextMenu={(event) => event.preventDefault()}
       >
         <WorldMap
@@ -341,6 +394,18 @@ export const App = () => {
               panToArea(filters)
             }}
             onQuit={() => setNameThemAll(null)}
+          />
+        )}
+        {suddenDeath && (
+          <SuddenDeathBar
+            key={suddenDeath.id}
+            quiz={suddenDeath}
+            best={best}
+            isNewBest={isNewBest}
+            onAnswer={answerSuddenDeathQuiz}
+            onNext={moveSuddenDeathToNext}
+            onStart={startSuddenDeath}
+            onQuit={() => setSuddenDeath(null)}
           />
         )}
       </main>

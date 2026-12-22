@@ -21,8 +21,16 @@ A **Country** that shares a land border with another. Countries separated by sea
 _Avoid_: Nearby country
 
 **Quiz**:
-One attempt at naming countries drawn from those that match the sidebar filters. It is either a **Country-by-country quiz** or a **Name-them-all quiz**, picked in the Quiz type dropdown.
+One attempt at naming countries drawn from those that match the sidebar filters. It is a **Sudden-death quiz**, a **Country-by-country quiz** or a **Name-them-all quiz**, picked in the Quiz type dropdown.
 _Avoid_: Run, game, round, session
+
+**Sudden-death quiz**:
+The default **Quiz**. The camera jumps to one random country at a time, weighted by **Marks**, and the quiz goes on until one is named wrong or every matching country is named. Its **Score** is how many were named in a row, and the highest **Score** for each set of sidebar filters is kept as its **Best**.
+_Avoid_: Streak quiz, endless quiz
+
+**Best**:
+The highest **Score** of a **Sudden-death quiz** for one exact set of sidebar filters. Kept in the browser and exported by View learning with the **Quiz history**.
+_Avoid_: High score, record
 
 **Country-by-country quiz**:
 A **Quiz** of a set number of random countries, five by default, numbered and answered in order, with all the answers submitted at once.

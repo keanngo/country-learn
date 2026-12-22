@@ -1,0 +1,43 @@
+import type { Filters } from '../country-filters'
+import { toRecordFilters, type QuizRecord } from './quiz-history'
+
+const STORAGE_KEY = 'sudden-death-bests'
+
+type RecordFilters = QuizRecord['filters']
+
+type BestRecord = { filters: RecordFilters; best: number; quizId: string }
+
+export type Bests = BestRecord[]
+
+export const loadBests = (): Bests => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+
+export const storeBests = (bests: Bests) => localStorage.setItem(STORAGE_KEY, JSON.stringify(bests))
+
+export const clearBests = () => localStorage.removeItem(STORAGE_KEY)
+
+const isSameFilters = (a: RecordFilters, b: RecordFilters) =>
+  a.continent === b.continent &&
+  a.region === b.region &&
+  a.population.min === b.population.min &&
+  a.population.max === b.population.max &&
+  a.bestKnown === b.bestKnown
+
+const findBest = (bests: Bests, filters: RecordFilters) => bests.find((entry) => isSameFilters(entry.filters, filters))?.best
+
+export const getBest = (bests: Bests, filters: Filters) => findBest(bests, toRecordFilters(filters))
+
+const withBest = (bests: Bests, record: BestRecord): Bests => [
+  ...bests.filter((entry) => !isSameFilters(entry.filters, record.filters)),
+  record,
+]
+
+export const setBest = (bests: Bests, filters: Filters, best: number, quizId: string) =>
+  withBest(bests, { filters: toRecordFilters(filters), best, quizId })
+
+export const mergeBests = (bests: Bests, imported: Bests) => {
+  if (!Array.isArray(imported)) throw new Error('Not a list of bests')
+  return imported.reduce(
+    (merged, record) => (record.best > (findBest(merged, record.filters) ?? 0) ? withBest(merged, record) : merged),
+    bests,
+  )
+}

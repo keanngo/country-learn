@@ -45,7 +45,7 @@ export const english = {
   export: 'Export',
   import: 'Import',
   copied: 'Copied to clipboard',
-  confirmRemoveLearning: 'Delete all marks, quizzes and notes?',
+  confirmRemoveLearning: 'Delete all marks, quizzes, notes and bests?',
   learningToImport: 'Learning JSON to import',
   pasteLearning: 'Paste exported learning JSON here',
   importError: 'That is not learning JSON',
@@ -65,6 +65,11 @@ export const english = {
   retryIncorrect: 'Retry incorrect',
   newQuiz: 'New quiz',
   backToMap: 'Back to map',
+  inARow: '{{count}} in a row',
+  best: 'Best {{best}}',
+  noBest: 'Best –',
+  newBest: 'New best!',
+  allNamed: 'All {{count}} named!',
 
   data: 'Data',
 }

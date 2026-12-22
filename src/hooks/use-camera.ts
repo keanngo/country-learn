@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { geoMercator } from 'd3-geo'
 import { interpolateZoom } from 'd3-interpolate'
 import type { Box, Country } from '../countries/countries'
-import { CAMERA_PAN_MS, CLICKED_COUNTRY_SCREEN_FILL, MAX_CLICK_ZOOM } from '../settings'
+import { CAMERA_PAN_MS, CLICKED_COUNTRY_SCREEN_FILL, JUMP_ZOOM_SCALE, MAX_CLICK_ZOOM } from '../settings'
 
 export const WIDTH = 960
 export const HEIGHT = 640
@@ -28,14 +28,14 @@ const clamp = (value: number, min: number, max: number) => Math.min(Math.max(val
 
 const easeInOut = (progress: number) => progress * progress * (3 - 2 * progress)
 
-const getView = ([west, south, east, north]: Box): View => {
+const getView = ([west, south, east, north]: Box, zoomScale = 1): View => {
   const [left, top] = projection([west, north])!
   const [right, bottom] = projection([east, south])!
   const fitZoom = Math.min(
     (WIDTH * CLICKED_COUNTRY_SCREEN_FILL) / (right - left),
     (VISIBLE_HEIGHT * CLICKED_COUNTRY_SCREEN_FILL) / (bottom - top),
   )
-  const zoom = clamp(fitZoom, MIN_ZOOM, MAX_CLICK_ZOOM)
+  const zoom = Math.max(clamp(fitZoom, MIN_ZOOM, MAX_CLICK_ZOOM) * zoomScale, MIN_ZOOM)
   const halfWidth = WIDTH / 2 / zoom
   const halfHeight = HEIGHT / 2 / zoom
   const x = clamp((left + right) / 2, halfWidth - EDGE_SPACE, WIDTH + EDGE_SPACE - halfWidth)
@@ -81,6 +81,10 @@ export const useCamera = () => {
     isPanning,
     stop,
     panTo: (country: Country) => pan(getView(country.bounds)),
+    jumpTo: (country: Country) => {
+      stop()
+      setView(getView(country.bounds, JUMP_ZOOM_SCALE))
+    },
     panToBox: (box: Box) => pan(getView(box)),
     panToWorld: () => pan(WORLD_VIEW),
   }
