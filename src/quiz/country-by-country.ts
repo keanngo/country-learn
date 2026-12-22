@@ -4,8 +4,6 @@ import type { Country } from '../countries/countries'
 import { getMark, type Marks } from '../marks'
 import { MARK_WEIGHTS } from '../settings'
 
-export const WHOLE_MAP = -1
-
 export type CountryByCountry = Quiz & {
   answers: string[]
   current: number
@@ -29,7 +27,7 @@ const createCountryByCountryOf = (countries: Country[]): CountryByCountry => ({
   id: createQuizId(),
   countries: countries.toSorted(byLeftToRightThenTopDown),
   answers: Array(countries.length).fill(''),
-  current: WHOLE_MAP,
+  current: 0,
   results: null,
 })
 
@@ -47,7 +45,7 @@ export const retryCountryByCountry = (quiz: CountryByCountry): CountryByCountry 
   ...quiz,
   id: createQuizId(),
   answers: Array(quiz.countries.length).fill(''),
-  current: WHOLE_MAP,
+  current: 0,
   results: null,
 })
 

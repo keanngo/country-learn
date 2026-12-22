@@ -1,5 +1,5 @@
 import { useHotkeys } from '@mantine/hooks'
-import { getIncorrect, WHOLE_MAP, type CountryByCountry } from './country-by-country'
+import { getIncorrect, type CountryByCountry } from './country-by-country'
 import './quiz.css'
 
 type CountryByCountryBarProps = {
@@ -25,8 +25,7 @@ const Result = ({ quiz, isRight }: { quiz: CountryByCountry; isRight: boolean })
 
 export const CountryByCountryBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry, onRetryIncorrect, onStart, onQuit }: CountryByCountryBarProps) => {
   const { current, answers, results } = quiz
-  const isWholeMap = current === WHOLE_MAP
-  const isFirst = current <= 0
+  const isFirst = current === 0
   const isLast = current === answers.length - 1
 
   useHotkeys(
@@ -47,9 +46,7 @@ export const CountryByCountryBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry,
       <button aria-label="Previous country" disabled={isFirst} onClick={() => onMove(current - 1)}>
         ←
       </button>
-      {isWholeMap ? (
-        <div className="start-hint">Press → to start</div>
-      ) : results ? (
+      {results ? (
         <Result quiz={quiz} isRight={results[current]} />
       ) : (
         <input
@@ -71,7 +68,7 @@ export const CountryByCountryBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry,
         →
       </button>
       <span className="progress">
-        {isWholeMap ? 'Map' : `${current + 1} of ${answers.length}`}
+        {current + 1} of {answers.length}
       </span>
       {results ? (
         <>
@@ -82,7 +79,7 @@ export const CountryByCountryBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry,
           <button key="new-quiz" onClick={onStart}>New quiz</button>
         </>
       ) : (
-        <button key="submit" disabled={isWholeMap} onClick={onSubmit}>Submit</button>
+        <button key="submit" onClick={onSubmit}>Submit</button>
       )}
       <button onClick={onQuit}>{results ? 'Back to map' : 'Quit'}</button>
     </div>

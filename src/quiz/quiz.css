@@ -5,8 +5,8 @@
 }
 
 .country.asked.current {
-  fill: #c62828;
-  stroke: #8e1414;
+  fill: #8e1414;
+  stroke: #4a0808;
 }
 
 .country.asked.answered {
@@ -38,7 +38,7 @@
 }
 
 .country-number.current {
-  fill: #8e1414;
+  fill: #4a0808;
 }
 
 .country-number.answered {
@@ -87,7 +87,6 @@
 }
 
 .quiz-bar input,
-.start-hint,
 .result {
   box-sizing: border-box;
   min-width: 280px;
@@ -102,7 +101,6 @@
   color: #2e7d32;
 }
 
-.start-hint,
 .progress {
   color: #66757f;
 }
