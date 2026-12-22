@@ -19,6 +19,16 @@ button {
   cursor: pointer;
 }
 
+.sidebar .reset-all {
+  align-self: flex-end;
+  margin-bottom: -8px;
+}
+
+.sidebar .reset-all:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .app {
   display: flex;
   height: 100dvh;
@@ -32,111 +42,6 @@ button {
   padding: 16px;
   overflow-y: auto;
   background: #fff;
-}
-
-.sidebar button {
-  text-align: left;
-}
-
-.sidebar button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.sidebar .reset-all {
-  align-self: flex-end;
-  margin-bottom: -8px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #66757f;
-  font-size: 0.875em;
-  text-decoration: underline;
-}
-
-.sidebar .add-note {
-  margin-top: auto;
-}
-
-.sidebar .add-note[aria-pressed='true'] {
-  border-color: #1c7ed6;
-  color: #1c7ed6;
-}
-
-.sidebar hr {
-  width: 100%;
-  margin: 4px 0;
-  border: 0;
-  border-top: 1px solid #c3ccd1;
-}
-
-.population,
-.best-known {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.match-count {
-  color: #66757f;
-}
-
-.mark-legend {
-  margin: 0;
-  color: #66757f;
-  font-size: 0.875em;
-}
-
-.mark-legend-row {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 4px;
-}
-
-.mark-legend-row > span {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.mark-swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: #c3cbb8;
-}
-
-.mark-swatch.prioritise {
-  background: #ec8f80;
-}
-
-.mark-swatch.learnt {
-  background: #8cc08a;
-}
-
-.sidebar label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.sidebar input {
-  margin: 0;
-  padding: 0;
-}
-
-.sidebar .quiz-size {
-  justify-content: space-between;
-  white-space: nowrap;
-}
-
-.sidebar .quiz-size input {
-  width: 64px;
-  padding: 4px 8px;
-}
-
-.sidebar label:has(:disabled) {
-  opacity: 0.35;
 }
 
 .map-area {
@@ -243,12 +148,6 @@ button {
 
 .country-panel small {
   color: #66757f;
-}
-
-.sidebar .quiz-type {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 4px;
 }
 
 .rotate-phone {

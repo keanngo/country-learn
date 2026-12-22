@@ -25,6 +25,8 @@ npm run build-countries
 - **Map shapes** (`public/world.json`): [world-atlas](https://github.com/topojson/world-atlas) 2.0.2, built from [Natural Earth](https://www.naturalearthdata.com). Made by `npm run build-map`.
 - **Country details** (`src/countries/countries.json`): [world-countries](https://github.com/mledoze/countries) 5.1.0, under the [ODbL license](https://opendatacommons.org/licenses/odbl/1-0/). The original is `countries.raw.json`. Made by `npm run build-countries`.
 - **Capital positions**: [Natural Earth](https://www.naturalearthdata.com) populated places 5.1.2. Added by `npm run build-countries`.
+- **Chinese country, continent and region names** (`src/countries/translations.json`): [Unicode CLDR](https://cldr.unicode.org), which comes with Node, under the [Unicode license](https://www.unicode.org/license.txt). Added by `npm run build-countries`.
+- **Chinese capital names** (`src/countries/translations.json`): [Natural Earth](https://www.naturalearthdata.com) populated places 5.1.2. 31 that are missing or not the mainland China name come from the country pages of [China's foreign ministry](https://www.mfa.gov.cn/web/gjhdq_676201/), and 3 more from [Chinese Wikipedia](https://zh.wikipedia.org). Those 34 are listed in `scripts/build-countries.js`.
 - **Population**: [World Bank](https://data.worldbank.org/indicator/SP.POP.TOTL) 2025, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Added by `npm run build-countries`.
 - **Flags**: [flag-icons](https://github.com/lipis/flag-icons).
 

@@ -56,6 +56,10 @@ _Avoid_: Comment, annotation, pin
 Country names drawn on the map, turned on with Show labels in the sidebar. Only countries that match the sidebar filters get one.
 _Avoid_: Countries view, learn mode, continent screen
 
+**Language**:
+English or Simplified Chinese (中文), picked from the Language dropdown under the marks legend and kept in the browser. It changes the interface and every country, capital, continent and region name. **Quiz history** and **Marks** always store English names, and a **Quiz** accepts answers in either language.
+_Avoid_: Locale, translation mode
+
 **Continent box**:
 The area the map pans to when a continent is picked in the sidebar dropdown: west, south, east and north edges, worked out by the build script.
 _Avoid_: Continent bounds

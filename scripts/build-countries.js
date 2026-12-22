@@ -8,8 +8,8 @@ const rawCountries = JSON.parse(readFileSync('src/countries/countries.raw.json',
 const worldMap = JSON.parse(readFileSync('public/world.json', 'utf8'))
 const shapesGeojson = feature(worldMap, worldMap.objects.countries).features
 
-// Natural Earth's list of cities, used for the capital positions.
-const response = await fetch('https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_10m_populated_places_simple.geojson')
+// Natural Earth's list of cities, used for the capital positions and their Chinese names.
+const response = await fetch('https://cdn.jsdelivr.net/gh/nvkelso/natural-earth-vector@v5.1.2/geojson/ne_10m_populated_places.geojson')
 const cities = (await response.json()).features.map((city) => city.properties)
 
 // Natural Earth's country list, used for how well known each country is.
@@ -53,6 +53,90 @@ const isTaughtCountry = ({ unMember, name }) => unMember || extraCountries.inclu
 // Kosovo has no official ISO number. This must match its id in scripts/build-map.js.
 const getId = ({ name, ccn3 }) => (name.common === 'Kosovo' ? 'XK' : ccn3)
 
+// ---------- Chinese names ----------
+
+// Country, continent and region names in Simplified Chinese, from the Unicode CLDR data built into Node.
+const chineseNames = new Intl.DisplayNames('zh-CN', { type: 'region', style: 'short' })
+
+// The UN M49 code of each continent and region.
+const areaCodes = {
+  Africa: '002',
+  Asia: '142',
+  Europe: '150',
+  'North America': '003',
+  'South America': '005',
+  Oceania: '009',
+  'Eastern Africa': '014',
+  'Middle Africa': '017',
+  'Northern Africa': '015',
+  'Southern Africa': '018',
+  'Western Africa': '011',
+  'Central Asia': '143',
+  'Eastern Asia': '030',
+  'South-Eastern Asia': '035',
+  'Southern Asia': '034',
+  'Western Asia': '145',
+  'Eastern Europe': '151',
+  'Northern Europe': '154',
+  'Southern Europe': '039',
+  'Western Europe': '155',
+  Caribbean: '029',
+  'Central America': '013',
+  'Northern America': '021',
+  Melanesia: '054',
+  Micronesia: '057',
+  Polynesia: '061',
+}
+
+// CLDR calls Australia and New Zealand "Australasia", so that one is the two country names.
+const getAreaChineseName = (name) =>
+  name === 'Australia and New Zealand' ? '澳大利亚和新西兰' : chineseNames.of(areaCodes[name])
+
+// The city list is missing these, or its name is not the one used in mainland China.
+// From the country pages of China's foreign ministry, https://www.mfa.gov.cn/web/gjhdq_676201/
+const foreignMinistryCapitalNames = {
+  'Andorra la Vella': '安道尔城',
+  Astana: '阿斯塔纳',
+  Banjul: '班珠尔',
+  Belmopan: '贝尔莫潘',
+  Bogotá: '波哥大',
+  'City of San Marino': '圣马力诺',
+  Copenhagen: '哥本哈根',
+  Djibouti: '吉布提市',
+  Gaborone: '哈博罗内',
+  'Guatemala City': '危地马拉城',
+  Kigali: '基加利',
+  Kingston: '金斯敦',
+  Kingstown: '金斯顿',
+  Managua: '马那瓜',
+  Mbabane: '姆巴巴内',
+  Mogadishu: '摩加迪沙',
+  Moroni: '莫罗尼',
+  Naypyidaw: '内比都',
+  Niamey: '尼亚美',
+  'Port Moresby': '莫尔斯比港',
+  'Port of Spain': '西班牙港',
+  Praia: '普拉亚',
+  Riyadh: '利雅得',
+  'San José': '圣何塞',
+  "Sana'a": '萨那',
+  'Santo Domingo': '圣多明各',
+  "St. George's": '圣乔治',
+  'Ulan Bator': '乌兰巴托',
+  Vaduz: '瓦杜兹',
+  Victoria: '维多利亚',
+  Yaren: '亚伦区',
+}
+
+// Not on the foreign ministry's pages. From the titles of Chinese Wikipedia, https://zh.wikipedia.org
+const wikipediaCapitalNames = {
+  Ngerulmud: '恩吉鲁穆德',
+  Pristina: '普里什蒂纳',
+  'South Tarawa': '南塔拉瓦',
+}
+
+const capitalChineseNames = { ...foreignMinistryCapitalNames, ...wikipediaCapitalNames }
+
 // ---------- Other names ----------
 
 // Other names the quiz accepts that the raw data does not have.
@@ -62,6 +146,10 @@ const extraNames = {
   'DR Congo': ['Democratic Republic of the Congo'],
   'Republic of the Congo': ['Republic of Congo'],
   Türkiye: ['Turkey'],
+  'Bosnia and Herzegovina': ['波黑'],
+  'Central African Republic': ['中非'],
+  'Dominican Republic': ['多米尼加'],
+  'United Arab Emirates': ['阿联酋'],
 }
 
 // Congo could be two countries, Island is too close to Ireland, and the last one is a nickname for Brunei.
@@ -107,13 +195,16 @@ const capitalPositions = {
   Yaren: [166.92, -0.55],
 }
 
+const findCity = (name, code) =>
+  cities.find((city) => city.ISO_A2 === code && [city.NAME, city.NAMEASCII, city.NAMEALT].includes(name))
+
 const getCapital = (name, code) => {
   if (capitalPositions[name]) return { name, position: capitalPositions[name] }
-  const city = cities.find(
-    (city) => city.iso_a2 === code && [city.name, city.nameascii, city.namealt].includes(name),
-  )
-  return { name, position: getPosition(city.latitude, city.longitude) }
+  const city = findCity(name, code)
+  return { name, position: getPosition(city.LATITUDE, city.LONGITUDE) }
 }
+
+const getCapitalChineseName = (name, code) => capitalChineseNames[name] ?? findCity(name, code).NAME_ZH
 
 const getCapitals = ({ name, capital, cca2 }) =>
   (capitalNames[name.common] ?? capital).map((capitalName) => getCapital(capitalName, cca2))
@@ -324,6 +415,20 @@ const regions = [...new Set(countries.map((country) => country.region))]
       continentNames.indexOf(a.continent) - continentNames.indexOf(b.continent) || a.name.localeCompare(b.name),
   )
 
+// Every name in the other languages, by kind, then English name, then language.
+const translate = (items, getChineseName) =>
+  Object.fromEntries(items.map((item) => [item.name, { 'zh-CN': getChineseName(item) }]))
+
+const translations = {
+  countries: translate(countries, ({ code }) => chineseNames.of(code)),
+  capitals: Object.assign(
+    {},
+    ...countries.map(({ code, capitals }) => translate(capitals, ({ name }) => getCapitalChineseName(name, code))),
+  ),
+  continents: translate(continents, ({ name }) => getAreaChineseName(name)),
+  regions: translate(regions, ({ name }) => getAreaChineseName(name)),
+}
+
 const writeOnePerLine = (path, items) => {
   const lines = items.map((item) => `  ${JSON.stringify(item)}`).join(',\n')
   writeFileSync(path, `[\n${lines}\n]\n`)
@@ -333,3 +438,4 @@ writeOnePerLine('src/countries/countries.json', countries)
 writeOnePerLine('src/countries/countries-positions.json', positions)
 writeOnePerLine('src/countries/continents.json', continents)
 writeOnePerLine('src/countries/regions.json', regions)
+writeFileSync('src/countries/translations.json', `${JSON.stringify(translations, null, 2)}\n`)

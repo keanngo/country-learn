@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { GuessResult, type NameThemAll } from './name-them-all'
 import './quiz.css'
 
@@ -12,6 +13,7 @@ type NameThemAllBarProps = {
 }
 
 export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryIncorrect, onQuit }: NameThemAllBarProps) => {
+  const { t } = useTranslation()
   const [guess, setGuess] = useState('')
   const [feedback, setFeedback] = useState<GuessResult | null>(null)
   const namedCount = quiz.named.length
@@ -29,9 +31,9 @@ export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryInc
       <div className="quiz-bar">
         {quiz.isOver ? (
           <>
-            <button onClick={onTryAgain}>Try again</button>
-            {namedCount < total && <button onClick={onRetryIncorrect}>Retry incorrect</button>}
-            <button onClick={onQuit}>Back to map</button>
+            <button onClick={onTryAgain}>{t('tryAgain')}</button>
+            {namedCount < total && <button onClick={onRetryIncorrect}>{t('retryIncorrect')}</button>}
+            <button onClick={onQuit}>{t('backToMap')}</button>
           </>
         ) : (
           <>
@@ -39,7 +41,7 @@ export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryInc
               autoFocus
               autoComplete="off"
               spellCheck={false}
-              aria-label="Country name"
+              aria-label={t('countryName')}
               className={feedback === GuessResult.Wrong ? 'wrong' : ''}
               value={guess}
               onChange={(event) => {
@@ -47,11 +49,12 @@ export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryInc
                 setFeedback(null)
               }}
               onKeyDown={(event) => {
-                if (event.key === 'Enter') submitGuess()
+                // isComposing: Enter is picking characters in a Chinese input method, not submitting
+                if (event.key === 'Enter' && !event.nativeEvent.isComposing) submitGuess()
               }}
               onAnimationEnd={() => setFeedback(null)}
             />
-            {feedback === GuessResult.AlreadyNamed && <span className="already-named">Already named</span>}
+            {feedback === GuessResult.AlreadyNamed && <span className="already-named">{t('alreadyNamed')}</span>}
             <button
               onClick={() => {
                 setGuess('')
@@ -59,14 +62,14 @@ export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryInc
                 onGiveUp()
               }}
             >
-              Give up
+              {t('giveUp')}
             </button>
-            <button onClick={onQuit}>Quit</button>
+            <button onClick={onQuit}>{t('quit')}</button>
           </>
         )}
       </div>
       <strong className="name-counter">
-        {quiz.isOver ? `${namedCount} out of ${total}` : `${namedCount} / ${total}`}
+        {quiz.isOver ? t('score', { right: namedCount, total }) : `${namedCount} / ${total}`}
       </strong>
     </>
   )

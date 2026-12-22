@@ -1,5 +1,6 @@
 import { Marker, useZoomPanContext } from 'react-simple-maps'
 import type { Country } from './countries/countries'
+import { useTranslation } from 'react-i18next'
 import { LABEL_GROWTH_WITH_ZOOM, LABEL_MAX_TEXT_SIZE, LABEL_TEXT_SIZE } from './settings'
 
 
@@ -13,9 +14,11 @@ const CountryName = ({ name }: { name: string }) => {
   )
 }
 
-export const CountryNames = ({ countries }: { countries: Country[] }) =>
-  countries.map((country) => (
+export const CountryNames = ({ countries }: { countries: Country[] }) => {
+  const { t } = useTranslation()
+  return countries.map((country) => (
     <Marker key={country.id} className="country-name" coordinates={country.numberPosition}>
-      <CountryName name={country.name} />
+      <CountryName name={t(country.name, { ns: 'countries' })} />
     </Marker>
   ))
+}

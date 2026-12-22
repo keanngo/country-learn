@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button, Checkbox, ColorSwatch, Divider, Group, NativeSelect, NumberInput, Text } from '@mantine/core'
 import { continents, regions, type Country } from './countries/countries'
 import { CountryNames } from './country-names'
 import {
@@ -27,6 +28,8 @@ import { CountryNumbers, getCountryByCountryClassName } from './quiz/country-num
 import { saveQuiz } from './quiz/quiz-history'
 import { LearningPopup } from './quiz/learning-popup'
 import { cycleMark, getMark, loadMarks, Mark, storeMarks, type Marks } from './marks'
+import { useTranslation } from 'react-i18next'
+import { LANGUAGE_NAMES } from './i18n'
 import { DEFAULT_QUIZ_SIZE } from './settings'
 import { NoteLayer } from './map-notes'
 import { useNotes } from './hooks/use-notes'
@@ -45,6 +48,12 @@ const QUIZ_TYPE_NAMES: Record<QuizType, string> = {
   [QuizType.NameThemAll]: 'Name them all',
 }
 
+const MARK_LEGEND = [
+  { name: 'prioritise', color: '#ec8f80' },
+  { name: 'learnt', color: '#8cc08a' },
+  { name: 'normal', color: '#c3cbb8' },
+] as const
+
 export const App = () => {
   // lets have app hold most the state that is passed between components
   const [hoveredCountry, setHoveredCountry] = useState<Country | null>(null)
@@ -55,9 +64,10 @@ export const App = () => {
   const [isShowingCountryPanel, setIsShowingCountryPanel] = useState(true)
   const [isShowingHoverDuringQuiz, setIsShowingHoverDuringQuiz] = useState(false)
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
-  const [quizSize, setQuizSize] = useState(String(DEFAULT_QUIZ_SIZE))
+  const [quizSize, setQuizSize] = useState<number | string>(DEFAULT_QUIZ_SIZE)
   const [isViewingLearning, setIsViewingLearning] = useState(false)
   const [marks, setMarks] = useState(loadMarks)
+  const { t, i18n } = useTranslation()
   const notes = useNotes()
   const camera = useCamera()
 
@@ -90,7 +100,7 @@ export const App = () => {
   const resetFilters = () => {
     setFilters(DEFAULT_FILTERS)
     camera.panToWorld()
-    setQuizSize(String(DEFAULT_QUIZ_SIZE))
+    setQuizSize(DEFAULT_QUIZ_SIZE)
   }
 
   const startQuiz = () => {
@@ -161,38 +171,33 @@ export const App = () => {
   }
 
   return (
-    <div className="app">
-      <div className="rotate-phone">Turn your phone sideways</div>
+    <div className="app" lang={i18n.language}>
+      <div className="rotate-phone">{t('rotatePhone')}</div>
       <nav className="sidebar">
-        <label className="quiz-type">
-          Quiz type
-          <select
-            value={quizType}
-            disabled={isQuizzing}
-            onChange={(event) => setQuizType(event.target.value as QuizType)}
-          >
-            {Object.values(QuizType).map((type) => (
-              <option key={type} value={type}>
-                {QUIZ_TYPE_NAMES[type]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button disabled={isQuizzing || !canStartQuiz} onClick={startQuiz}>
-          Start quiz
-        </button>
+        <NativeSelect
+          label={t('quizType')}
+          value={quizType}
+          disabled={isQuizzing}
+          data={Object.values(QuizType).map((type) => ({ value: type, label: t(QUIZ_TYPE_NAMES[type], { ns: 'quizTypes' }) }))}
+          onChange={(event) => setQuizType(event.currentTarget.value as QuizType)}
+        />
+        <Button disabled={isQuizzing || !canStartQuiz} onClick={startQuiz}>
+          {t('startQuiz')}
+        </Button>
         {quizType === QuizType.CountryByCountry && (
-          <label className="quiz-size">
-            Countries in quiz
-            <input
-              type="number"
+          <Group justify="space-between" wrap="nowrap">
+            <Text>{t('countriesInQuiz')}</Text>
+            <NumberInput
+              aria-label={t('countriesInQuiz')}
+              w={72}
               min={1}
               max={matchingCountries.length}
+              clampBehavior="none"
               value={quizSize}
               disabled={isQuizzing}
-              onChange={(event) => setQuizSize(event.target.value)}
+              onChange={setQuizSize}
             />
-          </label>
+          </Group>
         )}
         <CountryFilters
           filters={filters}
@@ -201,66 +206,62 @@ export const App = () => {
           onChange={changeFilters}
           onReset={resetFilters}
         />
-        <hr />
-        <label>
-          <input
-            type="checkbox"
-            checked={isShowingNames}
-            disabled={isQuizzing}
-            onChange={(event) => setIsShowingNames(event.target.checked)}
-          />
-          Show labels
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={isShowingCountryPanel}
-            onChange={(event) => setIsShowingCountryPanel(event.target.checked)}
-          />
-          Show country panel
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={isShowingHoverDuringQuiz}
-            onChange={(event) => setIsShowingHoverDuringQuiz(event.target.checked)}
-          />
-          Show hover during quiz
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={notes.isShowing}
-            disabled={isQuizzing}
-            onChange={(event) => notes.changeIsShowing(event.target.checked)}
-          />
-          Show notes
-        </label>
+        <Divider />
+        <Checkbox
+          label={t('showLabels')}
+          checked={isShowingNames}
+          disabled={isQuizzing}
+          onChange={(event) => setIsShowingNames(event.currentTarget.checked)}
+        />
+        <Checkbox
+          label={t('showCountryPanel')}
+          checked={isShowingCountryPanel}
+          onChange={(event) => setIsShowingCountryPanel(event.currentTarget.checked)}
+        />
+        <Checkbox
+          label={t('showHoverDuringQuiz')}
+          checked={isShowingHoverDuringQuiz}
+          onChange={(event) => setIsShowingHoverDuringQuiz(event.currentTarget.checked)}
+        />
+        <Checkbox
+          label={t('showNotes')}
+          checked={notes.isShowing}
+          disabled={isQuizzing}
+          onChange={(event) => notes.changeIsShowing(event.currentTarget.checked)}
+        />
         <div className="mark-legend">
-          Right-click a country
-          <div className="mark-legend-row">
-            <span>
-              <span className="mark-swatch prioritise" /> Prioritise
-            </span>
-            <span>
-              <span className="mark-swatch learnt" /> Learnt
-            </span>
-            <span>
-              <span className="mark-swatch" /> Normal
-            </span>
-          </div>
+          <Text size="sm" c="dimmed">
+            {t('rightClickACountry')}
+          </Text>
+          <Group justify="space-between" mt={4}>
+            {MARK_LEGEND.map(({ name, color }) => (
+              <Group key={name} gap={4}>
+                <ColorSwatch color={color} size={10} radius={2} withShadow={false} />
+                <Text size="sm" c="dimmed">
+                  {t(name)}
+                </Text>
+              </Group>
+            ))}
+          </Group>
         </div>
-        <button
-          className="add-note"
+        <NativeSelect
+          label={t('language')}
+          data={Object.entries(LANGUAGE_NAMES).map(([value, label]) => ({ value, label }))}
+          value={i18n.language}
+          onChange={(event) => i18n.changeLanguage(event.currentTarget.value)}
+        />
+        <Button
+          mt="auto"
+          variant={notes.isPlacing ? 'filled' : 'default'}
           aria-pressed={notes.isPlacing}
           disabled={!notes.isShowing}
           onClick={notes.togglePlacing}
         >
-          Add note
-        </button>
-        <button className="view-learning" disabled={isQuizzing} onClick={() => setIsViewingLearning(true)}>
-          View learning
-        </button>
+          {t('addNote')}
+        </Button>
+        <Button variant="default" disabled={isQuizzing} onClick={() => setIsViewingLearning(true)}>
+          {t('viewLearning')}
+        </Button>
       </nav>
       {isViewingLearning && (
         <LearningPopup
@@ -291,9 +292,10 @@ export const App = () => {
           onRightClick={rightClickCountry}
         />
         <small className="credits">
-          Data: <a href="https://github.com/mledoze/countries">world-countries</a> (
+          {t('data')}: <a href="https://github.com/mledoze/countries">world-countries</a> (
           <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>),{' '}
           <a href="https://www.naturalearthdata.com">Natural Earth</a>,{' '}
+          <a href="https://cldr.unicode.org">Unicode CLDR</a>,{' '}
           <a href="https://data.worldbank.org/indicator/SP.POP.TOTL">World Bank</a> (
           <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
         </small>
@@ -301,9 +303,9 @@ export const App = () => {
           <div className="country-panel">
             <span className={`fi fi-${shownCountry.code.toLowerCase()}`} />
             <div>
-              <div>{shownCountry.name}</div>
+              <div>{t(shownCountry.name, { ns: 'countries' })}</div>
              {/* some countries have more than one capital */}
-              <small>{shownCountry.capitals.map((capital) => capital.name).join(', ')}</small>
+              <small>{shownCountry.capitals.map(({ name }) => t(name, { ns: 'capitals' })).join(', ')}</small>
             </div>
           </div>
         )}

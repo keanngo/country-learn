@@ -1,5 +1,6 @@
-import { RangeSlider, Slider } from '@mantine/core'
+import { Anchor, NativeSelect, RangeSlider, Slider, Stack, Text } from '@mantine/core'
 import { continents, countries, regions, type Continent, type Region } from './countries/countries'
+import { useTranslation } from 'react-i18next'
 import { BEST_KNOWN_STEP, POPULATION_STOPS } from './settings'
 
 export const LAST_STOP = POPULATION_STOPS.length - 1
@@ -16,16 +17,6 @@ export type Filters = {
 }
 
 export const DEFAULT_FILTERS: Filters = { continent: '', region: '', population: [0, LAST_STOP], bestKnownCount: countries.length }
-
-const formatStop = (stop: number) => {
-  if (stop === 0) return 'Min'
-  if (stop === LAST_STOP) return 'Max'
-  const people = POPULATION_STOPS[stop]
-  return people < 1e6 ? `${people / 1e3}k` : `${people / 1e6}M`
-}
-
-const formatBestKnown = (count: number) =>
-  count === countries.length ? `all ${count}` : `top ${count}`
 
 export const getMatchingCountries = ({ continent, region, population, bestKnownCount }: Filters) => {
   const lowest = POPULATION_STOPS[population[0]]
@@ -48,65 +39,78 @@ type CountryFiltersProps = {
   onReset: () => void
 }
 
-export const CountryFilters = ({ filters, matchCount, disabled, onChange, onReset }: CountryFiltersProps) => (
-  <>
-    <button className="reset-all" disabled={disabled} onClick={onReset}>
-      Reset all
-    </button>
-    <select
-      aria-label="Continent"
-      value={filters.continent}
-      disabled={disabled}
-      onChange={(event) => onChange({ ...filters, continent: event.target.value as Continent | '', region: '' })}
-    >
-      <option value="">World</option>
-      {continents.map(({ name }) => (
-        <option key={name}>{name}</option>
-      ))}
-    </select>
-    <select
-      aria-label="Region"
-      value={filters.region}
-      disabled={disabled || filters.continent === ''}
-      onChange={(event) => onChange({ ...filters, region: event.target.value as Region | '' })}
-    >
-      <option value="">All regions</option>
-      {regions
-        .filter((region) => region.continent === filters.continent)
-        .map(({ name }) => (
-          <option key={name}>{name}</option>
-        ))}
-    </select>
-    <div className="population">
-      <div>
-        Population: {formatStop(filters.population[0])} – {formatStop(filters.population[1])}
-      </div>
-      <RangeSlider
-        min={0}
-        max={LAST_STOP}
-        step={1}
-        minRange={1}
-        label={null}
-        thumbFromLabel="Min population"
-        thumbToLabel="Max population"
+export const CountryFilters = ({ filters, matchCount, disabled, onChange, onReset }: CountryFiltersProps) => {
+  const { t, i18n } = useTranslation()
+
+  const formatStop = (stop: number) => {
+    if (stop === 0) return t('min')
+    if (stop === LAST_STOP) return t('max')
+    return new Intl.NumberFormat(i18n.language, { notation: 'compact' }).format(POPULATION_STOPS[stop])
+  }
+
+  const formatBestKnown = (count: number) =>
+    count === countries.length ? t('all', { count }) : t('top', { count })
+
+  return (
+    <>
+      <Anchor component="button" className="reset-all" size="sm" c="dimmed" underline="always" disabled={disabled} onClick={onReset}>
+        {t('resetAll')}
+      </Anchor>
+      <NativeSelect
+        aria-label={t('continent')}
+        value={filters.continent}
         disabled={disabled}
-        value={filters.population}
-        onChange={(population) => onChange({ ...filters, population })}
+        data={[
+          { value: '', label: t('world') },
+          ...continents.map(({ name }) => ({ value: name, label: t(name, { ns: 'continents' }) })),
+        ]}
+        onChange={(event) => onChange({ ...filters, continent: event.currentTarget.value as Continent | '', region: '' })}
       />
-    </div>
-    <div className="best-known">
-      <div>Best-known: {formatBestKnown(filters.bestKnownCount)}</div>
-      <Slider
-        min={0}
-        max={BEST_KNOWN_STOPS.length - 1}
-        step={1}
-        label={null}
-        thumbLabel="Best-known countries"
-        disabled={disabled}
-        value={BEST_KNOWN_STOPS.indexOf(filters.bestKnownCount)}
-        onChange={(stop) => onChange({ ...filters, bestKnownCount: BEST_KNOWN_STOPS[stop] })}
+      <NativeSelect
+        aria-label={t('region')}
+        value={filters.region}
+        disabled={disabled || filters.continent === ''}
+        data={[
+          { value: '', label: t('allRegions') },
+          ...regions
+            .filter((region) => region.continent === filters.continent)
+            .map(({ name }) => ({ value: name, label: t(name, { ns: 'regions' }) })),
+        ]}
+        onChange={(event) => onChange({ ...filters, region: event.currentTarget.value as Region | '' })}
       />
-    </div>
-    <div className="match-count">{matchCount} countries match</div>
-  </>
-)
+      <Stack gap={8}>
+        <Text>
+          {t('population')}: {formatStop(filters.population[0])} – {formatStop(filters.population[1])}
+        </Text>
+        <RangeSlider
+          min={0}
+          max={LAST_STOP}
+          step={1}
+          minRange={1}
+          label={null}
+          thumbFromLabel={t('minPopulation')}
+          thumbToLabel={t('maxPopulation')}
+          disabled={disabled}
+          value={filters.population}
+          onChange={(population) => onChange({ ...filters, population })}
+        />
+      </Stack>
+      <Stack gap={8}>
+        <Text>
+          {t('bestKnown')}: {formatBestKnown(filters.bestKnownCount)}
+        </Text>
+        <Slider
+          min={0}
+          max={BEST_KNOWN_STOPS.length - 1}
+          step={1}
+          label={null}
+          thumbLabel={t('bestKnownCountries')}
+          disabled={disabled}
+          value={BEST_KNOWN_STOPS.indexOf(filters.bestKnownCount)}
+          onChange={(stop) => onChange({ ...filters, bestKnownCount: BEST_KNOWN_STOPS[stop] })}
+        />
+      </Stack>
+      <Text className="match-count" c="dimmed">{t('countriesMatch', { count: matchCount })}</Text>
+    </>
+  )
+}

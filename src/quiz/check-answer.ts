@@ -1,5 +1,5 @@
 import levenshtein from 'damerau-levenshtein'
-import { countries, type Country } from '../countries/countries'
+import { countries, translations, type Country } from '../countries/countries'
 
 const normalize = (name: string) =>
   name
@@ -10,10 +10,13 @@ const normalize = (name: string) =>
     .trim()
     .replace(/^the\s+/, '')
     .replace(/\bst\b/g, 'saint')
-    .replace(/[^a-z]/g, '')
+    .replace(/[^a-z\p{Script=Han}]/gu, '')
 
 const namesByCountry = new Map(
-  countries.map((country) => [country, [country.name, ...country.otherNames].map(normalize)]),
+  countries.map((country) => [
+    country,
+    [country.name, ...Object.values(translations.countries[country.name]), ...country.otherNames].map(normalize),
+  ]),
 )
 
 const getAllowedTypos = (name: string) => {

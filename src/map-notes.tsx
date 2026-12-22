@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Button, Group, Popover, Text, Textarea } from '@mantine/core'
 import { Marker, useZoomPanContext } from 'react-simple-maps'
 import type { Note } from './notes'
+import { useTranslation } from 'react-i18next'
 import { NOTE_ICON_SIZE } from './settings'
 import type { Notes } from './hooks/use-notes'
 import { EDGE_SPACE, MAP_BOTTOM, projection, WIDTH } from './hooks/use-camera'
@@ -26,6 +27,7 @@ type NoteMarkerProps = {
 }
 
 const NoteMarker = ({ note, isOpen, onOpen, onClose, onSave, onRemove }: NoteMarkerProps) => {
+  const { t } = useTranslation()
   const isNew = note.savedAt === ''
   const [isEditing, setIsEditing] = useState(isNew)
   const [text, setText] = useState(note.text)
@@ -43,7 +45,7 @@ const NoteMarker = ({ note, isOpen, onOpen, onClose, onSave, onRemove }: NoteMar
   }
 
   const remove = () => {
-    if (window.confirm('Remove this note?')) onRemove()
+    if (window.confirm(t('confirmRemoveNote'))) onRemove()
   }
 
   return (
@@ -70,7 +72,7 @@ const NoteMarker = ({ note, isOpen, onOpen, onClose, onSave, onRemove }: NoteMar
         <Popover.Dropdown className="note-popup">
           {isEditing ? (
             <Textarea
-              aria-label="Note"
+              aria-label={t('note')}
               autosize
               minRows={3}
               data-autofocus
@@ -84,19 +86,19 @@ const NoteMarker = ({ note, isOpen, onOpen, onClose, onSave, onRemove }: NoteMar
             {isEditing ? (
               <>
                 <Button size="xs" disabled={text.trim() === ''} onClick={save}>
-                  Save
+                  {t('save')}
                 </Button>
                 <Button size="xs" variant="default" onClick={discard}>
-                  Discard
+                  {t('discard')}
                 </Button>
               </>
             ) : (
               <>
                 <Button size="xs" variant="default" onClick={() => setIsEditing(true)}>
-                  Edit
+                  {t('edit')}
                 </Button>
                 <Button size="xs" color="red" variant="light" onClick={remove}>
-                  Remove
+                  {t('remove')}
                 </Button>
               </>
             )}

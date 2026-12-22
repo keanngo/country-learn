@@ -96,8 +96,8 @@ test('Show country panel hides the panel on hover when unticked', async ({ page 
 })
 
 test('a filtered quiz asks only matching countries', async ({ page }) => {
-  await page.addInitScript(() => (Math.random = () => 0))
   await page.goto('/')
+  await page.evaluate(() => (Math.random = () => 0))
   const startQuiz = page.getByRole('button', { name: 'Start quiz' })
   const minPopulation = page.getByRole('slider', { name: 'Min population' })
   const maxPopulation = page.getByRole('slider', { name: 'Max population' })
@@ -145,8 +145,8 @@ test('a filtered quiz asks only matching countries', async ({ page }) => {
 
 test('a quiz', async ({ page }) => {
   // Makes the quiz pick the first five countries, numbered left to right: Andorra, Algeria, Angola, Albania and Afghanistan.
-  await page.addInitScript(() => (Math.random = () => 0))
   await page.goto('/')
+  await page.evaluate(() => (Math.random = () => 0))
   const map = page.locator('.world-map')
   const input = page.getByLabel('Country name')
   const previous = page.getByLabel('Previous country')
@@ -273,8 +273,8 @@ test('a name-them-all quiz', async ({ page }) => {
 
 test('a finished quiz shows in View learning after a reload', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  await page.addInitScript(() => (Math.random = () => 0))
   await page.goto('/')
+  await page.evaluate(() => (Math.random = () => 0))
   const viewLearning = page.getByRole('button', { name: 'View learning' })
   const dialog = page.getByRole('dialog')
   const readLearning = async () => JSON.parse(await dialog.locator('pre').innerText())
@@ -373,7 +373,8 @@ test('right-click marks a country, and marks survive a reload and merge on impor
     await dialog.locator('.mantine-Modal-close').click()
   }
 
-  await expect(page.locator('.mark-legend')).toHaveText('Right-click a country Prioritise Learnt Normal')
+  const legend = page.locator('.mark-legend')
+  for (const text of ['Right-click a country', 'Prioritise', 'Learnt', 'Normal']) await expect(legend.getByText(text)).toBeVisible()
   await rightClickBrazil()
   await expect(brazil).toHaveClass(/prioritise/)
   await expect(brazil).toHaveCSS('fill', 'rgb(217, 96, 77)')
@@ -470,4 +471,21 @@ test('a note is added, kept after a reload, edited and removed', async ({ page }
   page.once('dialog', (confirm) => confirm.accept())
   await page.getByRole('button', { name: 'Remove' }).click()
   await expect(notes).toHaveCount(0)
+})
+
+test('the language dropdown translates the app and is remembered', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Language').selectOption('zh-CN')
+  await expect(page.getByRole('button', { name: '开始测验' })).toBeVisible()
+  await expect(page.getByText('人口: 最少 – 最多')).toBeVisible()
+  await expect(page.getByLabel('测验类型').locator('option', { hasText: '逐个作答' })).toHaveCount(1)
+  await expect(page.getByLabel('大洲').locator('option', { hasText: '亚洲' })).toHaveCount(1)
+  const land = await findLand(page.getByTestId('BR'))
+  await page.mouse.move(land!.x, land!.y)
+  await expect(page.locator('.country-panel')).toContainText('巴西')
+
+  await page.reload()
+  await expect(page.getByRole('button', { name: '开始测验' })).toBeVisible()
+  await page.getByLabel('语言').selectOption('en')
+  await expect(page.getByRole('button', { name: 'Start quiz' })).toBeVisible()
 })

@@ -2,6 +2,7 @@ import data from './countries.json'
 import positions from './countries-positions.json'
 import continentData from './continents.json'
 import regionData from './regions.json'
+import translationData from './translations.json'
 
 export type Box = [west: number, south: number, east: number, north: number]
 
@@ -55,3 +56,6 @@ export const countriesById = new Map(countries.map((country) => [country.id, cou
 
 export const continents = continentData as { name: Continent; bounds: Box }[]
 export const regions = regionData as { name: Region; continent: Continent; bounds: Box }[]
+
+export type NameKind = keyof typeof translationData
+export const translations = translationData as Record<NameKind, Record<string, { 'zh-CN': string }>>

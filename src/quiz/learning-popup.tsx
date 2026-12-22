@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Code, Modal } from '@mantine/core'
+import { useTranslation } from 'react-i18next'
 import { clearMarks, mergeMarks, type Marks } from '../marks'
 import { clearNotes, mergeNotes, type Note } from '../notes'
 import { COPIED_MESSAGE_MS } from '../settings'
@@ -15,15 +16,16 @@ type LearningPopupProps = {
 }
 
 export const LearningPopup = ({ marks, notes, onMarksChange, onNotesChange, onClose }: LearningPopupProps) => {
+  const { t } = useTranslation()
   const [history, setHistory] = useState(loadQuizHistory)
   const [isCopied, setIsCopied] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
   const [importText, setImportText] = useState('')
-  const [importError, setImportError] = useState('')
+  const [hasImportError, setHasImportError] = useState(false)
   const json = JSON.stringify({ marks, quizzes: history, notes }, null, 2)
 
   const removeAll = () => {
-    if (!window.confirm('Delete all marks, quizzes and notes?')) return
+    if (!window.confirm(t('confirmRemoveLearning'))) return
     clearMarks()
     clearQuizHistory()
     clearNotes()
@@ -48,9 +50,9 @@ export const LearningPopup = ({ marks, notes, onMarksChange, onNotesChange, onCl
       onNotesChange(mergedNotes)
       setIsImporting(false)
       setImportText('')
-      setImportError('')
+      setHasImportError(false)
     } catch {
-      setImportError('That is not learning JSON')
+      setHasImportError(true)
     }
   }
 
@@ -60,13 +62,13 @@ export const LearningPopup = ({ marks, notes, onMarksChange, onNotesChange, onCl
       onClose={onClose}
       title={
         <div className="quiz-history-actions">
-          Learning
-          <button onClick={exportLearning}>Export</button>
-          <button onClick={() => setIsImporting(!isImporting)}>Import</button>
+          {t('learning')}
+          <button onClick={exportLearning}>{t('export')}</button>
+          <button onClick={() => setIsImporting(!isImporting)}>{t('import')}</button>
           <button className="delete-quizzes" onClick={removeAll}>
-            Remove <span>🗑</span>
+            {t('remove')} <span>🗑</span>
           </button>
-          {isCopied && <span className="copied">Copied to clipboard</span>}
+          {isCopied && <span className="copied">{t('copied')}</span>}
         </div>
       }
       size="lg"
@@ -74,13 +76,13 @@ export const LearningPopup = ({ marks, notes, onMarksChange, onNotesChange, onCl
       {isImporting && (
         <div className="quiz-history-import">
           <textarea
-            aria-label="Learning JSON to import"
-            placeholder="Paste exported learning JSON here"
+            aria-label={t('learningToImport')}
+            placeholder={t('pasteLearning')}
             value={importText}
             onChange={(event) => setImportText(event.target.value)}
           />
-          {importError && <span className="import-error">{importError}</span>}
-          <button onClick={importLearning}>Add to learning</button>
+          {hasImportError && <span className="import-error">{t('importError')}</span>}
+          <button onClick={importLearning}>{t('addToLearning')}</button>
         </div>
       )}
       <Code block>{json}</Code>
