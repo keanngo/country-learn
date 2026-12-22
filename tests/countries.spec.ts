@@ -144,7 +144,7 @@ test('a filtered quiz asks only matching countries', async ({ page }) => {
 })
 
 test('a quiz', async ({ page }) => {
-  // Makes the quiz pick the first five countries: Afghanistan, Albania, Algeria, Andorra and Angola.
+  // Makes the quiz pick the first five countries, numbered left to right: Andorra, Algeria, Angola, Albania and Afghanistan.
   await page.addInitScript(() => (Math.random = () => 0))
   await page.goto('/')
   const map = page.locator('.world-map')
@@ -156,8 +156,10 @@ test('a quiz', async ({ page }) => {
   await expect(page.locator('.country-number')).toHaveCount(5)
   await expect(page.locator('.progress')).toHaveText('Map')
   await expect(input).toHaveCount(0)
+  await expect(map).not.toHaveClass(/camera-panning/)
   await next.click()
   await expect(page.locator('.progress')).toHaveText('1 of 5')
+  await expect(page.getByTestId('AD')).toHaveClass(/current/)
   await expect(map).not.toHaveClass(/camera-panning/)
   await expect(previous).toBeDisabled()
 
@@ -166,23 +168,31 @@ test('a quiz', async ({ page }) => {
   await expect(page.getByTestId('AF')).toHaveCSS('pointer-events', 'auto')
   await expect(page.locator('.country-panel')).toHaveCount(0)
   await expect(page.locator('.capital')).toHaveCount(1)
+  await expect(page.getByTestId('PK')).toHaveCSS('pointer-events', 'none')
+  await page.getByLabel('Show hover during quiz').check()
   const neighbourLand = await findLand(page.getByTestId('PK'))
   await page.mouse.move(neighbourLand!.x, neighbourLand!.y)
   await expect(page.locator('.country-panel')).toContainText('Pakistan')
+  await page.mouse.click(neighbourLand!.x, neighbourLand!.y)
+  await expect(map).not.toHaveClass(/camera-panning/)
+  await expect(page.locator('.progress')).toHaveText('1 of 5')
 
-  await expect(page.getByTestId('AF')).not.toHaveClass(/answered/)
-  await input.fill('Afghanistan')
+  await input.focus()
+  await expect(page.getByTestId('AD')).not.toHaveClass(/answered/)
+  await input.fill('Andorra')
   await input.press('Enter')
   await expect(input).toHaveValue('')
-  await expect(page.getByTestId('AF')).toHaveClass(/answered/)
-  await expect(page.getByTestId('AL')).not.toHaveClass(/answered/)
-  await input.fill('Albenia')
-  await next.click()
+  await expect(page.getByTestId('AD')).toHaveClass(/answered/)
+  await expect(page.getByTestId('DZ')).not.toHaveClass(/answered/)
   await input.fill('Nigeria')
-  await input.press('ArrowLeft')
-  await expect(input).toHaveValue('Albenia')
+  await next.click()
   await input.press('ArrowRight')
+  await input.fill('Albenia')
+  await input.press('ArrowLeft')
+  await expect(input).toHaveValue('')
+  await input.press('ArrowLeft')
   await expect(input).toHaveValue('Nigeria')
+  await input.press('ArrowRight')
   await input.press('ArrowRight')
   await input.press('ArrowRight')
   await expect(page.locator('.progress')).toHaveText('5 of 5')
@@ -191,12 +201,12 @@ test('a quiz', async ({ page }) => {
 
   await expect(page.locator('.score')).toHaveText('2 out of 5')
   await expect(page.locator('.country.correct')).toHaveCount(2)
-  await expect(page.locator('.result')).toHaveText('✗ No answer → Angola')
+  await expect(page.locator('.result')).toHaveText('✗ No answer → Afghanistan')
+  await previous.click()
+  await expect(page.locator('.result')).toHaveText('✓ Albenia → Albania')
   await previous.click()
   await previous.click()
   await expect(page.locator('.result')).toHaveText('✗ Nigeria → Algeria')
-  await previous.click()
-  await expect(page.locator('.result')).toHaveText('✓ Albenia → Albania')
 
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.locator('.score')).toHaveCount(0)
@@ -206,7 +216,7 @@ test('a quiz', async ({ page }) => {
   await next.click()
   await expect(page.locator('.progress')).toHaveText('1 of 5')
   await expect(input).toHaveValue('')
-  await expect(page.getByTestId('AF')).toHaveClass(/current/)
+  await expect(page.getByTestId('AD')).toHaveClass(/current/)
   await page.getByRole('button', { name: 'Submit' }).click()
   await expect(page.locator('.score')).toHaveText('0 out of 5')
 
@@ -279,7 +289,7 @@ test('a finished quiz shows in View learning after a reload', async ({ page, con
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(viewLearning).toBeDisabled()
   await page.getByLabel('Next country').click()
-  await page.getByLabel('Country name').fill('Afghanistan')
+  await page.getByLabel('Country name').fill('Andorra')
   await page.getByRole('button', { name: 'Submit' }).click()
   await expect(page.locator('.score')).toHaveText('1 out of 5')
   await page.getByRole('button', { name: 'Retry incorrect' }).click()
@@ -300,15 +310,15 @@ test('a finished quiz shows in View learning after a reload', async ({ page, con
     filters: { continent: 'World', region: null, population: { min: null, max: null }, bestKnown: 197 },
     numCountries: 5,
     retryIncorrectOfId: null,
-    right: ['Afghanistan'],
-    wrong: ['Albania', 'Algeria', 'Andorra', 'Angola'],
+    right: ['Andorra'],
+    wrong: ['Afghanistan', 'Albania', 'Algeria', 'Angola'],
   })
   expect(retry).toMatchObject({
     filters: first.filters,
     numCountries: 4,
     retryIncorrectOfId: first.id,
     right: [],
-    wrong: ['Albania', 'Algeria', 'Andorra', 'Angola'],
+    wrong: ['Afghanistan', 'Albania', 'Algeria', 'Angola'],
   })
 
   await dialog.getByRole('button', { name: 'Export' }).click()
@@ -384,6 +394,7 @@ test('right-click marks a country, and marks survive a reload and merge on impor
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(page.locator('.world-map')).not.toHaveClass(/camera-panning/)
   await expect(brazil).not.toHaveClass(/learnt/)
+  await page.getByLabel('Show hover during quiz').check()
   await rightClickBrazil()
   await page.getByRole('button', { name: 'Quit' }).click()
   await expect(brazil).toHaveClass(/learnt/)

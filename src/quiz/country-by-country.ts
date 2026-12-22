@@ -22,9 +22,12 @@ const pickWeightedCountries = (from: Country[], size: number, marks: Marks) => {
   })
 }
 
+const byLeftToRightThenTopDown = (a: Country, b: Country) =>
+  a.numberPosition[0] - b.numberPosition[0] || b.numberPosition[1] - a.numberPosition[1]
+
 const createCountryByCountryOf = (countries: Country[]): CountryByCountry => ({
   id: createQuizId(),
-  countries,
+  countries: countries.toSorted(byLeftToRightThenTopDown),
   answers: Array(countries.length).fill(''),
   current: WHOLE_MAP,
   results: null,

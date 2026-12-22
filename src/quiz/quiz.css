@@ -192,3 +192,7 @@
 .import-error {
   color: #e03131;
 }
+
+.hiding-hover .country:not(.asked) {
+  pointer-events: none;
+}

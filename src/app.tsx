@@ -53,6 +53,7 @@ export const App = () => {
   const [nameThemAll, setNameThemAll] = useState<NameThemAll | null>(null)
   const [isShowingNames, setIsShowingNames] = useState(true)
   const [isShowingCountryPanel, setIsShowingCountryPanel] = useState(true)
+  const [isShowingHoverDuringQuiz, setIsShowingHoverDuringQuiz] = useState(false)
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
   const [quizSize, setQuizSize] = useState(String(DEFAULT_QUIZ_SIZE))
   const [isViewingLearning, setIsViewingLearning] = useState(false)
@@ -146,7 +147,6 @@ export const App = () => {
 
   const moveTo = (index: number) => {
     setCountryByCountry({ ...countryByCountry!, current: index })
-    camera.panTo(countryByCountry!.countries[index])
   }
 
   const saveAnswer = (answer: string) =>
@@ -156,8 +156,8 @@ export const App = () => {
     })
 
   const clickCountry = (country: Country) => {
-    if (countryByCountry?.countries.includes(country)) moveTo(countryByCountry.countries.indexOf(country))
-    else camera.panTo(country)
+    if (!countryByCountry) camera.panTo(country)
+    else if (countryByCountry.countries.includes(country)) moveTo(countryByCountry.countries.indexOf(country))
   }
 
   return (
@@ -222,6 +222,14 @@ export const App = () => {
         <label>
           <input
             type="checkbox"
+            checked={isShowingHoverDuringQuiz}
+            onChange={(event) => setIsShowingHoverDuringQuiz(event.target.checked)}
+          />
+          Show hover during quiz
+        </label>
+        <label>
+          <input
+            type="checkbox"
             checked={notes.isShowing}
             disabled={isQuizzing}
             onChange={(event) => notes.changeIsShowing(event.target.checked)}
@@ -263,7 +271,10 @@ export const App = () => {
           onClose={() => setIsViewingLearning(false)}
         />
       )}
-      <main className="map-area" onContextMenu={(event) => event.preventDefault()}>
+      <main
+        className={countryByCountry && !isShowingHoverDuringQuiz ? 'map-area hiding-hover' : 'map-area'}
+        onContextMenu={(event) => event.preventDefault()}
+      >
         <WorldMap
           camera={camera}
           hoveredCountry={hoveredCountry}
