@@ -3,16 +3,19 @@ import { Button, Checkbox, ColorSwatch, Divider, Group, NativeSelect, NumberInpu
 import type { Country } from './countries/countries'
 import { CountryNames } from './country-names'
 import { CountryFilters, DEFAULT_FILTERS, getMatchingCountries, type Filters } from './country-filters'
-import { CountryByCountryBar } from './quiz/country-by-country-bar'
-import { NameThemAllBar } from './quiz/name-them-all-bar'
-import { getNameThemAllClassName, getUnnamed } from './quiz/name-them-all'
-import { CountryNumbers, getCountryByCountryClassName } from './quiz/country-numbers'
-import { getCurrentCountry, getSuddenDeathClassName } from './quiz/sudden-death'
-import { SuddenDeathBar } from './quiz/sudden-death-bar'
+import { CountryByCountryBar } from './quiz/country-by-country/country-by-country-bar'
+import { NameThemAllBar } from './quiz/name-them-all/name-them-all-bar'
+import { getNameThemAllClassName, getUnnamed } from './quiz/name-them-all/name-them-all-rules'
+import { CountryNumbers, getCountryByCountryClassName } from './quiz/country-by-country/country-numbers'
+import { getCurrentCountry, getSuddenDeathClassName } from './quiz/sudden-death/sudden-death-rules'
+import { SuddenDeathBar } from './quiz/sudden-death/sudden-death-bar'
+import { getFindOnMapClassName } from './quiz/find-on-map/find-on-map-rules'
+import { FindOnMapBar } from './quiz/find-on-map/find-on-map-bar'
 import { QUIZ_TYPE_NAMES, QuizType } from './quiz/quiz'
-import { useCountryByCountry } from './quiz/use-country-by-country'
-import { useNameThemAll } from './quiz/use-name-them-all'
-import { useSuddenDeath } from './quiz/use-sudden-death'
+import { useCountryByCountry } from './quiz/country-by-country/use-country-by-country'
+import { useFindOnMap } from './quiz/find-on-map/use-find-on-map'
+import { useNameThemAll } from './quiz/name-them-all/use-name-them-all'
+import { useSuddenDeath } from './quiz/sudden-death/use-sudden-death'
 import { useBests } from './quiz/use-bests'
 import { LearningPopup } from './quiz/learning-popup'
 import { cycleMark, getMark, loadMarks, Mark, storeMarks, type Marks } from './marks'
@@ -54,14 +57,16 @@ export const App = () => {
   const countryByCountry = useCountryByCountry(quizSetup)
   const nameThemAll = useNameThemAll(quizSetup)
   const suddenDeath = useSuddenDeath(quizSetup)
+  const findOnMap = useFindOnMap(quizSetup)
 
-  const isQuizzing = countryByCountry.quiz !== null || nameThemAll.quiz !== null || suddenDeath.quiz !== null
+  const isQuizzing = countryByCountry.quiz !== null || nameThemAll.quiz !== null || suddenDeath.quiz !== null || findOnMap.quiz !== null
+  const isFinding = findOnMap.quiz !== null && !findOnMap.quiz.isOver
   const isBeingAsked =
     hoveredCountry &&
     ((countryByCountry.quiz && !countryByCountry.quiz.results && countryByCountry.quiz.countries.includes(hoveredCountry)) ||
       (nameThemAll.quiz && !nameThemAll.quiz.isOver && getUnnamed(nameThemAll.quiz).includes(hoveredCountry)) ||
       (suddenDeath.quiz && !suddenDeath.quiz.isOver && getCurrentCountry(suddenDeath.quiz) === hoveredCountry))
-  const shownCountry = isBeingAsked ? null : hoveredCountry
+  const shownCountry = isBeingAsked || isFinding ? null : hoveredCountry
   const isHidingHover = (countryByCountry.quiz || (suddenDeath.quiz && !suddenDeath.quiz.isOver)) && !isShowingHoverDuringQuiz
 
   const canStartQuiz =
@@ -83,6 +88,7 @@ export const App = () => {
   const startQuiz = () => {
     if (quizType === QuizType.SuddenDeath) suddenDeath.start()
     else if (quizType === QuizType.NameThemAll) nameThemAll.start()
+    else if (quizType === QuizType.FindOnMap) findOnMap.start()
     else countryByCountry.start()
   }
 
@@ -90,6 +96,7 @@ export const App = () => {
     if (countryByCountry.quiz) return getCountryByCountryClassName(countryByCountry.quiz, country)
     if (nameThemAll.quiz) return getNameThemAllClassName(nameThemAll.quiz, country)
     if (suddenDeath.quiz) return getSuddenDeathClassName(suddenDeath.quiz, country)
+    if (findOnMap.quiz) return getFindOnMapClassName(findOnMap.quiz, country)
     const mark = getMark(marks, country)
     return mark === Mark.None ? '' : mark
   }
@@ -110,7 +117,8 @@ export const App = () => {
   }
 
   const clickCountry = (country: Country) => {
-    if (!countryByCountry.quiz) camera.panTo(country)
+    if (isFinding) findOnMap.click(country)
+    else if (!countryByCountry.quiz) camera.panTo(country)
     else if (countryByCountry.quiz.countries.includes(country)) countryByCountry.moveTo(countryByCountry.quiz.countries.indexOf(country))
   }
 
@@ -165,6 +173,7 @@ export const App = () => {
         <Checkbox
           label={t('showHoverDuringQuiz')}
           checked={isShowingHoverDuringQuiz}
+          disabled={isFinding}
           onChange={(event) => setIsShowingHoverDuringQuiz(event.currentTarget.checked)}
         />
         <Checkbox
@@ -219,12 +228,12 @@ export const App = () => {
         />
       )}
       <main
-        className={isHidingHover ? 'map-area hiding-hover' : 'map-area'}
+        className={`map-area ${isHidingHover ? 'hiding-hover' : ''} ${isFinding ? 'finding' : ''}`}
         onContextMenu={(event) => event.preventDefault()}
       >
         <WorldMap
           camera={camera}
-          hoveredCountry={hoveredCountry}
+          hoveredCountry={isFinding ? null : hoveredCountry}
           getCountryClassName={getCountryClassName}
           layers={
             <>
@@ -289,6 +298,16 @@ export const App = () => {
             onNext={suddenDeath.moveToNext}
             onStart={startQuiz}
             onQuit={suddenDeath.quit}
+          />
+        )}
+        {findOnMap.quiz && (
+          <FindOnMapBar
+            quiz={findOnMap.quiz}
+            best={findOnMap.best}
+            isNewBest={bests.isNewBest}
+            onNext={findOnMap.moveToNext}
+            onStart={startQuiz}
+            onQuit={findOnMap.quit}
           />
         )}
       </main>

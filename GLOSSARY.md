@@ -21,7 +21,7 @@ A **Country** that shares a land border with another. Countries separated by sea
 _Avoid_: Nearby country
 
 **Quiz**:
-One attempt at naming countries drawn from those that match the sidebar filters. It is a **Sudden-death quiz**, a **Country-by-country quiz** or a **Name-them-all quiz**, picked in the Quiz type dropdown.
+One attempt at naming countries drawn from those that match the sidebar filters. It is a **Sudden-death quiz**, a **Country-by-country quiz**, a **Name-them-all quiz** or a **Find-on-map quiz**, picked in the Quiz type dropdown.
 _Avoid_: Run, game, round, session
 
 **Sudden-death quiz**:
@@ -29,7 +29,7 @@ The default **Quiz**. The camera jumps to one random country at a time, weighted
 _Avoid_: Streak quiz, endless quiz
 
 **Best**:
-The highest **Score** of a **Sudden-death quiz** or a **Name-them-all quiz** for one exact set of sidebar filters, kept per quiz type. Only a fresh quiz can set one, not a **Retry incorrect**. Kept in the browser and exported by View learning with the **Quiz history**.
+The highest **Score** of a **Sudden-death quiz**, a **Name-them-all quiz** or a **Find-on-map quiz** for one exact set of sidebar filters, kept per quiz type. Only a fresh quiz can set one, not a **Retry incorrect**. Kept in the browser and exported by View learning with the **Quiz history**.
 _Avoid_: High score, record
 
 **Country-by-country quiz**:
@@ -39,6 +39,10 @@ _Avoid_: Normal quiz, classic quiz
 **Name-them-all quiz**:
 A **Quiz** that asks for every matching country, shown in yellow. Each guess is checked on Enter, in any order, and a correct one turns its country green.
 _Avoid_: Free quiz, list quiz
+
+**Find-on-map quiz**:
+A **Quiz** that shows a country name and asks you to click that country on the map, one at a time, until a wrong click or every matching country is found. The camera stays still between countries. Its **Score** is how many were found in a row, and it has its own **Best**.
+_Avoid_: Click quiz, locate quiz
 
 **Retry incorrect**:
 A **Quiz** of only the countries answered wrong in the quiz just finished, of the same type, started with the Retry incorrect button. Its **Quiz history** entry keeps the same filters and names the quiz it repeats in `retryIncorrectOfId`.

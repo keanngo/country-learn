@@ -1,3 +1,8 @@
+// Each quiz type has its own folder with three files, such as sudden-death/:
+//   sudden-death-rules.ts  rules: plain functions, no React
+//   use-sudden-death.ts    hook: holds the state, saves the quiz, moves the camera
+//   sudden-death-bar.tsx   component: the bar at the bottom of the map
+
 import type { Country } from '../countries/countries'
 import type { Filters } from '../country-filters'
 import type { Camera } from '../hooks/use-camera'
@@ -31,6 +36,7 @@ export const QuizType = {
   SuddenDeath: 'sudden-death',
   CountryByCountry: 'country-by-country',
   NameThemAll: 'name-them-all',
+  FindOnMap: 'find-on-map',
 } as const
 
 export type QuizType = (typeof QuizType)[keyof typeof QuizType]
@@ -39,6 +45,7 @@ export const QUIZ_TYPE_NAMES: Record<QuizType, string> = {
   [QuizType.SuddenDeath]: 'Sudden death',
   [QuizType.CountryByCountry]: 'Country by country',
   [QuizType.NameThemAll]: 'Name them all',
+  [QuizType.FindOnMap]: 'Find on map',
 }
 
 export type QuizSetup = {

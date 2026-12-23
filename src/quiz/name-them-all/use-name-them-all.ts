@@ -9,9 +9,9 @@ import {
   retryNameThemAll,
   GuessResult,
   type NameThemAll,
-} from './name-them-all'
-import { QUIZ_TYPE_NAMES, QuizType, type QuizSetup } from './quiz'
-import { saveQuiz } from './quiz-history'
+} from './name-them-all-rules'
+import { QUIZ_TYPE_NAMES, QuizType, type QuizSetup } from '../quiz'
+import { saveQuiz } from '../quiz-history'
 
 export const useNameThemAll = ({ countries, filters, camera, bests }: QuizSetup) => {
   const [quiz, setQuiz] = useState<NameThemAll | null>(null)

@@ -1,6 +1,6 @@
 import { Marker, useZoomPanContext } from 'react-simple-maps'
-import type { Country } from '../countries/countries'
-import type { CountryByCountry } from './country-by-country'
+import type { Country } from '../../countries/countries'
+import type { CountryByCountry } from './country-by-country-rules'
 
 export const getCountryByCountryClassName = (quiz: CountryByCountry, country: Country) => {
   const index = quiz.countries.indexOf(country)

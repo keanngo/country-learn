@@ -61,6 +61,7 @@ export const english = {
   submit: 'Submit',
   giveUp: 'Give up',
   quit: 'Quit',
+  confirmQuit: 'Quit without saving?',
   tryAgain: 'Try again',
   retryIncorrect: 'Retry incorrect',
   newQuiz: 'New quiz',
@@ -70,6 +71,7 @@ export const english = {
   noBest: 'Best –',
   newBest: 'New best!',
   allNamed: 'All {{count}} named!',
+  allFound: 'All {{count}} found!',
 
   data: 'Data',
 }

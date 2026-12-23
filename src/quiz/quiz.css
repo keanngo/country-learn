@@ -90,6 +90,10 @@
   stroke-width: 3;
 }
 
+.finding .country:not(.named):hover {
+  fill: #c9a000;
+}
+
 .country.named {
   fill: #8cc08a;
   stroke: #2e7d32;

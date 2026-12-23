@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { QUIZ_TYPE_NAMES, QuizType, type QuizSetup } from './quiz'
-import { saveQuiz } from './quiz-history'
-import { answerSuddenDeath, createSuddenDeath, getAsked, getCurrentCountry, moveToNextCountry, type SuddenDeath } from './sudden-death'
+import { QUIZ_TYPE_NAMES, QuizType, type QuizSetup } from '../quiz'
+import { saveQuiz } from '../quiz-history'
+import { answerSuddenDeath, createSuddenDeath, getAsked, getCurrentCountry, moveToNextCountry, type SuddenDeath } from './sudden-death-rules'
 
 export const useSuddenDeath = ({ countries, filters, marks, camera, bests }: QuizSetup) => {
   const [quiz, setQuiz] = useState<SuddenDeath | null>(null)

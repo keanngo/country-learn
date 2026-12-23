@@ -5,9 +5,9 @@ import {
   retryCountryByCountry,
   submitCountryByCountry,
   type CountryByCountry,
-} from './country-by-country'
-import { QUIZ_TYPE_NAMES, QuizType, type QuizSetup } from './quiz'
-import { saveQuiz } from './quiz-history'
+} from './country-by-country-rules'
+import { QUIZ_TYPE_NAMES, QuizType, type QuizSetup } from '../quiz'
+import { saveQuiz } from '../quiz-history'
 
 export const useCountryByCountry = ({ countries, size, filters, marks, camera }: QuizSetup) => {
   const [quiz, setQuiz] = useState<CountryByCountry | null>(null)

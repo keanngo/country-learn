@@ -4,6 +4,7 @@ export const chineseQuizTypes = {
   'Sudden death': '一错即止',
   'Country by country': '逐个作答',
   'Name them all': '说出所有国家',
+  'Find on map': '在地图上找',
 }
 
 export const chinese: typeof english = {
@@ -69,6 +70,7 @@ export const chinese: typeof english = {
   submit: '提交',
   giveUp: '放弃作答',
   quit: '退出',
+  confirmQuit: '不保存就退出？',
   tryAgain: '再试一次',
   retryIncorrect: '重做错题',
   newQuiz: '新测验',
@@ -78,6 +80,7 @@ export const chinese: typeof english = {
   noBest: '最佳 –',
   newBest: '新纪录！',
   allNamed: '全部 {{count}} 个都答对了！',
+  allFound: '全部 {{count}} 个都找到了！',
 
   data: '数据',
 }

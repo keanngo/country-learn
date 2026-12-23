@@ -286,6 +286,56 @@ test('a sudden-death quiz', async ({ page }) => {
   await expect(page.getByLabel('Quiz type')).toBeEnabled()
 })
 
+test('a find-on-map quiz', async ({ page }) => {
+  // Makes the quiz ask countries in A to Z order: Afghanistan, Albania, Algeria.
+  await page.goto('/')
+  await page.evaluate(() => (Math.random = () => 0))
+  const counter = page.locator('.name-counter')
+  const map = page.locator('.world-map')
+  const askedName = page.locator('.asked-name')
+  const clickCountry = async (code: string) => {
+    const land = await findLand(page.getByTestId(code))
+    await page.mouse.click(land!.x, land!.y)
+  }
+
+  await page.getByLabel('Quiz type').selectOption('Find on map')
+  await expect(page.getByLabel('Countries in quiz')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(askedName).toHaveText('Afghanistan')
+  await expect(counter).toHaveText('0 in a row · Best –')
+  await expect(page.getByLabel('Show hover during quiz')).toBeDisabled()
+  await expect(map).not.toHaveClass(/camera-panning/)
+  const before = await page.getByTestId('AF').boundingBox()
+
+  await clickCountry('AF')
+  await expect(page.getByTestId('AF')).toHaveClass(/\bnamed\b/)
+  await expect(page.locator('.country-panel')).toHaveCount(0)
+  await expect(page.locator('.capital')).toHaveCount(0)
+  await expect(askedName).toHaveText('Albania')
+  await expect(counter).toHaveText('1 in a row · Best –')
+  expect(await page.getByTestId('AF').boundingBox()).toEqual(before)
+  await clickCountry('AF')
+  await expect(askedName).toHaveText('Albania')
+
+  await clickCountry('BR')
+  await expect(page.locator('.result')).toHaveText('✗ Brazil → Albania')
+  await expect(page.getByTestId('AL')).toHaveClass(/missed/)
+  await expect(page.getByTestId('BR')).toHaveClass(/guessed/)
+  await expect(page.getByText('New best!')).toBeVisible()
+  await expect(counter).toHaveText('1 in a row · Best 1')
+
+  await page.reload()
+  await page.getByLabel('Quiz type').selectOption('Find on map')
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(counter).toHaveText('0 in a row · Best 1')
+  page.once('dialog', (confirm) => confirm.dismiss())
+  await page.getByRole('button', { name: 'Quit' }).click()
+  await expect(askedName).toBeVisible()
+  page.once('dialog', (confirm) => confirm.accept())
+  await page.getByRole('button', { name: 'Quit' }).click()
+  await expect(page.getByLabel('Quiz type')).toBeEnabled()
+})
+
 test('a name-them-all quiz', async ({ page }) => {
   await page.goto('/')
   const input = page.getByLabel('Country name')

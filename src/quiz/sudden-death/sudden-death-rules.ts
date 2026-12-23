@@ -1,7 +1,7 @@
-import { isCorrect } from './check-answer'
-import { createQuizId, pickWeightedCountries, type Quiz } from './quiz'
-import { countries, type Country } from '../countries/countries'
-import type { Marks } from '../marks'
+import { isCorrect } from '../check-answer'
+import { createQuizId, pickWeightedCountries, type Quiz } from '../quiz'
+import { countries, type Country } from '../../countries/countries'
+import type { Marks } from '../../marks'
 
 export type SuddenDeath = Quiz & {
   current: number
@@ -27,13 +27,17 @@ export const isShowingRight = (quiz: SuddenDeath) => !quiz.isOver && quiz.score 
 
 export const isWon = (quiz: SuddenDeath) => quiz.score === quiz.countries.length
 
+export const addRight = (quiz: SuddenDeath): SuddenDeath => {
+  const score = quiz.score + 1
+  return { ...quiz, score, isOver: score === quiz.countries.length }
+}
+
 export const answerSuddenDeath = (quiz: SuddenDeath, answer: string): SuddenDeath => {
   if (!isCorrect(answer, getCurrentCountry(quiz))) {
     const guessed = countries.find((country) => isCorrect(answer, country)) ?? null
     return { ...quiz, isOver: true, guessed }
   }
-  const score = quiz.score + 1
-  return { ...quiz, score, isOver: score === quiz.countries.length }
+  return addRight(quiz)
 }
 
 export const moveToNextCountry = (quiz: SuddenDeath): SuddenDeath => ({ ...quiz, current: quiz.score })

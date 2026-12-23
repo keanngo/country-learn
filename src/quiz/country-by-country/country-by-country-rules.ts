@@ -1,7 +1,7 @@
-import { isCorrect } from './check-answer'
-import { createQuizId, pickWeightedCountries, type Quiz } from './quiz'
-import type { Country } from '../countries/countries'
-import type { Marks } from '../marks'
+import { isCorrect } from '../check-answer'
+import { createQuizId, pickWeightedCountries, type Quiz } from '../quiz'
+import type { Country } from '../../countries/countries'
+import type { Marks } from '../../marks'
 
 export type CountryByCountry = Quiz & {
   answers: string[]

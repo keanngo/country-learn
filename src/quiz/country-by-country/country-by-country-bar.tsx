@@ -1,8 +1,8 @@
 import { ActionIcon, Button, Group, Paper, Text, TextInput } from '@mantine/core'
 import { useHotkeys } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
-import { getIncorrect, type CountryByCountry } from './country-by-country'
-import './quiz.css'
+import { getIncorrect, type CountryByCountry } from './country-by-country-rules'
+import '../quiz.css'
 
 type CountryByCountryBarProps = {
   quiz: CountryByCountry

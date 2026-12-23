@@ -1,6 +1,6 @@
-import { isCorrect } from './check-answer'
-import { createQuizId, type Quiz } from './quiz'
-import type { Country } from '../countries/countries'
+import { isCorrect } from '../check-answer'
+import { createQuizId, type Quiz } from '../quiz'
+import type { Country } from '../../countries/countries'
 
 export type NameThemAll = Quiz & {
   named: Country[]

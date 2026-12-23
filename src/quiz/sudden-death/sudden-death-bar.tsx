@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { Button, Group, Paper, Text, TextInput } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
-import { getCurrentCountry, isShowingRight, isWon, type SuddenDeath } from './sudden-death'
-import { NEXT_COUNTRY_DELAY_MS } from '../settings'
-import './quiz.css'
+import { getCurrentCountry, isShowingRight, isWon, type SuddenDeath } from './sudden-death-rules'
+import { NEXT_COUNTRY_DELAY_MS } from '../../settings'
+import '../quiz.css'
 
 type SuddenDeathBarProps = {
   quiz: SuddenDeath

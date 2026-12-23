@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Button, Group, Paper, Text, TextInput } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
-import { GuessResult, type NameThemAll } from './name-them-all'
-import './quiz.css'
+import { GuessResult, type NameThemAll } from './name-them-all-rules'
+import '../quiz.css'
 
 type NameThemAllBarProps = {
   quiz: NameThemAll
