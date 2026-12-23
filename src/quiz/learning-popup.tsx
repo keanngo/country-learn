@@ -5,7 +5,7 @@ import { clearMarks, mergeMarks, type Marks } from '../marks'
 import { clearNotes, mergeNotes, type Note } from '../notes'
 import { COPIED_MESSAGE_MS } from '../settings'
 import { clearQuizHistory, loadQuizHistory, mergeQuizHistory, storeQuizHistory } from './quiz-history'
-import { clearBests, mergeBests, type Bests } from './sudden-death-bests'
+import { clearBests, mergeBests, type Bests } from './bests'
 import './quiz.css'
 
 type LearningPopupProps = {

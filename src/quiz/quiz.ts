@@ -1,4 +1,7 @@
 import type { Country } from '../countries/countries'
+import type { Filters } from '../country-filters'
+import type { Camera } from '../hooks/use-camera'
+import type { BestsState } from './use-bests'
 import { getMark, type Marks } from '../marks'
 import { MARK_WEIGHTS } from '../settings'
 
@@ -22,4 +25,27 @@ export const pickWeightedCountries = (from: Country[], size: number, marks: Mark
     const index = weights.findIndex((weight) => (target -= weight) < 0)
     return pool.splice(index, 1)[0]
   })
+}
+
+export const QuizType = {
+  SuddenDeath: 'sudden-death',
+  CountryByCountry: 'country-by-country',
+  NameThemAll: 'name-them-all',
+} as const
+
+export type QuizType = (typeof QuizType)[keyof typeof QuizType]
+
+export const QUIZ_TYPE_NAMES: Record<QuizType, string> = {
+  [QuizType.SuddenDeath]: 'Sudden death',
+  [QuizType.CountryByCountry]: 'Country by country',
+  [QuizType.NameThemAll]: 'Name them all',
+}
+
+export type QuizSetup = {
+  countries: Country[]
+  size: number
+  filters: Filters
+  marks: Marks
+  camera: Camera
+  bests: BestsState
 }

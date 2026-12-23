@@ -29,7 +29,7 @@ The default **Quiz**. The camera jumps to one random country at a time, weighted
 _Avoid_: Streak quiz, endless quiz
 
 **Best**:
-The highest **Score** of a **Sudden-death quiz** for one exact set of sidebar filters. Kept in the browser and exported by View learning with the **Quiz history**.
+The highest **Score** of a **Sudden-death quiz** or a **Name-them-all quiz** for one exact set of sidebar filters, kept per quiz type. Only a fresh quiz can set one, not a **Retry incorrect**. Kept in the browser and exported by View learning with the **Quiz history**.
 _Avoid_: High score, record
 
 **Country-by-country quiz**:

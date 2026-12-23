@@ -277,7 +277,7 @@ test('a sudden-death quiz', async ({ page }) => {
   })
   const worldFilters = { continent: 'World', region: null, population: { min: null, max: null }, bestKnown: 197 }
   expect(learning.quizzes[0].filters).toEqual(worldFilters)
-  expect(learning.bests).toEqual([{ filters: worldFilters, best: 2, quizId: learning.quizzes[0].id }])
+  expect(learning.bests).toEqual([{ type: 'Sudden death', filters: worldFilters, best: 2, quizId: learning.quizzes[0].id }])
   await dialog.locator('.mantine-Modal-close').click()
 
   await page.getByRole('button', { name: 'Start quiz' }).click()
@@ -302,29 +302,30 @@ test('a name-them-all quiz', async ({ page }) => {
   await expect(page.getByLabel('Countries in quiz')).toHaveCount(0)
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(page.getByLabel('Quiz type')).toBeDisabled()
-  await expect(counter).toHaveText('0 / 5')
+  await expect(counter).toHaveText('0 / 5 · Best –')
   for (const { code } of asked) await expect(page.getByTestId(code).first()).toHaveClass(/unnamed/)
   await expect(page.locator('.country-name')).toHaveCount(0)
 
   await input.fill(asked[0].name)
   await input.press('Enter')
   await expect(input).toHaveValue('')
-  await expect(counter).toHaveText('1 / 5')
+  await expect(counter).toHaveText('1 / 5 · Best –')
   await expect(page.getByTestId(asked[0].code).first()).toHaveClass(/\bnamed\b/)
   await expect(page.locator('.country-name')).toHaveText([asked[0].name])
 
   await input.fill('France')
   await input.press('Enter')
   await expect(input).toHaveValue('France')
-  await expect(counter).toHaveText('1 / 5')
+  await expect(counter).toHaveText('1 / 5 · Best –')
 
   await input.fill(asked[0].name)
   await input.press('Enter')
   await expect(page.getByText('Already named')).toBeVisible()
-  await expect(counter).toHaveText('1 / 5')
+  await expect(counter).toHaveText('1 / 5 · Best –')
 
   await page.getByRole('button', { name: 'Give up' }).click()
-  await expect(counter).toHaveText('1 out of 5')
+  await expect(counter).toHaveText('1 out of 5 · Best 1')
+  await expect(page.getByText('New best!')).toBeVisible()
   for (const { code } of asked.slice(1)) await expect(page.getByTestId(code).first()).toHaveClass(/missed/)
   await expect(page.locator('.country-name')).toHaveCount(5)
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
@@ -334,6 +335,7 @@ test('a name-them-all quiz', async ({ page }) => {
   await expect(page.getByTestId(asked[0].code).first()).not.toHaveClass(/named/)
   await page.getByRole('button', { name: 'Give up' }).click()
   await expect(counter).toHaveText('0 out of 4')
+  await expect(page.getByText('New best!')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Back to map' }).click()
   await expect(page.getByLabel('Quiz type')).toBeEnabled()
@@ -413,7 +415,7 @@ test('a name-them-all quiz on one region', async ({ page }) => {
   await page.getByLabel('Quiz type').selectOption('Name them all')
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(page.getByLabel('Region')).toBeDisabled()
-  await expect(page.locator('.name-counter')).toHaveText('0 / 5')
+  await expect(page.locator('.name-counter')).toHaveText('0 / 5 · Best –')
   await expect(page.locator('.country.unnamed')).toHaveCount(5)
   for (const { code } of centralAsia) await expect(page.getByTestId(code)).toHaveClass(/unnamed/)
 

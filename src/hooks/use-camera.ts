@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { geoMercator } from 'd3-geo'
 import { interpolateZoom } from 'd3-interpolate'
-import type { Box, Country } from '../countries/countries'
+import { continents, regions, type Box, type Country } from '../countries/countries'
 import { CAMERA_PAN_MS, CLICKED_COUNTRY_SCREEN_FILL, JUMP_ZOOM_SCALE, MAX_CLICK_ZOOM } from '../settings'
 
 export const WIDTH = 960
@@ -85,8 +85,11 @@ export const useCamera = () => {
       stop()
       setView(getView(country.bounds, JUMP_ZOOM_SCALE))
     },
-    panToBox: (box: Box) => pan(getView(box)),
     panToWorld: () => pan(WORLD_VIEW),
+    panToArea: ({ continent, region }: { continent: string; region: string }) => {
+      const picked = regions.find(({ name }) => name === region) ?? continents.find(({ name }) => name === continent)
+      pan(picked ? getView(picked.bounds) : WORLD_VIEW)
+    },
   }
 }
 

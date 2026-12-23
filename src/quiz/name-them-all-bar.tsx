@@ -9,10 +9,12 @@ type NameThemAllBarProps = {
   onGiveUp: () => void
   onTryAgain: () => void
   onRetryIncorrect: () => void
+  best: number | undefined
+  isNewBest: boolean
   onQuit: () => void
 }
 
-export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryIncorrect, onQuit }: NameThemAllBarProps) => {
+export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryIncorrect, best, isNewBest, onQuit }: NameThemAllBarProps) => {
   const { t } = useTranslation()
   const [guess, setGuess] = useState('')
   const [feedback, setFeedback] = useState<GuessResult | null>(null)
@@ -31,6 +33,7 @@ export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryInc
       <div className="quiz-bar">
         {quiz.isOver ? (
           <>
+            {isNewBest && <strong className="new-best">{t('newBest')}</strong>}
             <button onClick={onTryAgain}>{t('tryAgain')}</button>
             {namedCount < total && <button onClick={onRetryIncorrect}>{t('retryIncorrect')}</button>}
             <button onClick={onQuit}>{t('backToMap')}</button>
@@ -70,6 +73,7 @@ export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryInc
       </div>
       <strong className="name-counter">
         {quiz.isOver ? t('score', { right: namedCount, total }) : `${namedCount} / ${total}`}
+        {!quiz.retryIncorrectOfId && <> · {best === undefined ? t('noBest') : t('best', { best })}</>}
       </strong>
     </>
   )
