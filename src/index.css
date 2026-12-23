@@ -44,6 +44,10 @@ button {
   background: #fff;
 }
 
+.sidebar > * {
+  flex-shrink: 0;
+}
+
 .map-area {
   position: relative;
   flex: 1;

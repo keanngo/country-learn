@@ -72,6 +72,12 @@ export const english = {
   newBest: 'New best!',
   allNamed: 'All {{count}} named!',
   allFound: 'All {{count}} found!',
+  allRight: 'All {{count}} right!',
+  isThis: 'Is this {{country}}?',
+  notCountry: 'Not {{country}}',
+  itIs: 'It is {{country}}',
+  true: 'True',
+  false: 'False',
 
   data: 'Data',
 }

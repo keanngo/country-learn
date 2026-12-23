@@ -5,6 +5,7 @@ export const chineseQuizTypes = {
   'Country by country': '逐个作答',
   'Name them all': '说出所有国家',
   'Find on map': '在地图上找',
+  'True or false': '判断对错',
 }
 
 export const chinese: typeof english = {
@@ -81,6 +82,12 @@ export const chinese: typeof english = {
   newBest: '新纪录！',
   allNamed: '全部 {{count}} 个都答对了！',
   allFound: '全部 {{count}} 个都找到了！',
+  allRight: '全部 {{count}} 个都答对了！',
+  isThis: '这是{{country}}吗？',
+  notCountry: '不是{{country}}',
+  itIs: '这是{{country}}',
+  true: '对',
+  false: '错',
 
   data: '数据',
 }

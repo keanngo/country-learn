@@ -8,6 +8,8 @@ export const MARK_WEIGHTS: Record<Mark, number> = {
 
 export const DEFAULT_QUIZ_SIZE = 5
 export const NEXT_COUNTRY_DELAY_MS = 700
+export const REAL_NAME_DELAY_MS = 1500
+export const FALSE_NAME_NEAREST_COUNT = 5
 
 export const CAMERA_PAN_MS = 1500
 export const CLICKED_COUNTRY_SCREEN_FILL = 0.75

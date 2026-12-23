@@ -336,6 +336,69 @@ test('a find-on-map quiz', async ({ page }) => {
   await expect(page.getByLabel('Quiz type')).toBeEnabled()
 })
 
+test.describe('on a sideways phone', () => {
+  test.use({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true })
+
+  test('a true-or-false quiz', async ({ page }) => {
+    // 0 asks countries in A to Z order and shows real names. 0.99 shows the last false name.
+    const setRandom = (value: number) => page.evaluate((next) => (Math.random = () => next), value)
+    const counter = page.locator('.name-counter')
+    const message = page.locator('.result')
+    const tap = (name: string) => page.getByRole('button', { name, exact: true }).tap()
+
+    await page.goto('/')
+    await setRandom(0)
+    await page.getByLabel('Quiz type').selectOption('True or false')
+    await expect(page.getByLabel('Countries in quiz')).toHaveCount(0)
+    await tap('Start quiz')
+    await expect(message).toHaveText('Is this Afghanistan?')
+    await expect(page.getByTestId('AF')).toHaveClass(/current/)
+    await expect(counter).toHaveText('0 in a row · Best –')
+
+    await setRandom(0.99)
+    await tap('True')
+    await expect(message).toHaveText('✓ Afghanistan')
+    await expect(page.getByTestId('AF')).toHaveClass(/named/)
+    await expect(message).toHaveText('Is this Vatican City?')
+    await expect(page.getByTestId('AL')).toHaveClass(/current/)
+    await tap('False')
+    await expect(message).toHaveText('✓ Not Vatican City → Albania')
+    await expect(message).toHaveText('Is this Tunisia?')
+    await tap('True')
+    await expect(message).toHaveText('✗ Not Tunisia → Algeria')
+    await expect(page.getByTestId('DZ')).toHaveClass(/missed/)
+    await expect(page.getByTestId('TN')).toHaveClass(/guessed/)
+    await expect(page.getByText('New best!')).toBeVisible()
+    await expect(counter).toHaveText('2 in a row · Best 2')
+    await tap('Back to map')
+
+    await page.reload()
+    await tap('View learning')
+    const learning = JSON.parse(await page.getByRole('dialog').locator('pre').innerText())
+    expect(learning.quizzes[0]).toMatchObject({
+      type: 'True or false',
+      numCountries: 3,
+      right: ['Afghanistan', 'Albania'],
+      wrong: ['Algeria'],
+    })
+    expect(learning.bests).toMatchObject([{ type: 'True or false', best: 2, quizId: learning.quizzes[0].id }])
+    await page.getByRole('dialog').locator('.mantine-Modal-close').tap()
+
+    await setRandom(0)
+    await page.getByLabel('Quiz type').selectOption('True or false')
+    await tap('Start quiz')
+    await tap('False')
+    await expect(message).toHaveText('✗ It is Afghanistan')
+    await tap('New quiz')
+    page.once('dialog', (confirm) => confirm.dismiss())
+    await tap('Quit')
+    await expect(message).toHaveText('Is this Afghanistan?')
+    page.once('dialog', (confirm) => confirm.accept())
+    await tap('Quit')
+    await expect(page.getByLabel('Quiz type')).toBeEnabled()
+  })
+})
+
 test('a name-them-all quiz', async ({ page }) => {
   await page.goto('/')
   const input = page.getByLabel('Country name')

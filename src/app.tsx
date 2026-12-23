@@ -8,11 +8,13 @@ import { NameThemAllBar } from './quiz/name-them-all/name-them-all-bar'
 import { CountryNumbers } from './quiz/country-by-country/country-numbers'
 import { SuddenDeathBar } from './quiz/sudden-death/sudden-death-bar'
 import { FindOnMapBar } from './quiz/find-on-map/find-on-map-bar'
+import { TrueOrFalseBar } from './quiz/true-or-false/true-or-false-bar'
 import { QUIZ_TYPE_NAMES, QuizType } from './quiz/quiz'
 import { useCountryByCountry } from './quiz/country-by-country/use-country-by-country'
 import { useFindOnMap } from './quiz/find-on-map/use-find-on-map'
 import { useNameThemAll } from './quiz/name-them-all/use-name-them-all'
 import { useSuddenDeath } from './quiz/sudden-death/use-sudden-death'
+import { useTrueOrFalse } from './quiz/true-or-false/use-true-or-false'
 import { useBests } from './quiz/use-bests'
 import { LearningPopup } from './quiz/learning-popup'
 import { cycleMark, getMark, loadMarks, Mark, storeMarks, type Marks } from './marks'
@@ -55,19 +57,23 @@ export const App = () => {
   const nameThemAll = useNameThemAll(quizSetup)
   const suddenDeath = useSuddenDeath(quizSetup)
   const findOnMap = useFindOnMap(quizSetup)
+  const trueOrFalse = useTrueOrFalse(quizSetup)
 
   const quizzes = {
     [QuizType.SuddenDeath]: suddenDeath,
     [QuizType.CountryByCountry]: countryByCountry,
     [QuizType.NameThemAll]: nameThemAll,
     [QuizType.FindOnMap]: findOnMap,
+    [QuizType.TrueOrFalse]: trueOrFalse,
   }
   const activeQuiz = Object.values(quizzes).find(({ quiz }) => quiz !== null)
 
   const isQuizzing = activeQuiz !== undefined
   const isFinding = findOnMap.quiz !== null && !findOnMap.quiz.isOver
   const shownCountry = hoveredCountry && activeQuiz?.isHidingName(hoveredCountry) ? null : hoveredCountry
-  const isHidingHover = (countryByCountry.quiz || (suddenDeath.quiz && !suddenDeath.quiz.isOver)) && !isShowingHoverDuringQuiz
+  const isJumpingBetweenCountries =
+    (suddenDeath.quiz !== null && !suddenDeath.quiz.isOver) || (trueOrFalse.quiz !== null && !trueOrFalse.quiz.isOver)
+  const isHidingHover = (countryByCountry.quiz || isJumpingBetweenCountries) && !isShowingHoverDuringQuiz
 
   const canStartQuiz =
     quizType === QuizType.CountryByCountry
@@ -300,6 +306,17 @@ export const App = () => {
             onNext={findOnMap.moveToNext}
             onStart={startQuiz}
             onQuit={findOnMap.quit}
+          />
+        )}
+        {trueOrFalse.quiz && (
+          <TrueOrFalseBar
+            quiz={trueOrFalse.quiz}
+            best={trueOrFalse.best}
+            isNewBest={bests.isNewBest}
+            onAnswer={trueOrFalse.answer}
+            onNext={trueOrFalse.moveToNext}
+            onStart={startQuiz}
+            onQuit={trueOrFalse.quit}
           />
         )}
       </main>

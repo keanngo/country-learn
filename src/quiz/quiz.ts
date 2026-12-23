@@ -37,6 +37,7 @@ export const QuizType = {
   CountryByCountry: 'country-by-country',
   NameThemAll: 'name-them-all',
   FindOnMap: 'find-on-map',
+  TrueOrFalse: 'true-or-false',
 } as const
 
 export type QuizType = (typeof QuizType)[keyof typeof QuizType]
@@ -46,6 +47,7 @@ export const QUIZ_TYPE_NAMES: Record<QuizType, string> = {
   [QuizType.CountryByCountry]: 'Country by country',
   [QuizType.NameThemAll]: 'Name them all',
   [QuizType.FindOnMap]: 'Find on map',
+  [QuizType.TrueOrFalse]: 'True or false',
 }
 
 export type QuizSetup = {
