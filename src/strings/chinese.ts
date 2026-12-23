@@ -16,8 +16,12 @@ export const chinese: typeof english = {
   startQuiz: '开始测验',
   countriesInQuiz: '测验国家数',
 
-  resetAll: '全部重置',
-  continent: '大洲',
+  fewerCountries: '减少测验国家数',
+  moreCountries: '增加测验国家数',
+
+  filters: '筛选',
+  reset: '重置',
+  area: '范围',
   world: '全世界',
   region: '地区',
   allRegions: '所有地区',
@@ -30,10 +34,20 @@ export const chinese: typeof english = {
   bestKnownCountries: '最知名的国家',
   all: '全部 {{count}} 个',
   top: '前 {{count}} 名',
-  countriesMatch: '{{count}} 个国家符合条件',
+  countryCount_one: '{{count}} 个国家',
+  countryCount_other: '{{count}} 个国家',
+
+  displayOptions: '显示选项',
+  learntOf: '已学会 {{learnt}} 个，共 {{total}} 个',
+  aboutSuddenDeath: '答错一次就结束',
+  aboutCountryByCountry: '全部作答后再核对',
+  aboutNameThemAll: '顺序不限，直到填满地图',
+  aboutFindOnMap: '看国名，点击国家',
+  aboutTrueOrFalse: '这是它的名字吗？',
 
   showLabels: '显示国名',
-  showCountryPanel: '显示国家信息',
+  showAreaProgressCards: '显示各大洲进度',
+  showCountryCard: '显示国家信息',
   showHoverDuringQuiz: '测验时显示悬停信息',
   showNotes: '显示笔记',
 

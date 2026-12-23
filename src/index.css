@@ -1,14 +1,14 @@
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
-  color: #26343d;
+  font-family: 'Outfit Variable', system-ui, sans-serif;
+  color: var(--mantine-color-ink-6);
 }
 
 button,
 input,
 select {
   padding: 8px 12px;
-  border: 1px solid #c3ccd1;
+  border: 1px solid var(--mantine-color-ink-1);
   border-radius: 6px;
   background: #fff;
   color: inherit;
@@ -19,44 +19,19 @@ button {
   cursor: pointer;
 }
 
-.sidebar .reset-all {
-  align-self: flex-end;
-  margin-bottom: -8px;
-}
-
-.sidebar .reset-all:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
 .app {
-  display: flex;
-  height: 100dvh;
-}
-
-.sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 220px;
-  padding: 16px;
-  overflow-y: auto;
-  background: #fff;
-}
-
-.sidebar > * {
-  flex-shrink: 0;
-}
-
-.map-area {
   position: relative;
-  flex: 1;
-  min-width: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+main,
+.world-map {
+  height: 100%;
 }
 
 .world-map {
-  height: 100%;
-  background: #e3eef3;
+  background: var(--mantine-color-sea-6);
 }
 
 .world-map svg {
@@ -67,31 +42,47 @@ button {
 
 .rsm-geography,
 .country {
-  fill: #c3cbb8;
+  fill: var(--mantine-color-land-4);
   stroke: #fff;
   stroke-width: 0.5;
   vector-effect: non-scaling-stroke;
   outline: none;
 }
 
+.area-outline {
+  fill: none;
+  stroke: var(--mantine-color-ink-6);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.country {
+  fill: var(--mantine-color-land-6);
+}
+
+.country.matching {
+  fill: var(--mantine-color-orange-5);
+}
+
 .country.prioritise {
-  fill: #ec8f80;
+  fill: var(--mantine-color-red-6);
 }
 
 .country.learnt {
-  fill: #8cc08a;
+  fill: var(--mantine-color-green-6);
 }
 
 .country:hover {
-  fill: #e5b567;
+  fill: var(--mantine-color-orange-6);
 }
 
 .country.prioritise:hover {
-  fill: #d9604d;
+  fill: var(--mantine-color-red-7);
 }
 
 .country.learnt:hover {
-  fill: #5fa35c;
+  fill: var(--mantine-color-green-7);
 }
 
 .camera-panning .country {
@@ -99,7 +90,7 @@ button {
 }
 
 .capital {
-  fill: #b5442e;
+  fill: var(--mantine-color-ink-6);
   stroke: #fff;
   stroke-width: 1;
   pointer-events: none;
@@ -112,7 +103,7 @@ button {
 .country-name {
   font-size: 7px;
   text-anchor: middle;
-  fill: #26343d;
+  fill: var(--mantine-color-ink-6);
   stroke: #fff;
   stroke-width: 2px;
   paint-order: stroke;
@@ -121,17 +112,18 @@ button {
 
 .credits {
   position: absolute;
-  left: 8px;
-  bottom: 4px;
-  color: #66757f;
-  font-size: 0.75em;
+  left: 20px;
+  bottom: 10px;
+  color: var(--mantine-color-ink-5);
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .credits a {
   color: inherit;
 }
 
-.country-panel {
+.country-card {
   position: absolute;
   top: 16px;
   left: 50%;
@@ -146,16 +138,24 @@ button {
   pointer-events: none;
 }
 
-.country-panel .fi {
+.country-card .fi {
   font-size: 32px;
 }
 
-.country-panel small {
-  color: #66757f;
+.country-card small {
+  color: var(--mantine-color-ink-4);
 }
 
 .rotate-phone {
   display: none;
+}
+
+@media (max-height: 500px) {
+  .credits {
+    left: 8px;
+    bottom: 3px;
+    font-size: 10px;
+  }
 }
 
 @media (orientation: portrait) and (max-width: 700px) {
@@ -176,7 +176,7 @@ button {
 }
 
 .note-circle {
-  fill: #1c7ed6;
+  fill: var(--mantine-color-blue-7);
   stroke: #fff;
   stroke-width: 1;
 }

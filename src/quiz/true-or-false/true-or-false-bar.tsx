@@ -44,8 +44,8 @@ export const TrueOrFalseBar = ({ quiz, best, isNewBest, onAnswer, onNext, onStar
   }
 
   const getColor = () => {
-    if (isWaiting || isWon(quiz)) return 'green.8'
-    return quiz.isOver ? 'red.8' : undefined
+    if (isWaiting || isWon(quiz)) return 'green.9'
+    return quiz.isOver ? 'red.7' : undefined
   }
 
   return (
@@ -57,14 +57,14 @@ export const TrueOrFalseBar = ({ quiz, best, isNewBest, onAnswer, onNext, onStar
           </Text>
           {quiz.isOver ? (
             <>
-              {isNewBest && <Text span fw={700} c="green.8">{t('newBest')}</Text>}
+              {isNewBest && <Text span fw={700} c="green.9">{t('newBest')}</Text>}
               <Button variant="default" onClick={onStart}>{t('newQuiz')}</Button>
               <Button variant="default" onClick={onQuit}>{t('backToMap')}</Button>
             </>
           ) : (
             <>
-              <Button size="lg" color="green.8" disabled={isWaiting} onClick={() => onAnswer(true)}>{t('true')}</Button>
-              <Button size="lg" color="red.8" disabled={isWaiting} onClick={() => onAnswer(false)}>{t('false')}</Button>
+              <Button size="lg" color="green.9" disabled={isWaiting} onClick={() => onAnswer(true)}>{t('true')}</Button>
+              <Button size="lg" color="red.7" disabled={isWaiting} onClick={() => onAnswer(false)}>{t('false')}</Button>
               <Button variant="default" onClick={confirmQuit}>{t('quit')}</Button>
             </>
           )}

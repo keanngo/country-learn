@@ -16,6 +16,8 @@ export const CLICKED_COUNTRY_SCREEN_FILL = 0.75
 export const MAX_CLICK_ZOOM = 40
 export const JUMP_ZOOM_SCALE = 0.5
 
+export const AREA_PROGRESS_CARD_MAX_ZOOM = 1.5
+
 export const LABEL_TEXT_SIZE = 7
 export const LABEL_MAX_TEXT_SIZE = 13
 export const LABEL_GROWTH_WITH_ZOOM = 0.3
@@ -26,3 +28,5 @@ export const BEST_KNOWN_STEP = 5
 export const COPIED_MESSAGE_MS = 2000
 
 export const NOTE_ICON_SIZE = 12
+
+export const SHADE_STEP = 0.15

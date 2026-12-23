@@ -38,12 +38,12 @@ export const FindOnMapBar = ({ quiz, best, isNewBest, onNext, onStart, onQuit }:
         <Group gap="xs" wrap="nowrap">
           {quiz.isOver ? (
             <>
-              <Text span className="result" w={280} ta="center" c={isWon(quiz) ? 'green.8' : 'red.8'}>
+              <Text span className="result" w={280} ta="center" c={isWon(quiz) ? 'green.9' : 'red.7'}>
                 {isWon(quiz)
                   ? t('allFound', { count: quiz.score })
                   : `✗ ${t(quiz.guessed!.name, { ns: 'countries' })} → ${name}`}
               </Text>
-              {isNewBest && <Text span fw={700} c="green.8">{t('newBest')}</Text>}
+              {isNewBest && <Text span fw={700} c="green.9">{t('newBest')}</Text>}
               <Button variant="default" onClick={onStart}>{t('newQuiz')}</Button>
               <Button variant="default" onClick={onQuit}>{t('backToMap')}</Button>
             </>

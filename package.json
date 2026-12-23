@@ -13,6 +13,7 @@
     "build-countries": "node scripts/build-countries.js"
   },
   "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
     "d3-geo": "^3.1.2",

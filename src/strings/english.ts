@@ -6,8 +6,12 @@ export const english = {
   startQuiz: 'Start quiz',
   countriesInQuiz: 'Countries in quiz',
 
-  resetAll: 'Reset all',
-  continent: 'Continent',
+  fewerCountries: 'Fewer countries in quiz',
+  moreCountries: 'More countries in quiz',
+
+  filters: 'Filters',
+  reset: 'Reset',
+  area: 'Area',
   world: 'World',
   region: 'Region',
   allRegions: 'All regions',
@@ -20,10 +24,20 @@ export const english = {
   bestKnownCountries: 'Best-known countries',
   all: 'all {{count}}',
   top: 'top {{count}}',
-  countriesMatch: '{{count}} countries match',
+  countryCount_one: '{{count}} country',
+  countryCount_other: '{{count}} countries',
+
+  displayOptions: 'Display options',
+  learntOf: '{{learnt}} of {{total}} learnt',
+  aboutSuddenDeath: 'One miss ends it',
+  aboutCountryByCountry: 'Answer them all, then check',
+  aboutNameThemAll: 'Any order, until the map is full',
+  aboutFindOnMap: 'See a name, click the country',
+  aboutTrueOrFalse: 'Is this its name?',
 
   showLabels: 'Show labels',
-  showCountryPanel: 'Show country panel',
+  showAreaProgressCards: 'Show continent progress',
+  showCountryCard: 'Show country details',
   showHoverDuringQuiz: 'Show hover during quiz',
   showNotes: 'Show notes',
 

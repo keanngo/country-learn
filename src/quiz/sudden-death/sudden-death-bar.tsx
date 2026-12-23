@@ -34,13 +34,13 @@ export const SuddenDeathBar = ({ quiz, best, isNewBest, onAnswer, onNext, onStar
   const getResult = () => {
     if (isWon(quiz))
       return (
-        <Text span className="result" w={280} ta="center" c="green.8">
+        <Text span className="result" w={280} ta="center" c="green.9">
           {t('allNamed', { count: quiz.score })}
         </Text>
       )
     const name = t(getCurrentCountry(quiz).name, { ns: 'countries' })
     return (
-      <Text span className="result" w={280} ta="center" c="red.8">
+      <Text span className="result" w={280} ta="center" c="red.7">
         ✗ {answer.trim() || t('noAnswer')} → {name}
       </Text>
     )
@@ -53,7 +53,7 @@ export const SuddenDeathBar = ({ quiz, best, isNewBest, onAnswer, onNext, onStar
           {quiz.isOver ? (
             <>
               {getResult()}
-              {isNewBest && <Text span fw={700} c="green.8">{t('newBest')}</Text>}
+              {isNewBest && <Text span fw={700} c="green.9">{t('newBest')}</Text>}
               <Button variant="default" onClick={onStart}>{t('newQuiz')}</Button>
               <Button variant="default" onClick={onQuit}>{t('backToMap')}</Button>
             </>

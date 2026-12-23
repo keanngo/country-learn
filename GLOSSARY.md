@@ -21,15 +21,15 @@ A **Country** that shares a land border with another. Countries separated by sea
 _Avoid_: Nearby country
 
 **Quiz**:
-One attempt at naming countries drawn from those that match the sidebar filters. It is a **Sudden-death quiz**, a **Country-by-country quiz**, a **Name-them-all quiz**, a **Find-on-map quiz** or a **True-or-false quiz**, picked in the Quiz type dropdown.
+One attempt at naming countries drawn from those that match the picked area and filters. It is a **Sudden-death quiz**, a **Country-by-country quiz**, a **Name-them-all quiz**, a **Find-on-map quiz** or a **True-or-false quiz**, picked in the Quiz type dropdown.
 _Avoid_: Run, game, round, session
 
 **Sudden-death quiz**:
-The default **Quiz**. The camera jumps to one random country at a time, weighted by **Marks**, and the quiz goes on until one is named wrong or every matching country is named. Its **Score** is how many were named in a row, and the highest **Score** for each set of sidebar filters is kept as its **Best**.
+The default **Quiz**. The camera jumps to one random country at a time, weighted by **Marks**, and the quiz goes on until one is named wrong or every matching country is named. Its **Score** is how many were named in a row, and the highest **Score** for each exact set of filters is kept as its **Best**.
 _Avoid_: Streak quiz, endless quiz
 
 **Best**:
-The highest **Score** of a **Sudden-death quiz**, a **Name-them-all quiz**, a **Find-on-map quiz** or a **True-or-false quiz** for one exact set of sidebar filters, kept per quiz type. Only a fresh quiz can set one, not a **Retry incorrect**. Kept in the browser and exported by View learning with the **Quiz history**.
+The highest **Score** of a **Sudden-death quiz**, a **Name-them-all quiz**, a **Find-on-map quiz** or a **True-or-false quiz** for one exact set of filters, kept per quiz type. Only a fresh quiz can set one, not a **Retry incorrect**. Kept in the browser and exported by View learning with the **Quiz history**.
 _Avoid_: High score, record
 
 **Country-by-country quiz**:
@@ -49,7 +49,7 @@ A **Quiz** that jumps to one country at a time and asks whether a name is its na
 _Avoid_: Yes-or-no quiz
 
 **False name**:
-The name of another **Country** shown in a **True-or-false quiz**. It comes from the same **Region** or the five closest countries, whatever the sidebar filters.
+The name of another **Country** shown in a **True-or-false quiz**. It comes from the same **Region** or the five closest countries, whatever the filters.
 _Avoid_: Decoy, wrong name
 
 **Retry incorrect**:
@@ -73,19 +73,23 @@ Your own text pinned to a spot on the map, shown as a blue circle with an exclam
 _Avoid_: Comment, annotation, pin
 
 **Labels**:
-Country names drawn on the map, turned on with Show labels in the sidebar. Only countries that match the sidebar filters get one.
+Country names drawn on the map, on by default and turned off with Show labels in Display options. Only countries that match the filters get one.
 _Avoid_: Countries view, learn mode, continent screen
 
 **Language**:
-English or Simplified Chinese (中文), picked from the Language dropdown under the marks legend and kept in the browser. It changes the interface and every country, capital, continent and region name. **Quiz history** and **Marks** always store English names, and a **Quiz** accepts answers in either language.
+English or Simplified Chinese (中文), picked from the language dropdown at the bottom right and kept in the browser. It changes the interface and every country, capital, continent and region name. **Quiz history** and **Marks** always store English names, and a **Quiz** accepts answers in either language.
 _Avoid_: Locale, translation mode
 
+**Area progress card**:
+The card for the world or one continent on the main page, with its name and a bar and count of **Learnt** countries. Clicking it picks that area for the **Quiz** and zooms to it. The picked one sits at the top left under World. Show continent progress in Display options hides the ones on the map.
+_Avoid_: Area label, continent bubble, badge
+
 **Continent box**:
-The area the map pans to when a continent is picked in the sidebar dropdown: west, south, east and north edges, worked out by the build script.
+The area the map pans to when a continent is picked: west, south, east and north edges, worked out by the build script.
 _Avoid_: Continent bounds
 
 **Region**:
-One of the 22 UN M49 regions, such as Caribbean or Western Africa. Picked in the Region dropdown once a continent is picked. Each is listed under the continent most of its countries are in, so Western Asia, under Asia, also holds Cyprus.
+One of the 22 UN M49 regions, such as Caribbean or Western Africa. Picked in the filters popup once a continent is picked. Each is listed under the continent most of its countries are in, so Western Asia, under Asia, also holds Cyprus.
 _Avoid_: Subregion, zone
 
 **Region box**:
@@ -93,5 +97,5 @@ The area the map pans to when a **Region** is picked: west, south, east and nort
 _Avoid_: Region bounds
 
 **Best-known**:
-A **Country** among the top N by known rank, out of those that pass the other sidebar filters. N is set by the Best-known slider in steps of 5, all 197 by default. The rank comes from how prominently Natural Earth labels the country, then its population.
+A **Country** among the top N by known rank, out of those that pass the other filters. N is set by the Best-known slider in steps of 5, all 197 by default. The rank comes from how prominently Natural Earth labels the country, then its population.
 _Avoid_: Popular, famous, top country

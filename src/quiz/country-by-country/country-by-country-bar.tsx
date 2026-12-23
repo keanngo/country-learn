@@ -20,7 +20,7 @@ const Result = ({ quiz, isRight }: { quiz: CountryByCountry; isRight: boolean })
   const answer = quiz.answers[quiz.current].trim()
   const name = t(quiz.countries[quiz.current].name, { ns: 'countries' })
   return (
-    <Text span className="result" w={280} ta="center" c={isRight ? 'green.8' : 'red.8'}>
+    <Text span className="result" w={280} ta="center" c={isRight ? 'green.9' : 'red.7'}>
       {isRight ? '✓' : '✗'} {answer === name ? name : `${answer || t('noAnswer')} → ${name}`}
     </Text>
   )
@@ -74,7 +74,7 @@ export const CountryByCountryBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry,
         <ActionIcon variant="default" size="lg" aria-label={t('nextCountry')} disabled={isLast} onClick={() => onMove(current + 1)}>
           →
         </ActionIcon>
-        <Text span c="dimmed" className="progress">
+        <Text span c="ink.4" className="progress">
           {t('progress', { current: current + 1, total: answers.length })}
         </Text>
         {results ? (

@@ -35,7 +35,7 @@ export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryInc
         <Group gap="xs" wrap="nowrap">
           {quiz.isOver ? (
             <>
-              {isNewBest && <Text span fw={700} c="green.8">{t('newBest')}</Text>}
+              {isNewBest && <Text span fw={700} c="green.9">{t('newBest')}</Text>}
               <Button variant="default" onClick={onTryAgain}>{t('tryAgain')}</Button>
               {namedCount < total && <Button variant="default" onClick={onRetryIncorrect}>{t('retryIncorrect')}</Button>}
               <Button variant="default" onClick={onQuit}>{t('backToMap')}</Button>
@@ -60,7 +60,7 @@ export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryInc
                 }}
                 onAnimationEnd={() => setFeedback(null)}
               />
-              {feedback === GuessResult.AlreadyNamed && <Text span c="dimmed">{t('alreadyNamed')}</Text>}
+              {feedback === GuessResult.AlreadyNamed && <Text span c="ink.4">{t('alreadyNamed')}</Text>}
               <Button
                 variant="default"
                 onClick={() => {

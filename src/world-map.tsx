@@ -35,6 +35,7 @@ const stopPageZoom = (event: WheelEvent) => {
 type WorldMapProps = {
   camera: Camera
   hoveredCountry: Country | null
+  outlinedCountries: Country[]
   getCountryClassName: (country: Country) => string
   onHover: (country: Country | null) => void
   onClick: (country: Country) => void
@@ -45,6 +46,7 @@ type WorldMapProps = {
 export const WorldMap = ({
   camera,
   hoveredCountry,
+  outlinedCountries,
   getCountryClassName,
   onHover,
   onClick,
@@ -59,6 +61,8 @@ export const WorldMap = ({
     onClick: () => onClick(country),
     onContextMenu: () => onRightClick(country),
   })
+
+  const outlined = new Set(outlinedCountries)
 
   const hasClassName = (id: unknown) => {
     const country = countriesById.get(String(id))
@@ -93,20 +97,23 @@ export const WorldMap = ({
           ]}
         >
           <Geographies geography="/world.json">
-            {({ geographies }) =>
-              geographies
+            {({ geographies }) => {
+              const land = geographies
                 .toSorted((a, b) => Number(hasClassName(a.id)) - Number(hasClassName(b.id)))
-                .map((geo) => {
-                  const country = countriesById.get(String(geo.id))
-                  return (
-                    <Geography
-                      key={geo.rsmKey}
-                      geography={geo}
-                      {...(country && countryProps(country))}
-                    />
-                  )
-                })
-            }
+                .map((geo) => ({ geo, country: countriesById.get(String(geo.id)) }))
+              const isOutlined = ({ country }: { country?: Country }) => country !== undefined && outlined.has(country)
+              const outlinedLand = land.filter(isOutlined)
+              const drawLand = ({ geo, country }: (typeof land)[number]) => (
+                <Geography key={geo.rsmKey} geography={geo} {...(country && countryProps(country))} />
+              )
+              return [
+                ...land.filter((shape) => !isOutlined(shape)).map(drawLand),
+                ...outlinedLand.map(({ geo }) => (
+                  <Geography key={`outline-${geo.rsmKey}`} geography={geo} className="area-outline" />
+                )),
+                ...outlinedLand.map(drawLand),
+              ]
+            }}
           </Geographies>
           {layers}
           {hoveredCountry?.capitals.map((capital) => (

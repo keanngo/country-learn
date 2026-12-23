@@ -1,36 +1,36 @@
 .country.asked {
-  fill: #ec8f80;
-  stroke: #c62828;
+  fill: var(--mantine-color-red-6);
+  stroke: var(--mantine-color-red-8);
   stroke-width: 3;
 }
 
 .country.asked.current {
-  fill: #8e1414;
-  stroke: #4a0808;
+  fill: var(--mantine-color-red-8);
+  stroke: var(--mantine-color-red-9);
 }
 
 .country.asked.answered {
-  fill: #f5d76e;
-  stroke: #c9a000;
+  fill: var(--mantine-color-orange-4);
+  stroke: var(--mantine-color-orange-8);
 }
 
 .country.asked.answered.current {
-  fill: #c9a000;
-  stroke: #8a6d00;
+  fill: var(--mantine-color-orange-8);
+  stroke: var(--mantine-color-orange-9);
 }
 
 .country.asked.correct {
-  fill: #8cc08a;
-  stroke: #2e7d32;
+  fill: var(--mantine-color-green-6);
+  stroke: var(--mantine-color-green-8);
 }
 
 .country.asked.correct.current {
-  fill: #2e7d32;
-  stroke: #14521a;
+  fill: var(--mantine-color-green-8);
+  stroke: var(--mantine-color-green-9);
 }
 
 .country-number {
-  fill: #c62828;
+  fill: var(--mantine-color-red-8);
   font-size: 9px;
   font-weight: 700;
   text-anchor: middle;
@@ -38,19 +38,19 @@
 }
 
 .country-number.current {
-  fill: #4a0808;
+  fill: var(--mantine-color-red-9);
 }
 
 .country-number.answered {
-  fill: #c9a000;
+  fill: var(--mantine-color-orange-8);
 }
 
 .country-number.answered.current {
-  fill: #8a6d00;
+  fill: var(--mantine-color-orange-9);
 }
 
 .country-number.correct {
-  fill: #2e7d32;
+  fill: var(--mantine-color-green-9);
 }
 
 .country-number circle {
@@ -63,10 +63,16 @@
 
 .quiz-bar {
   position: absolute;
-  bottom: 24px;
+  bottom: 40px;
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
+}
+
+@media (max-width: 1360px) and (min-height: 501px) {
+  main:has(.quiz-bar) :is(.bottom-left, .bottom-right) {
+    bottom: 128px;
+  }
 }
 
 .quiz-bar input {
@@ -81,35 +87,36 @@
 @media (pointer: coarse) {
   .quiz-bar {
     position: fixed;
+    bottom: 24px;
     z-index: 10;
   }
 }
 
 .country.unnamed {
-  fill: #f5d76e;
-  stroke: #c9a000;
+  fill: var(--mantine-color-orange-4);
+  stroke: var(--mantine-color-orange-8);
   stroke-width: 3;
 }
 
 .finding .country:not(.named):hover {
-  fill: #c9a000;
+  fill: var(--mantine-color-orange-7);
 }
 
 .country.named {
-  fill: #8cc08a;
-  stroke: #2e7d32;
+  fill: var(--mantine-color-green-6);
+  stroke: var(--mantine-color-green-8);
   stroke-width: 3;
 }
 
 .country.missed {
-  fill: #ec8f80;
-  stroke: #c62828;
+  fill: var(--mantine-color-red-6);
+  stroke: var(--mantine-color-red-8);
   stroke-width: 3;
 }
 
 .country.guessed {
-  fill: #f7b267;
-  stroke: #e07b00;
+  fill: var(--mantine-color-orange-6);
+  stroke: var(--mantine-color-orange-9);
   stroke-width: 3;
 }
 
@@ -119,22 +126,15 @@
 
 @keyframes wrong-flash {
   from {
-    border-color: #c62828;
-    background: #f9bebe;
+    border-color: var(--mantine-color-red-7);
+    background: var(--mantine-color-red-1);
   }
 }
 
 .name-counter {
   position: absolute;
+  top: 16px;
   right: 24px;
-  bottom: 24px;
-}
-
-@media (pointer: coarse), (max-width: 1300px) {
-  .name-counter {
-    top: 16px;
-    bottom: auto;
-  }
 }
 
 .delete-quizzes {
@@ -158,7 +158,7 @@
 }
 
 .quiz-history-actions .copied {
-  color: #2f9e44;
+  color: var(--mantine-color-green-9);
 }
 
 .quiz-history-import {
@@ -178,7 +178,7 @@
 }
 
 .import-error {
-  color: #e03131;
+  color: var(--mantine-color-red-7);
 }
 
 .hiding-hover .country:not(.asked) {

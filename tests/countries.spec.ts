@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import countries from '../src/countries/countries.json' with { type: 'json' }
 import regions from '../src/countries/regions.json' with { type: 'json' }
 
@@ -28,6 +28,27 @@ const findLand = (shape: Locator) =>
     return null
   })
 
+const pick = async (page: Page, menu: string, option: string) => {
+  await page.getByRole('button', { name: `${menu}:` }).click()
+  await page.getByRole('menuitemradio', { name: new RegExp(`^${option}`) }).click()
+}
+
+const toggleFilters = (page: Page) => page.getByRole('button', { name: 'Filters' }).click()
+
+const pickRegion = async (page: Page, region: string) => {
+  await toggleFilters(page)
+  await page.getByRole('group', { name: 'Region' }).getByRole('button', { name: new RegExp(`^${region} \\(`) }).click()
+  await toggleFilters(page)
+}
+
+const toggleDisplayOptions = (page: Page) => page.getByRole('button', { name: 'Display options' }).click()
+
+const setDisplayOption = async (page: Page, option: string, isChecked: boolean) => {
+  await toggleDisplayOptions(page)
+  await page.getByLabel(option).setChecked(isChecked)
+  await toggleDisplayOptions(page)
+}
+
 test('there are 197 countries', () => {
   expect(countries).toHaveLength(197)
 })
@@ -48,51 +69,84 @@ for (const { code, name, capitals } of countries) {
     await page.mouse.move(land!.x, land!.y)
 
     const capitalNames = capitals.map((capital) => capital.name).join(', ')
-    await expect(page.locator('.country-panel')).toHaveText(`${name} ${capitalNames}`, { useInnerText: true })
+    await expect(page.locator('.country-card')).toHaveText(`${name} ${capitalNames}`, { useInnerText: true })
     await expect(page.locator('.capital')).toHaveCount(capitals.length)
   })
 }
 
 test('Show labels shows every name in the picked continent and region', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByLabel('Show labels')).toBeChecked()
-  await expect(page.getByText('Best-known: all 197')).toBeVisible()
+  await expect(page.locator('.country-name')).toHaveCount(countries.length)
 
-  for (const region of regions) {
-    await page.getByLabel('Continent').selectOption(region.continent)
-    await page.getByLabel('Region').selectOption(region.name)
-    const names = countries.filter((country) => country.region === region.name).map((country) => country.name)
-    await expect(page.locator('.country-name')).toHaveText(names)
+  for (const continent of [...new Set(countries.map((country) => country.continent))]) {
+    await pick(page, 'Area', continent)
+    const inContinent = countries.filter((country) => country.continent === continent)
+    await expect(page.locator('.country-name')).toHaveText(inContinent.map((country) => country.name))
+
+    for (const region of regions.filter((region) => region.continent === continent)) {
+      await pickRegion(page, region.name)
+      const names = countries.filter((country) => country.region === region.name).map((country) => country.name)
+      await expect(page.locator('.country-name')).toHaveText(names)
+    }
   }
 
-  for (const continent of [...new Set(countries.map((country) => country.continent)), '']) {
-    await page.getByLabel('Continent').selectOption(continent)
-    const names = countries
-      .filter((country) => continent === '' || country.continent === continent)
-      .map((country) => country.name)
-    await expect(page.locator('.country-name')).toHaveText(names)
-  }
-  await expect(page.getByLabel('Region')).toBeDisabled()
-
-  await page.getByLabel('Show labels').uncheck()
-  await expect(page.locator('.country-name')).toHaveCount(0)
-  await page.getByLabel('Show labels').check()
+  await pick(page, 'Area', 'World')
+  await expect(page.locator('.country-name')).toHaveText(countries.map((country) => country.name))
+  await toggleFilters(page)
+  await expect(page.getByRole('group', { name: 'Region' })).toHaveCount(0)
+  await toggleFilters(page)
 
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(page.locator('.country-name')).toHaveCount(0)
+  await expect(page.locator('.quiz-start-panel')).toHaveCount(0)
+  await toggleDisplayOptions(page)
   await expect(page.getByLabel('Show labels')).toBeDisabled()
-  await expect(page.getByLabel('Continent')).toBeDisabled()
 })
 
-test('Show country panel hides the panel on hover when unticked', async ({ page }) => {
+test('area progress cards select an area, highlight it and count learnt countries', async ({ page }) => {
+  await page.goto('/')
+  const map = page.locator('.world-map')
+  const mapCards = page.locator('.map-area-progress-card')
+  const selectedCards = page.locator('.top-left .area-progress-card')
+  const highlighted = page.locator('.country.matching')
+
+  await expect(mapCards).toHaveCount(6)
+  await expect(selectedCards).toHaveText(['World0/197'])
+  await expect(highlighted).toHaveCount(0)
+
+  await mapCards.filter({ hasText: 'South America' }).getByRole('button').click()
+  await expect(map).not.toHaveClass(/camera-panning/)
+  await expect(selectedCards).toHaveText(['World0/197', 'South America0/12'])
+  await expect(mapCards).toHaveCount(0)
+  await expect(highlighted).toHaveCount(12)
+
+  const land = await findLand(page.getByTestId('BR'))
+  await page.mouse.click(land!.x, land!.y, { button: 'right' })
+  await page.mouse.click(land!.x, land!.y, { button: 'right' })
+  await expect(selectedCards).toHaveText(['World1/197', 'South America1/12'])
+  await expect(selectedCards.last()).toHaveAttribute('title', '1 of 12 learnt')
+  await expect(highlighted).toHaveCount(11)
+
+  await selectedCards.first().click()
+  await expect(map).not.toHaveClass(/camera-panning/)
+  await expect(selectedCards).toHaveText(['World1/197'])
+  await expect(mapCards).toHaveCount(6)
+  await expect(highlighted).toHaveCount(0)
+
+  await setDisplayOption(page, 'Show continent progress', false)
+  await expect(mapCards).toHaveCount(0)
+  await expect(selectedCards).toHaveText(['World1/197'])
+})
+
+test('Show country details hides the card on hover when unticked', async ({ page }) => {
   await page.goto('/')
   const land = await findLand(page.getByTestId('BR'))
   await page.mouse.move(land!.x, land!.y)
-  await expect(page.locator('.country-panel')).toContainText('Brazil')
+  await expect(page.locator('.country-card')).toContainText('Brazil')
 
-  await page.getByLabel('Show country panel').uncheck()
+  await setDisplayOption(page, 'Show country details', false)
   await page.mouse.move(land!.x, land!.y + 1)
-  await expect(page.locator('.country-panel')).toHaveCount(0)
+  await expect(page.locator('.country-card')).toHaveCount(0)
 })
 
 test('a filtered quiz asks only matching countries', async ({ page }) => {
@@ -102,26 +156,26 @@ test('a filtered quiz asks only matching countries', async ({ page }) => {
   const minPopulation = page.getByRole('slider', { name: 'Min population' })
   const maxPopulation = page.getByRole('slider', { name: 'Max population' })
 
-  await page.getByLabel('Quiz type').selectOption('Country by country')
-  await page.getByLabel('Continent').selectOption('Europe')
+  await pick(page, 'Quiz type', 'Country by country')
+  await pick(page, 'Area', 'Europe')
+  await toggleFilters(page)
   await minPopulation.focus()
   for (let i = 0; i < 4; i++) await minPopulation.press('ArrowRight')
   await maxPopulation.focus()
   for (let i = 0; i < 4; i++) await maxPopulation.press('ArrowLeft')
-  await expect(page.getByText('Best-known: all 197')).toBeVisible()
-  await expect(page.getByText('Population: 2M – 50M')).toBeVisible()
+  await expect(page.locator('.best-known-range')).toHaveText('all 197')
+  await expect(page.locator('.population-range')).toHaveText('2M – 50M')
+  await toggleFilters(page)
 
   const matching = countries.filter(
     (country) => country.continent === 'Europe' && country.population >= 2e6 && country.population <= 5e7,
   )
-  await expect(page.locator('.match-count')).toHaveText(`${matching.length} countries match`)
-  await expect(page.locator('.country-name')).toHaveText(
-    countries.filter((country) => matching.includes(country)).map((country) => country.name),
-  )
+  await expect(page.locator('.match-count')).toHaveText(`${matching.length} countries`)
+  await expect(page.locator('.country.matching')).toHaveCount(matching.length)
 
-  await page.getByLabel('Countries in quiz').fill('')
+  await page.getByLabel('Countries in quiz', { exact: true }).fill('')
   await expect(startQuiz).toBeDisabled()
-  await page.getByLabel('Countries in quiz').fill('3')
+  await page.getByLabel('Countries in quiz', { exact: true }).fill('3')
   await startQuiz.click()
   await expect(page.locator('.country-number')).toHaveCount(3)
   const askedCodes = await page.locator('.country.asked').evaluateAll((shapes) =>
@@ -129,31 +183,42 @@ test('a filtered quiz asks only matching countries', async ({ page }) => {
   )
   expect(askedCodes).toHaveLength(3)
   for (const code of askedCodes) expect(matching.map((country) => country.code)).toContain(code)
-  await expect(page.getByLabel('Continent')).toBeDisabled()
 
   await page.getByRole('button', { name: 'Quit' }).click()
+  await toggleFilters(page)
   await page.getByRole('slider', { name: 'Best-known countries' }).press('Home')
-  await page.getByRole('button', { name: 'Reset all' }).click()
-  await expect(page.getByLabel('Continent')).toHaveValue('')
-  await expect(page.getByText('Best-known: all 197')).toBeVisible()
-  await expect(page.locator('.match-count')).toHaveText('197 countries match')
-  await expect(page.getByLabel('Countries in quiz')).toHaveValue('5')
+  await page.getByRole('button', { name: 'Reset' }).click()
+  await expect(page.locator('.best-known-range')).toHaveText('all 197')
+  await expect(page.locator('.population-range')).toHaveText('Min – Max')
+  await expect(page.getByRole('button', { name: 'Area: Europe' })).toBeVisible()
+  await expect(page.locator('.match-count')).toHaveText('46 countries')
+  await expect(page.getByLabel('Countries in quiz', { exact: true })).toHaveValue('3')
+  await toggleFilters(page)
+
+  await pick(page, 'Area', 'World')
+  await toggleFilters(page)
   await minPopulation.focus()
   for (let i = 0; i < 12; i++) await minPopulation.press('ArrowRight')
-  await expect(page.locator('.match-count')).toHaveText('2 countries match')
+  await expect(page.locator('.match-count')).toHaveText('2 countries')
+  await toggleFilters(page)
   await expect(startQuiz).toBeDisabled()
+  await page.getByRole('button', { name: 'Fewer countries in quiz' }).click()
+  await expect(startQuiz).toBeEnabled()
 })
 
 test('a quiz', async ({ page }) => {
   // Makes the quiz pick the first five countries, numbered left to right: Andorra, Algeria, Angola, Albania and Afghanistan.
   await page.goto('/')
-  await page.evaluate(() => (Math.random = () => 0))
+  await page.evaluate(() => {
+    let calls = 0
+    Math.random = () => ++calls / 1e9
+  })
   const map = page.locator('.world-map')
   const input = page.getByLabel('Country name')
   const previous = page.getByLabel('Previous country')
   const next = page.getByLabel('Next country')
 
-  await page.getByLabel('Quiz type').selectOption('Country by country')
+  await pick(page, 'Quiz type', 'Country by country')
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(page.locator('.country-number')).toHaveCount(5)
   await expect(page.locator('.progress')).toHaveText('1 of 5')
@@ -164,13 +229,13 @@ test('a quiz', async ({ page }) => {
   const land = await findLand(page.getByTestId('AF'))
   await page.mouse.move(land!.x, land!.y)
   await expect(page.getByTestId('AF')).toHaveCSS('pointer-events', 'auto')
-  await expect(page.locator('.country-panel')).toHaveCount(0)
+  await expect(page.locator('.country-card')).toHaveCount(0)
   await expect(page.locator('.capital')).toHaveCount(1)
   await expect(page.getByTestId('PK')).toHaveCSS('pointer-events', 'none')
-  await page.getByLabel('Show hover during quiz').check()
+  await setDisplayOption(page, 'Show hover during quiz', true)
   const neighbourLand = await findLand(page.getByTestId('PK'))
   await page.mouse.move(neighbourLand!.x, neighbourLand!.y)
-  await expect(page.locator('.country-panel')).toContainText('Pakistan')
+  await expect(page.locator('.country-card')).toContainText('Pakistan')
   await page.mouse.click(neighbourLand!.x, neighbourLand!.y)
   await expect(map).not.toHaveClass(/camera-panning/)
   await expect(page.locator('.progress')).toHaveText('1 of 5')
@@ -233,7 +298,7 @@ test('a sudden-death quiz', async ({ page }) => {
     expect(shape.width > area.width * 0.15 || shape.height > area.height * 0.15, `the camera should be zoomed to ${code}`).toBe(true)
   }
 
-  await expect(page.getByLabel('Quiz type')).toHaveValue('sudden-death')
+  await expect(page.getByRole('button', { name: 'Quiz type: Sudden death' })).toBeVisible()
   await expect(page.getByLabel('Countries in quiz')).toHaveCount(0)
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(counter).toHaveText('0 in a row · Best –')
@@ -283,7 +348,7 @@ test('a sudden-death quiz', async ({ page }) => {
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(counter).toHaveText('0 in a row · Best 2')
   await page.getByRole('button', { name: 'Quit' }).click()
-  await expect(page.getByLabel('Quiz type')).toBeEnabled()
+  await expect(page.locator('.quiz-start-panel')).toBeVisible()
 })
 
 test('a find-on-map quiz', async ({ page }) => {
@@ -298,18 +363,20 @@ test('a find-on-map quiz', async ({ page }) => {
     await page.mouse.click(land!.x, land!.y)
   }
 
-  await page.getByLabel('Quiz type').selectOption('Find on map')
+  await pick(page, 'Quiz type', 'Find on map')
   await expect(page.getByLabel('Countries in quiz')).toHaveCount(0)
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(askedName).toHaveText('Afghanistan')
   await expect(counter).toHaveText('0 in a row · Best –')
+  await toggleDisplayOptions(page)
   await expect(page.getByLabel('Show hover during quiz')).toBeDisabled()
+  await toggleDisplayOptions(page)
   await expect(map).not.toHaveClass(/camera-panning/)
   const before = await page.getByTestId('AF').boundingBox()
 
   await clickCountry('AF')
   await expect(page.getByTestId('AF')).toHaveClass(/\bnamed\b/)
-  await expect(page.locator('.country-panel')).toHaveCount(0)
+  await expect(page.locator('.country-card')).toHaveCount(0)
   await expect(page.locator('.capital')).toHaveCount(0)
   await expect(askedName).toHaveText('Albania')
   await expect(counter).toHaveText('1 in a row · Best –')
@@ -325,7 +392,7 @@ test('a find-on-map quiz', async ({ page }) => {
   await expect(counter).toHaveText('1 in a row · Best 1')
 
   await page.reload()
-  await page.getByLabel('Quiz type').selectOption('Find on map')
+  await pick(page, 'Quiz type', 'Find on map')
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(counter).toHaveText('0 in a row · Best 1')
   page.once('dialog', (confirm) => confirm.dismiss())
@@ -333,7 +400,7 @@ test('a find-on-map quiz', async ({ page }) => {
   await expect(askedName).toBeVisible()
   page.once('dialog', (confirm) => confirm.accept())
   await page.getByRole('button', { name: 'Quit' }).click()
-  await expect(page.getByLabel('Quiz type')).toBeEnabled()
+  await expect(page.locator('.quiz-start-panel')).toBeVisible()
 })
 
 test.describe('on a sideways phone', () => {
@@ -348,7 +415,7 @@ test.describe('on a sideways phone', () => {
 
     await page.goto('/')
     await setRandom(0)
-    await page.getByLabel('Quiz type').selectOption('True or false')
+    await pick(page, 'Quiz type', 'True or false')
     await expect(page.getByLabel('Countries in quiz')).toHaveCount(0)
     await tap('Start quiz')
     await expect(message).toHaveText('Is this Afghanistan?')
@@ -385,7 +452,7 @@ test.describe('on a sideways phone', () => {
     await page.getByRole('dialog').locator('.mantine-Modal-close').tap()
 
     await setRandom(0)
-    await page.getByLabel('Quiz type').selectOption('True or false')
+    await pick(page, 'Quiz type', 'True or false')
     await tap('Start quiz')
     await tap('False')
     await expect(message).toHaveText('✗ It is Afghanistan')
@@ -395,7 +462,7 @@ test.describe('on a sideways phone', () => {
     await expect(message).toHaveText('Is this Afghanistan?')
     page.once('dialog', (confirm) => confirm.accept())
     await tap('Quit')
-    await expect(page.getByLabel('Quiz type')).toBeEnabled()
+    await expect(page.locator('.quiz-start-panel')).toBeVisible()
   })
 })
 
@@ -408,13 +475,15 @@ test('a name-them-all quiz', async ({ page }) => {
     .toSorted((a, b) => a.knownRank - b.knownRank)
     .slice(0, 5)
 
-  await page.getByLabel('Continent').selectOption('Oceania')
+  await pick(page, 'Area', 'Oceania')
+  await toggleFilters(page)
   await page.getByRole('slider', { name: 'Best-known countries' }).press('Home')
-  await expect(page.getByText('Best-known: top 5')).toBeVisible()
-  await page.getByLabel('Quiz type').selectOption('Name them all')
+  await expect(page.locator('.best-known-range')).toHaveText('top 5')
+  await toggleFilters(page)
+  await pick(page, 'Quiz type', 'Name them all')
   await expect(page.getByLabel('Countries in quiz')).toHaveCount(0)
   await page.getByRole('button', { name: 'Start quiz' }).click()
-  await expect(page.getByLabel('Quiz type')).toBeDisabled()
+  await expect(page.locator('.quiz-start-panel')).toHaveCount(0)
   await expect(counter).toHaveText('0 / 5 · Best –')
   for (const { code } of asked) await expect(page.getByTestId(code).first()).toHaveClass(/unnamed/)
   await expect(page.locator('.country-name')).toHaveCount(0)
@@ -451,7 +520,7 @@ test('a name-them-all quiz', async ({ page }) => {
   await expect(page.getByText('New best!')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Back to map' }).click()
-  await expect(page.getByLabel('Quiz type')).toBeEnabled()
+  await expect(page.locator('.quiz-start-panel')).toBeVisible()
 })
 
 test('a finished quiz shows in View learning after a reload', async ({ page, context }) => {
@@ -463,9 +532,9 @@ test('a finished quiz shows in View learning after a reload', async ({ page, con
   const readLearning = async () => JSON.parse(await dialog.locator('pre').innerText())
   const readHistory = async () => (await readLearning()).quizzes
 
-  await page.getByLabel('Quiz type').selectOption('Country by country')
+  await pick(page, 'Quiz type', 'Country by country')
   await page.getByRole('button', { name: 'Start quiz' }).click()
-  await expect(viewLearning).toBeDisabled()
+  await expect(viewLearning).toHaveCount(0)
   await page.getByLabel('Country name').fill('Andorra')
   await page.getByRole('button', { name: 'Submit' }).click()
   await expect(page.locator('.score')).toHaveText('1 out of 5')
@@ -522,23 +591,23 @@ test('a name-them-all quiz on one region', async ({ page }) => {
   await page.goto('/')
   const centralAsia = countries.filter((country) => country.region === 'Central Asia')
 
-  await page.getByLabel('Continent').selectOption('Asia')
-  await page.getByLabel('Region').selectOption('Central Asia')
-  await expect(page.locator('.match-count')).toHaveText('5 countries match')
-  await page.getByLabel('Quiz type').selectOption('Name them all')
+  await pick(page, 'Area', 'Asia')
+  await pickRegion(page, 'Central Asia')
+  await expect(page.locator('.match-count')).toHaveText('5 countries')
+  await pick(page, 'Quiz type', 'Name them all')
   await page.getByRole('button', { name: 'Start quiz' }).click()
-  await expect(page.getByLabel('Region')).toBeDisabled()
   await expect(page.locator('.name-counter')).toHaveText('0 / 5 · Best –')
   await expect(page.locator('.country.unnamed')).toHaveCount(5)
   for (const { code } of centralAsia) await expect(page.getByTestId(code)).toHaveClass(/unnamed/)
 
   await page.getByRole('button', { name: 'Quit' }).click()
-  await page.getByLabel('Continent').selectOption('Europe')
-  await expect(page.getByLabel('Region')).toHaveValue('')
-  await page.getByLabel('Region').selectOption('Western Europe')
-  await page.getByRole('button', { name: 'Reset all' }).click()
-  await expect(page.getByLabel('Region')).toHaveValue('')
-  await expect(page.getByLabel('Region')).toBeDisabled()
+  await pick(page, 'Area', 'Europe')
+  await expect(page.locator('.match-count')).toHaveText('46 countries')
+  await pickRegion(page, 'Western Europe')
+  await expect(page.getByRole('button', { name: 'Area: Western Europe' })).toBeVisible()
+  await page.locator('.top-left .area-progress-card').last().click()
+  await expect(page.getByRole('button', { name: 'Area: Europe' })).toBeVisible()
+  await expect(page.locator('.match-count')).toHaveText('46 countries')
 })
 
 test('right-click marks a country, and marks survive a reload and merge on import', async ({ page }) => {
@@ -557,23 +626,25 @@ test('right-click marks a country, and marks survive a reload and merge on impor
     await dialog.locator('.mantine-Modal-close').click()
   }
 
-  const legend = page.locator('.mark-legend')
+  const legend = page.locator('.bottom-left > .mark-legend-card')
   for (const text of ['Right-click a country', 'Prioritise', 'Learnt', 'Normal']) await expect(legend.getByText(text)).toBeVisible()
   await rightClickBrazil()
   await expect(brazil).toHaveClass(/prioritise/)
-  await expect(brazil).toHaveCSS('fill', 'rgb(217, 96, 77)')
+  await expect(brazil).toHaveCSS('fill', 'rgb(184, 59, 40)')
   await rightClickBrazil()
   await expect(brazil).toHaveClass(/learnt/)
-  await expect(brazil).toHaveCSS('fill', 'rgb(95, 163, 92)')
+  await expect(brazil).toHaveCSS('fill', 'rgb(119, 170, 98)')
   await page.reload()
   await expect(brazil).toHaveClass(/learnt/)
 
+  await pick(page, 'Quiz type', 'Name them all')
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(page.locator('.world-map')).not.toHaveClass(/camera-panning/)
   await expect(brazil).not.toHaveClass(/learnt/)
-  await page.getByLabel('Show hover during quiz').check()
+  await setDisplayOption(page, 'Show hover during quiz', true)
   await rightClickBrazil()
   await page.getByRole('button', { name: 'Quit' }).click()
+  await expect(page.locator('.world-map')).not.toHaveClass(/camera-panning/)
   await expect(brazil).toHaveClass(/learnt/)
 
   await rightClickBrazil()
@@ -590,7 +661,6 @@ test('right-click marks a country, and marks survive a reload and merge on impor
 test('a note is added, kept after a reload, edited and removed', async ({ page }) => {
   await page.goto('/')
   const addNote = page.getByRole('button', { name: 'Add note' })
-  const showNotes = page.getByLabel('Show notes')
   const notes = page.locator('.note')
   const noteBox = page.getByLabel('Note', { exact: true })
   const map = page.locator('.world-map')
@@ -642,12 +712,14 @@ test('a note is added, kept after a reload, edited and removed', async ({ page }
   expect(learning.notes[0].text).toBe('Niger is inland')
   await page.getByRole('dialog').locator('.mantine-Modal-close').click()
 
-  await showNotes.uncheck()
+  await setDisplayOption(page, 'Show notes', false)
   await expect(notes).toHaveCount(0)
   await expect(addNote).toBeDisabled()
-  await showNotes.check()
+  await setDisplayOption(page, 'Show notes', true)
   await page.getByRole('button', { name: 'Start quiz' }).click()
-  await expect(showNotes).toBeDisabled()
+  await toggleDisplayOptions(page)
+  await expect(page.getByLabel('Show notes')).toBeDisabled()
+  await toggleDisplayOptions(page)
   await expect(addNote).toBeEnabled()
   await page.getByRole('button', { name: 'Quit' }).click()
 
@@ -657,19 +729,21 @@ test('a note is added, kept after a reload, edited and removed', async ({ page }
   await expect(notes).toHaveCount(0)
 })
 
-test('the language dropdown translates the app and is remembered', async ({ page }) => {
+test('the language menu translates the app and is remembered', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('Language').selectOption('zh-CN')
+  await pick(page, 'Language', '中文')
   await expect(page.getByRole('button', { name: '开始测验' })).toBeVisible()
-  await expect(page.getByText('人口: 最少 – 最多')).toBeVisible()
-  await expect(page.getByLabel('测验类型').locator('option', { hasText: '逐个作答' })).toHaveCount(1)
-  await expect(page.getByLabel('大洲').locator('option', { hasText: '亚洲' })).toHaveCount(1)
+  await page.getByRole('button', { name: '测验类型:' }).click()
+  await expect(page.getByRole('menuitemradio', { name: /^逐个作答/ })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menuitemradio')).toHaveCount(0)
+  await expect(page.locator('.map-area-progress-card').filter({ hasText: '亚洲' })).toBeVisible()
   const land = await findLand(page.getByTestId('BR'))
   await page.mouse.move(land!.x, land!.y)
-  await expect(page.locator('.country-panel')).toContainText('巴西')
+  await expect(page.locator('.country-card')).toContainText('巴西')
 
   await page.reload()
   await expect(page.getByRole('button', { name: '开始测验' })).toBeVisible()
-  await page.getByLabel('语言').selectOption('en')
+  await pick(page, '语言', 'English')
   await expect(page.getByRole('button', { name: 'Start quiz' })).toBeVisible()
 })
