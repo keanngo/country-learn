@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button, Group, Paper, Text, TextInput } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { GuessResult, type NameThemAll } from './name-them-all'
 import './quiz.css'
@@ -30,51 +31,55 @@ export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryInc
 
   return (
     <>
-      <div className="quiz-bar">
-        {quiz.isOver ? (
-          <>
-            {isNewBest && <strong className="new-best">{t('newBest')}</strong>}
-            <button onClick={onTryAgain}>{t('tryAgain')}</button>
-            {namedCount < total && <button onClick={onRetryIncorrect}>{t('retryIncorrect')}</button>}
-            <button onClick={onQuit}>{t('backToMap')}</button>
-          </>
-        ) : (
-          <>
-            <input
-              autoFocus
-              autoComplete="off"
-              spellCheck={false}
-              aria-label={t('countryName')}
-              className={feedback === GuessResult.Wrong ? 'wrong' : ''}
-              value={guess}
-              onChange={(event) => {
-                setGuess(event.target.value)
-                setFeedback(null)
-              }}
-              onKeyDown={(event) => {
-                // isComposing: Enter is picking characters in a Chinese input method, not submitting
-                if (event.key === 'Enter' && !event.nativeEvent.isComposing) submitGuess()
-              }}
-              onAnimationEnd={() => setFeedback(null)}
-            />
-            {feedback === GuessResult.AlreadyNamed && <span className="already-named">{t('alreadyNamed')}</span>}
-            <button
-              onClick={() => {
-                setGuess('')
-                setFeedback(null)
-                onGiveUp()
-              }}
-            >
-              {t('giveUp')}
-            </button>
-            <button onClick={onQuit}>{t('quit')}</button>
-          </>
-        )}
-      </div>
-      <strong className="name-counter">
+      <Paper className="quiz-bar" shadow="sm" p="sm" radius="md">
+        <Group gap="xs" wrap="nowrap">
+          {quiz.isOver ? (
+            <>
+              {isNewBest && <Text span fw={700} c="green.8">{t('newBest')}</Text>}
+              <Button variant="default" onClick={onTryAgain}>{t('tryAgain')}</Button>
+              {namedCount < total && <Button variant="default" onClick={onRetryIncorrect}>{t('retryIncorrect')}</Button>}
+              <Button variant="default" onClick={onQuit}>{t('backToMap')}</Button>
+            </>
+          ) : (
+            <>
+              <TextInput
+                w={280}
+                autoFocus
+                autoComplete="off"
+                spellCheck={false}
+                aria-label={t('countryName')}
+                className={feedback === GuessResult.Wrong ? 'wrong' : ''}
+                value={guess}
+                onChange={(event) => {
+                  setGuess(event.target.value)
+                  setFeedback(null)
+                }}
+                onKeyDown={(event) => {
+                  // isComposing: Enter is picking characters in a Chinese input method, not submitting
+                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) submitGuess()
+                }}
+                onAnimationEnd={() => setFeedback(null)}
+              />
+              {feedback === GuessResult.AlreadyNamed && <Text span c="dimmed">{t('alreadyNamed')}</Text>}
+              <Button
+                variant="default"
+                onClick={() => {
+                  setGuess('')
+                  setFeedback(null)
+                  onGiveUp()
+                }}
+              >
+                {t('giveUp')}
+              </Button>
+              <Button variant="default" onClick={onQuit}>{t('quit')}</Button>
+            </>
+          )}
+        </Group>
+      </Paper>
+      <Paper className="name-counter" shadow="sm" p="sm" radius="md" fw={700}>
         {quiz.isOver ? t('score', { right: namedCount, total }) : `${namedCount} / ${total}`}
         {!quiz.retryIncorrectOfId && <> · {best === undefined ? t('noBest') : t('best', { best })}</>}
-      </strong>
+      </Paper>
     </>
   )
 }

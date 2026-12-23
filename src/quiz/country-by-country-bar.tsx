@@ -1,3 +1,4 @@
+import { ActionIcon, Button, Group, Paper, Text, TextInput } from '@mantine/core'
 import { useHotkeys } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 import { getIncorrect, type CountryByCountry } from './country-by-country'
@@ -19,9 +20,9 @@ const Result = ({ quiz, isRight }: { quiz: CountryByCountry; isRight: boolean })
   const answer = quiz.answers[quiz.current].trim()
   const name = t(quiz.countries[quiz.current].name, { ns: 'countries' })
   return (
-    <div className={isRight ? 'result right' : 'result'}>
+    <Text span className="result" w={280} ta="center" c={isRight ? 'green.8' : 'red.8'}>
       {isRight ? '✓' : '✗'} {answer === name ? name : `${answer || t('noAnswer')} → ${name}`}
-    </div>
+    </Text>
   )
 }
 
@@ -40,52 +41,55 @@ export const CountryByCountryBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry,
   )
 
   return (
-    <div className="quiz-bar">
-      {results && (
-        <strong className="score">
-          {t('score', { right: results.filter((isRight) => isRight).length, total: results.length })}
-        </strong>
-      )}
-      <button aria-label={t('previousCountry')} disabled={isFirst} onClick={() => onMove(current - 1)}>
-        ←
-      </button>
-      {results ? (
-        <Result quiz={quiz} isRight={results[current]} />
-      ) : (
-        <input
-          key={current}
-          autoFocus
-          autoComplete="off"
-          spellCheck={false}
-          aria-label={t('countryName')}
-          value={answers[current]}
-          onChange={(event) => onAnswer(event.target.value)}
-          onKeyDown={(event) => {
-            // isComposing: Enter is picking characters in a Chinese input method, not submitting
-            if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
-            if (isLast) onSubmit()
-            else onMove(current + 1)
-          }}
-        />
-      )}
-      <button aria-label={t('nextCountry')} disabled={isLast} onClick={() => onMove(current + 1)}>
-        →
-      </button>
-      <span className="progress">
-        {t('progress', { current: current + 1, total: answers.length })}
-      </span>
-      {results ? (
-        <>
-          <button key="try-again" onClick={onRetry}>{t('tryAgain')}</button>
-          {getIncorrect(quiz).length > 0 && (
-            <button key="retry-incorrect" onClick={onRetryIncorrect}>{t('retryIncorrect')}</button>
-          )}
-          <button key="new-quiz" onClick={onStart}>{t('newQuiz')}</button>
-        </>
-      ) : (
-        <button key="submit" onClick={onSubmit}>{t('submit')}</button>
-      )}
-      <button onClick={onQuit}>{results ? t('backToMap') : t('quit')}</button>
-    </div>
+    <Paper className="quiz-bar" shadow="sm" p="sm" radius="md">
+      <Group gap="xs" wrap="nowrap">
+        {results && (
+          <Text span fw={700} className="score">
+            {t('score', { right: results.filter((isRight) => isRight).length, total: results.length })}
+          </Text>
+        )}
+        <ActionIcon variant="default" size="lg" aria-label={t('previousCountry')} disabled={isFirst} onClick={() => onMove(current - 1)}>
+          ←
+        </ActionIcon>
+        {results ? (
+          <Result quiz={quiz} isRight={results[current]} />
+        ) : (
+          <TextInput
+            key={current}
+            w={280}
+            autoFocus
+            autoComplete="off"
+            spellCheck={false}
+            aria-label={t('countryName')}
+            value={answers[current]}
+            onChange={(event) => onAnswer(event.target.value)}
+            onKeyDown={(event) => {
+              // isComposing: Enter is picking characters in a Chinese input method, not submitting
+              if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
+              if (isLast) onSubmit()
+              else onMove(current + 1)
+            }}
+          />
+        )}
+        <ActionIcon variant="default" size="lg" aria-label={t('nextCountry')} disabled={isLast} onClick={() => onMove(current + 1)}>
+          →
+        </ActionIcon>
+        <Text span c="dimmed" className="progress">
+          {t('progress', { current: current + 1, total: answers.length })}
+        </Text>
+        {results ? (
+          <>
+            <Button key="try-again" variant="default" onClick={onRetry}>{t('tryAgain')}</Button>
+            {getIncorrect(quiz).length > 0 && (
+              <Button key="retry-incorrect" variant="default" onClick={onRetryIncorrect}>{t('retryIncorrect')}</Button>
+            )}
+            <Button key="new-quiz" variant="default" onClick={onStart}>{t('newQuiz')}</Button>
+          </>
+        ) : (
+          <Button key="submit" onClick={onSubmit}>{t('submit')}</Button>
+        )}
+        <Button variant="default" onClick={onQuit}>{results ? t('backToMap') : t('quit')}</Button>
+      </Group>
+    </Paper>
   )
 }

@@ -66,43 +66,22 @@
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 12px;
-  border-radius: 8px;
-  background: #fff;
   white-space: nowrap;
+}
+
+.quiz-bar input {
+  text-align: center;
+}
+
+.result {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 @media (pointer: coarse) {
   .quiz-bar {
     position: fixed;
   }
-}
-
-.quiz-bar button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.quiz-bar input,
-.result {
-  box-sizing: border-box;
-  min-width: 280px;
-  text-align: center;
-}
-
-.result {
-  color: #c62828;
-}
-
-.result.right {
-  color: #2e7d32;
-}
-
-.progress {
-  color: #66757f;
 }
 
 .country.unnamed {
@@ -129,7 +108,7 @@
   stroke-width: 3;
 }
 
-.quiz-bar input.wrong {
+.wrong input {
   animation: wrong-flash 0.4s;
 }
 
@@ -140,17 +119,10 @@
   }
 }
 
-.already-named {
-  color: #66757f;
-}
-
 .name-counter {
   position: absolute;
   right: 24px;
   bottom: 24px;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background: #fff;
 }
 
 .delete-quizzes {
@@ -199,8 +171,4 @@
 
 .hiding-hover .country:not(.asked) {
   pointer-events: none;
-}
-
-.new-best {
-  color: #2e7d32;
 }
