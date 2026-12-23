@@ -1,10 +1,10 @@
 import { useEffect, useEffectEvent } from 'react'
-import { Button, Group, Paper, Text } from '@mantine/core'
+import { Button, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import type { FindOnMap } from './find-on-map-rules'
 import { getCurrentCountry, isShowingRight, isWon } from '../sudden-death/sudden-death-rules'
 import { NEXT_COUNTRY_DELAY_MS } from '../../settings'
-import '../quiz.css'
+import { BackToMapButton, QuitButton, QuizBar, QuizScore } from '../quiz-bar'
 
 type FindOnMapBarProps = {
   quiz: FindOnMap
@@ -28,36 +28,28 @@ export const FindOnMapBar = ({ quiz, best, isNewBest, onNext, onStart, onQuit }:
     return () => clearTimeout(timer)
   }, [isWaiting])
 
-  const confirmQuit = () => {
-    if (window.confirm(t('confirmQuit'))) onQuit()
-  }
-
   return (
-    <>
-      <Paper className="quiz-bar" shadow="sm" p="sm" radius="md">
-        <Group gap="xs" wrap="nowrap">
-          {quiz.isOver ? (
-            <>
-              <Text span className="result" w={280} ta="center" c={isWon(quiz) ? 'green.9' : 'red.7'}>
-                {isWon(quiz)
-                  ? t('allFound', { count: quiz.score })
-                  : `✗ ${t(quiz.guessed!.name, { ns: 'countries' })} → ${name}`}
-              </Text>
-              {isNewBest && <Text span fw={700} c="green.9">{t('newBest')}</Text>}
-              <Button variant="default" onClick={onStart}>{t('newQuiz')}</Button>
-              <Button variant="default" onClick={onQuit}>{t('backToMap')}</Button>
-            </>
-          ) : (
-            <>
-              <Text span className="asked-name" miw={280} ta="center" fw={700}>{name}</Text>
-              <Button variant="default" onClick={confirmQuit}>{t('quit')}</Button>
-            </>
-          )}
-        </Group>
-      </Paper>
-      <Paper className="name-counter" shadow="sm" p="sm" radius="md" fw={700}>
-        {t('inARow', { count: quiz.score })} · {best === undefined ? t('noBest') : t('best', { best })}
-      </Paper>
-    </>
+    <QuizBar>
+      <QuizScore score={t('inARow', { count: quiz.score })} best={best === undefined ? t('noBest') : t('best', { best })} />
+      {quiz.isOver ? (
+        <>
+          <div>
+            <Text className="result" c={isWon(quiz) ? 'green.9' : 'red.7'}>
+              {isWon(quiz)
+                ? t('allFound', { count: quiz.score })
+                : `✗ ${t(quiz.guessed!.name, { ns: 'countries' })} → ${name}`}
+            </Text>
+            {isNewBest && <Text fw={700} c="green.9">{t('newBest')}</Text>}
+          </div>
+          <Button onClick={onStart}>{t('newQuiz')}</Button>
+          <BackToMapButton onQuit={onQuit} />
+        </>
+      ) : (
+        <>
+          <Text className="asked-name">{name}</Text>
+          <QuitButton onQuit={onQuit} />
+        </>
+      )}
+    </QuizBar>
   )
 }

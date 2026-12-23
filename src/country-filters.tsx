@@ -37,6 +37,9 @@ const countRegion = (continent: Filters['continent'], region: Filters['region'])
 export const hasExtraFilters = ({ region, population, bestKnownCount }: Filters) =>
   region !== '' || population[0] !== 0 || population[1] !== LAST_STOP || bestKnownCount !== countries.length
 
+export const formatPopulation = (stop: number, language: string) =>
+  new Intl.NumberFormat(language, { notation: 'compact' }).format(POPULATION_STOPS[stop])
+
 type CountryFiltersProps = {
   areaName: string
   filters: Filters
@@ -49,7 +52,7 @@ export const CountryFilters = ({ areaName, filters, onChange }: CountryFiltersPr
   const formatStop = (stop: number) => {
     if (stop === 0) return t('min')
     if (stop === LAST_STOP) return t('max')
-    return new Intl.NumberFormat(i18n.language, { notation: 'compact' }).format(POPULATION_STOPS[stop])
+    return formatPopulation(stop, i18n.language)
   }
 
   const formatBestKnown = (count: number) =>

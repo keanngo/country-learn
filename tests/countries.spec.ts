@@ -49,6 +49,16 @@ const setDisplayOption = async (page: Page, option: string, isChecked: boolean) 
   await toggleDisplayOptions(page)
 }
 
+const expectScore = async (page: Page, score: string, best: string) => {
+  await expect(page.locator('.quiz-score .score')).toHaveText(score)
+  await expect(page.locator('.quiz-score .best')).toHaveText(best)
+}
+
+const quit = async (page: Page) => {
+  page.once('dialog', (confirm) => confirm.accept())
+  await page.getByRole('button', { name: 'Quit' }).click()
+}
+
 test('there are 197 countries', () => {
   expect(countries).toHaveLength(197)
 })
@@ -182,9 +192,10 @@ test('a filtered quiz asks only matching countries', async ({ page }) => {
     shapes.map((shape) => shape.getAttribute('data-testid')),
   )
   expect(askedCodes).toHaveLength(3)
+  await expect(page.locator('.quiz-heading')).toHaveText('Country by countryEuropePopulation 2M – 50M')
   for (const code of askedCodes) expect(matching.map((country) => country.code)).toContain(code)
 
-  await page.getByRole('button', { name: 'Quit' }).click()
+  await quit(page)
   await toggleFilters(page)
   await page.getByRole('slider', { name: 'Best-known countries' }).press('Home')
   await page.getByRole('button', { name: 'Reset' }).click()
@@ -215,16 +226,17 @@ test('a quiz', async ({ page }) => {
   })
   const map = page.locator('.world-map')
   const input = page.getByLabel('Country name')
-  const previous = page.getByLabel('Previous country')
-  const next = page.getByLabel('Next country')
+  const number = (text: string) => page.locator('.country-number').filter({ has: page.locator('text', { hasText: text }) })
+  const submittedAnswer = (text: string) => number(text).locator('.submitted-answer')
 
   await pick(page, 'Quiz type', 'Country by country')
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(page.locator('.country-number')).toHaveCount(5)
-  await expect(page.locator('.progress')).toHaveText('1 of 5')
+  await expect(page.locator('.current-number')).toHaveText('1')
   await expect(page.getByTestId('AD')).toHaveClass(/current/)
   await expect(map).not.toHaveClass(/camera-panning/)
-  await expect(previous).toBeDisabled()
+  await expect(page.locator('.quiz-heading')).toHaveText('Country by countryWorld')
+  await expect(page.locator('.mark-legend-card')).toHaveCount(0)
 
   const land = await findLand(page.getByTestId('AF'))
   await page.mouse.move(land!.x, land!.y)
@@ -238,7 +250,7 @@ test('a quiz', async ({ page }) => {
   await expect(page.locator('.country-card')).toContainText('Pakistan')
   await page.mouse.click(neighbourLand!.x, neighbourLand!.y)
   await expect(map).not.toHaveClass(/camera-panning/)
-  await expect(page.locator('.progress')).toHaveText('1 of 5')
+  await expect(page.locator('.current-number')).toHaveText('1')
 
   await input.focus()
   await expect(page.getByTestId('AD')).not.toHaveClass(/answered/)
@@ -248,7 +260,9 @@ test('a quiz', async ({ page }) => {
   await expect(page.getByTestId('AD')).toHaveClass(/answered/)
   await expect(page.getByTestId('DZ')).not.toHaveClass(/answered/)
   await input.fill('Nigeria')
-  await next.click()
+  await number('3').click()
+  await expect(submittedAnswer('1')).toHaveText('Andorra')
+  await expect(submittedAnswer('2')).toHaveText('Nigeria')
   await input.press('ArrowRight')
   await input.fill('Albenia')
   await input.press('ArrowLeft')
@@ -258,24 +272,25 @@ test('a quiz', async ({ page }) => {
   await input.press('ArrowRight')
   await input.press('ArrowRight')
   await input.press('ArrowRight')
-  await expect(page.locator('.progress')).toHaveText('5 of 5')
-  await expect(next).toBeDisabled()
+  await expect(page.locator('.current-number')).toHaveText('5')
   await input.press('Enter')
 
   await expect(page.locator('.score')).toHaveText('2 out of 5')
   await expect(page.locator('.country.correct')).toHaveCount(2)
   await expect(page.locator('.result')).toHaveText('✗ No answer → Afghanistan')
-  await previous.click()
+  await expect(submittedAnswer('5')).toHaveCount(0)
+  await number('4').click()
   await expect(page.locator('.result')).toHaveText('✓ Albenia → Albania')
-  await previous.click()
-  await previous.click()
+  await expect(submittedAnswer('4')).toHaveText('Albenia')
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
   await expect(page.locator('.result')).toHaveText('✗ Nigeria → Algeria')
 
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.locator('.score')).toHaveCount(0)
   await expect(page.locator('.country.correct')).toHaveCount(0)
   await expect(page.locator('.country-number')).toHaveCount(5)
-  await expect(page.locator('.progress')).toHaveText('1 of 5')
+  await expect(page.locator('.current-number')).toHaveText('1')
   await expect(input).toHaveValue('')
   await expect(page.getByTestId('AD')).toHaveClass(/current/)
   await page.getByRole('button', { name: 'Submit' }).click()
@@ -290,7 +305,6 @@ test('a sudden-death quiz', async ({ page }) => {
   await page.goto('/')
   await page.evaluate(() => (Math.random = () => 0))
   const input = page.getByLabel('Country name')
-  const counter = page.locator('.name-counter')
   const map = page.locator('.world-map')
   const dialog = page.getByRole('dialog')
   const expectToBeZoomedTo = async (code: string) => {
@@ -301,7 +315,7 @@ test('a sudden-death quiz', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Quiz type: Sudden death' })).toBeVisible()
   await expect(page.getByLabel('Countries in quiz')).toHaveCount(0)
   await page.getByRole('button', { name: 'Start quiz' }).click()
-  await expect(counter).toHaveText('0 in a row · Best –')
+  await expectScore(page, '0 in a row', 'Best –')
   await expect(page.getByTestId('AF')).toHaveClass(/current/)
   await expect(map).not.toHaveClass(/camera-panning/)
   await expectToBeZoomedTo('AF')
@@ -311,7 +325,7 @@ test('a sudden-death quiz', async ({ page }) => {
   await input.fill('Afghanistan')
   await input.press('Enter')
   await expect(page.getByTestId('AF')).toHaveClass(/named/)
-  await expect(counter).toHaveText('1 in a row · Best –')
+  await expectScore(page, '1 in a row', 'Best –')
   await expect(page.getByTestId('AL')).toHaveClass(/current/)
   await expect(input).toHaveValue('')
   await expectToBeZoomedTo('AL')
@@ -325,7 +339,7 @@ test('a sudden-death quiz', async ({ page }) => {
   await expect(page.getByTestId('DZ')).toHaveClass(/missed/)
   await expect(page.getByTestId('NG')).toHaveClass(/guessed/)
   await expect(page.getByText('New best!')).toBeVisible()
-  await expect(counter).toHaveText('2 in a row · Best 2')
+  await expectScore(page, '2 in a row', 'Best 2')
   await expect(map).not.toHaveClass(/camera-panning/)
   const [afghanistan, area] = [(await page.getByTestId('AF').boundingBox())!, (await map.boundingBox())!]
   expect(afghanistan.width < area.width * 0.05, 'the camera should be back on the whole world').toBe(true)
@@ -346,8 +360,8 @@ test('a sudden-death quiz', async ({ page }) => {
   await dialog.locator('.mantine-Modal-close').click()
 
   await page.getByRole('button', { name: 'Start quiz' }).click()
-  await expect(counter).toHaveText('0 in a row · Best 2')
-  await page.getByRole('button', { name: 'Quit' }).click()
+  await expectScore(page, '0 in a row', 'Best 2')
+  await quit(page)
   await expect(page.locator('.quiz-start-panel')).toBeVisible()
 })
 
@@ -355,7 +369,6 @@ test('a find-on-map quiz', async ({ page }) => {
   // Makes the quiz ask countries in A to Z order: Afghanistan, Albania, Algeria.
   await page.goto('/')
   await page.evaluate(() => (Math.random = () => 0))
-  const counter = page.locator('.name-counter')
   const map = page.locator('.world-map')
   const askedName = page.locator('.asked-name')
   const clickCountry = async (code: string) => {
@@ -367,7 +380,7 @@ test('a find-on-map quiz', async ({ page }) => {
   await expect(page.getByLabel('Countries in quiz')).toHaveCount(0)
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(askedName).toHaveText('Afghanistan')
-  await expect(counter).toHaveText('0 in a row · Best –')
+  await expectScore(page, '0 in a row', 'Best –')
   await toggleDisplayOptions(page)
   await expect(page.getByLabel('Show hover during quiz')).toBeDisabled()
   await toggleDisplayOptions(page)
@@ -379,7 +392,7 @@ test('a find-on-map quiz', async ({ page }) => {
   await expect(page.locator('.country-card')).toHaveCount(0)
   await expect(page.locator('.capital')).toHaveCount(0)
   await expect(askedName).toHaveText('Albania')
-  await expect(counter).toHaveText('1 in a row · Best –')
+  await expectScore(page, '1 in a row', 'Best –')
   expect(await page.getByTestId('AF').boundingBox()).toEqual(before)
   await clickCountry('AF')
   await expect(askedName).toHaveText('Albania')
@@ -389,17 +402,16 @@ test('a find-on-map quiz', async ({ page }) => {
   await expect(page.getByTestId('AL')).toHaveClass(/missed/)
   await expect(page.getByTestId('BR')).toHaveClass(/guessed/)
   await expect(page.getByText('New best!')).toBeVisible()
-  await expect(counter).toHaveText('1 in a row · Best 1')
+  await expectScore(page, '1 in a row', 'Best 1')
 
   await page.reload()
   await pick(page, 'Quiz type', 'Find on map')
   await page.getByRole('button', { name: 'Start quiz' }).click()
-  await expect(counter).toHaveText('0 in a row · Best 1')
+  await expectScore(page, '0 in a row', 'Best 1')
   page.once('dialog', (confirm) => confirm.dismiss())
   await page.getByRole('button', { name: 'Quit' }).click()
   await expect(askedName).toBeVisible()
-  page.once('dialog', (confirm) => confirm.accept())
-  await page.getByRole('button', { name: 'Quit' }).click()
+  await quit(page)
   await expect(page.locator('.quiz-start-panel')).toBeVisible()
 })
 
@@ -409,7 +421,6 @@ test.describe('on a sideways phone', () => {
   test('a true-or-false quiz', async ({ page }) => {
     // 0 asks countries in A to Z order and shows real names. 0.99 shows the last false name.
     const setRandom = (value: number) => page.evaluate((next) => (Math.random = () => next), value)
-    const counter = page.locator('.name-counter')
     const message = page.locator('.result')
     const tap = (name: string) => page.getByRole('button', { name, exact: true }).tap()
 
@@ -420,7 +431,7 @@ test.describe('on a sideways phone', () => {
     await tap('Start quiz')
     await expect(message).toHaveText('Is this Afghanistan?')
     await expect(page.getByTestId('AF')).toHaveClass(/current/)
-    await expect(counter).toHaveText('0 in a row · Best –')
+    await expectScore(page, '0 in a row', 'Best –')
 
     await setRandom(0.99)
     await tap('True')
@@ -436,7 +447,7 @@ test.describe('on a sideways phone', () => {
     await expect(page.getByTestId('DZ')).toHaveClass(/missed/)
     await expect(page.getByTestId('TN')).toHaveClass(/guessed/)
     await expect(page.getByText('New best!')).toBeVisible()
-    await expect(counter).toHaveText('2 in a row · Best 2')
+    await expectScore(page, '2 in a row', 'Best 2')
     await tap('Back to map')
 
     await page.reload()
@@ -469,7 +480,6 @@ test.describe('on a sideways phone', () => {
 test('a name-them-all quiz', async ({ page }) => {
   await page.goto('/')
   const input = page.getByLabel('Country name')
-  const counter = page.locator('.name-counter')
   const asked = countries
     .filter((country) => country.continent === 'Oceania')
     .toSorted((a, b) => a.knownRank - b.knownRank)
@@ -484,39 +494,39 @@ test('a name-them-all quiz', async ({ page }) => {
   await expect(page.getByLabel('Countries in quiz')).toHaveCount(0)
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(page.locator('.quiz-start-panel')).toHaveCount(0)
-  await expect(counter).toHaveText('0 / 5 · Best –')
+  await expectScore(page, '0 / 5', 'Best –')
   for (const { code } of asked) await expect(page.getByTestId(code).first()).toHaveClass(/unnamed/)
   await expect(page.locator('.country-name')).toHaveCount(0)
 
   await input.fill(asked[0].name)
   await input.press('Enter')
   await expect(input).toHaveValue('')
-  await expect(counter).toHaveText('1 / 5 · Best –')
+  await expectScore(page, '1 / 5', 'Best –')
   await expect(page.getByTestId(asked[0].code).first()).toHaveClass(/\bnamed\b/)
   await expect(page.locator('.country-name')).toHaveText([asked[0].name])
 
   await input.fill('France')
   await input.press('Enter')
   await expect(input).toHaveValue('France')
-  await expect(counter).toHaveText('1 / 5 · Best –')
+  await expectScore(page, '1 / 5', 'Best –')
 
   await input.fill(asked[0].name)
   await input.press('Enter')
   await expect(page.getByText('Already named')).toBeVisible()
-  await expect(counter).toHaveText('1 / 5 · Best –')
+  await expectScore(page, '1 / 5', 'Best –')
 
   await page.getByRole('button', { name: 'Give up' }).click()
-  await expect(counter).toHaveText('1 out of 5 · Best 1')
+  await expectScore(page, '1 out of 5', 'Best 1')
   await expect(page.getByText('New best!')).toBeVisible()
   for (const { code } of asked.slice(1)) await expect(page.getByTestId(code).first()).toHaveClass(/missed/)
   await expect(page.locator('.country-name')).toHaveCount(5)
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Retry incorrect' }).click()
-  await expect(counter).toHaveText('0 / 4')
+  await expect(page.locator('.quiz-score')).toHaveText('0 / 4')
   await expect(page.getByTestId(asked[0].code).first()).not.toHaveClass(/named/)
   await page.getByRole('button', { name: 'Give up' }).click()
-  await expect(counter).toHaveText('0 out of 4')
+  await expect(page.locator('.quiz-score')).toHaveText('0 out of 4')
   await expect(page.getByText('New best!')).toHaveCount(0)
 
   await page.getByRole('button', { name: 'Back to map' }).click()
@@ -534,7 +544,7 @@ test('a finished quiz shows in View learning after a reload', async ({ page, con
 
   await pick(page, 'Quiz type', 'Country by country')
   await page.getByRole('button', { name: 'Start quiz' }).click()
-  await expect(viewLearning).toHaveCount(0)
+  await expect(viewLearning).toBeVisible()
   await page.getByLabel('Country name').fill('Andorra')
   await page.getByRole('button', { name: 'Submit' }).click()
   await expect(page.locator('.score')).toHaveText('1 out of 5')
@@ -596,11 +606,11 @@ test('a name-them-all quiz on one region', async ({ page }) => {
   await expect(page.locator('.match-count')).toHaveText('5 countries')
   await pick(page, 'Quiz type', 'Name them all')
   await page.getByRole('button', { name: 'Start quiz' }).click()
-  await expect(page.locator('.name-counter')).toHaveText('0 / 5 · Best –')
+  await expectScore(page, '0 / 5', 'Best –')
   await expect(page.locator('.country.unnamed')).toHaveCount(5)
   for (const { code } of centralAsia) await expect(page.getByTestId(code)).toHaveClass(/unnamed/)
 
-  await page.getByRole('button', { name: 'Quit' }).click()
+  await quit(page)
   await pick(page, 'Area', 'Europe')
   await expect(page.locator('.match-count')).toHaveText('46 countries')
   await pickRegion(page, 'Western Europe')
@@ -643,7 +653,7 @@ test('right-click marks a country, and marks survive a reload and merge on impor
   await expect(brazil).not.toHaveClass(/learnt/)
   await setDisplayOption(page, 'Show hover during quiz', true)
   await rightClickBrazil()
-  await page.getByRole('button', { name: 'Quit' }).click()
+  await quit(page)
   await expect(page.locator('.world-map')).not.toHaveClass(/camera-panning/)
   await expect(brazil).toHaveClass(/learnt/)
 
@@ -721,7 +731,7 @@ test('a note is added, kept after a reload, edited and removed', async ({ page }
   await expect(page.getByLabel('Show notes')).toBeDisabled()
   await toggleDisplayOptions(page)
   await expect(addNote).toBeEnabled()
-  await page.getByRole('button', { name: 'Quit' }).click()
+  await quit(page)
 
   await notes.click()
   page.once('dialog', (confirm) => confirm.accept())

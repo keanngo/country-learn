@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Button, Group, Paper, Text, TextInput } from '@mantine/core'
+import { Button, Paper, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { GuessResult, type NameThemAll } from './name-them-all-rules'
-import '../quiz.css'
+import { BackToMapButton, CountryNameInput, QuitButton, QuizBar, QuizScore } from '../quiz-bar'
 
 type NameThemAllBarProps = {
   quiz: NameThemAll
@@ -29,57 +29,51 @@ export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryInc
     setFeedback(result)
   }
 
+  const bestText = best === undefined ? t('noBest') : t('best', { best })
+
   return (
-    <>
-      <Paper className="quiz-bar" shadow="sm" p="sm" radius="md">
-        <Group gap="xs" wrap="nowrap">
-          {quiz.isOver ? (
-            <>
-              {isNewBest && <Text span fw={700} c="green.9">{t('newBest')}</Text>}
-              <Button variant="default" onClick={onTryAgain}>{t('tryAgain')}</Button>
-              {namedCount < total && <Button variant="default" onClick={onRetryIncorrect}>{t('retryIncorrect')}</Button>}
-              <Button variant="default" onClick={onQuit}>{t('backToMap')}</Button>
-            </>
-          ) : (
-            <>
-              <TextInput
-                w={280}
-                autoFocus
-                autoComplete="off"
-                spellCheck={false}
-                aria-label={t('countryName')}
-                className={feedback === GuessResult.Wrong ? 'wrong' : ''}
-                value={guess}
-                onChange={(event) => {
-                  setGuess(event.target.value)
-                  setFeedback(null)
-                }}
-                onKeyDown={(event) => {
-                  // isComposing: Enter is picking characters in a Chinese input method, not submitting
-                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) submitGuess()
-                }}
-                onAnimationEnd={() => setFeedback(null)}
-              />
-              {feedback === GuessResult.AlreadyNamed && <Text span c="ink.4">{t('alreadyNamed')}</Text>}
-              <Button
-                variant="default"
-                onClick={() => {
-                  setGuess('')
-                  setFeedback(null)
-                  onGiveUp()
-                }}
-              >
-                {t('giveUp')}
-              </Button>
-              <Button variant="default" onClick={onQuit}>{t('quit')}</Button>
-            </>
+    <QuizBar>
+      <QuizScore
+        score={quiz.isOver ? t('score', { right: namedCount, total }) : `${namedCount} / ${total}`}
+        best={quiz.retryIncorrectOfId ? undefined : bestText}
+      />
+      {quiz.isOver ? (
+        <>
+          {isNewBest && <Text fw={700} c="green.9">{t('newBest')}</Text>}
+          <Button onClick={onTryAgain}>{t('tryAgain')}</Button>
+          {namedCount < total && <Button className="soft-button" onClick={onRetryIncorrect}>{t('retryIncorrect')}</Button>}
+          <BackToMapButton onQuit={onQuit} />
+        </>
+      ) : (
+        <>
+          <CountryNameInput
+            isWrong={feedback === GuessResult.Wrong}
+            value={guess}
+            onChange={(typed) => {
+              setGuess(typed)
+              setFeedback(null)
+            }}
+            onEnter={submitGuess}
+            onAnimationEnd={() => setFeedback(null)}
+          />
+          {feedback === GuessResult.AlreadyNamed && (
+            <Paper className="above-bar" shadow="md">
+              {t('alreadyNamed')}
+            </Paper>
           )}
-        </Group>
-      </Paper>
-      <Paper className="name-counter" shadow="sm" p="sm" radius="md" fw={700}>
-        {quiz.isOver ? t('score', { right: namedCount, total }) : `${namedCount} / ${total}`}
-        {!quiz.retryIncorrectOfId && <> · {best === undefined ? t('noBest') : t('best', { best })}</>}
-      </Paper>
-    </>
+          <Button
+            className="soft-button"
+            onClick={() => {
+              setGuess('')
+              setFeedback(null)
+              onGiveUp()
+            }}
+          >
+            {t('giveUp')}
+          </Button>
+          <QuitButton onQuit={onQuit} />
+        </>
+      )}
+    </QuizBar>
   )
 }

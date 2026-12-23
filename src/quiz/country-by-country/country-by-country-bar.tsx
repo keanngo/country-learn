@@ -1,8 +1,8 @@
-import { ActionIcon, Button, Group, Paper, Text, TextInput } from '@mantine/core'
+import { Button, Paper, Text } from '@mantine/core'
 import { useHotkeys } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 import { getIncorrect, type CountryByCountry } from './country-by-country-rules'
-import '../quiz.css'
+import { BackToMapButton, CountryNameInput, QuitButton, QuizBar, QuizScore } from '../quiz-bar'
 
 type CountryByCountryBarProps = {
   quiz: CountryByCountry
@@ -20,7 +20,7 @@ const Result = ({ quiz, isRight }: { quiz: CountryByCountry; isRight: boolean })
   const answer = quiz.answers[quiz.current].trim()
   const name = t(quiz.countries[quiz.current].name, { ns: 'countries' })
   return (
-    <Text span className="result" w={280} ta="center" c={isRight ? 'green.9' : 'red.7'}>
+    <Text className="result" c={isRight ? 'green.9' : 'red.7'}>
       {isRight ? '✓' : '✗'} {answer === name ? name : `${answer || t('noAnswer')} → ${name}`}
     </Text>
   )
@@ -40,56 +40,33 @@ export const CountryByCountryBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry,
     ['TEXTAREA'],
   )
 
-  return (
-    <Paper className="quiz-bar" shadow="sm" p="sm" radius="md">
-      <Group gap="xs" wrap="nowrap">
-        {results && (
-          <Text span fw={700} className="score">
-            {t('score', { right: results.filter((isRight) => isRight).length, total: results.length })}
-          </Text>
-        )}
-        <ActionIcon variant="default" size="lg" aria-label={t('previousCountry')} disabled={isFirst} onClick={() => onMove(current - 1)}>
-          ←
-        </ActionIcon>
-        {results ? (
+  if (results)
+    return (
+      <QuizBar>
+        <Paper className="above-bar" shadow="md">
           <Result quiz={quiz} isRight={results[current]} />
-        ) : (
-          <TextInput
-            key={current}
-            w={280}
-            autoFocus
-            autoComplete="off"
-            spellCheck={false}
-            aria-label={t('countryName')}
-            value={answers[current]}
-            onChange={(event) => onAnswer(event.target.value)}
-            onKeyDown={(event) => {
-              // isComposing: Enter is picking characters in a Chinese input method, not submitting
-              if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
-              if (isLast) onSubmit()
-              else onMove(current + 1)
-            }}
-          />
-        )}
-        <ActionIcon variant="default" size="lg" aria-label={t('nextCountry')} disabled={isLast} onClick={() => onMove(current + 1)}>
-          →
-        </ActionIcon>
-        <Text span c="ink.4" className="progress">
-          {t('progress', { current: current + 1, total: answers.length })}
-        </Text>
-        {results ? (
-          <>
-            <Button key="try-again" variant="default" onClick={onRetry}>{t('tryAgain')}</Button>
-            {getIncorrect(quiz).length > 0 && (
-              <Button key="retry-incorrect" variant="default" onClick={onRetryIncorrect}>{t('retryIncorrect')}</Button>
-            )}
-            <Button key="new-quiz" variant="default" onClick={onStart}>{t('newQuiz')}</Button>
-          </>
-        ) : (
-          <Button key="submit" onClick={onSubmit}>{t('submit')}</Button>
-        )}
-        <Button variant="default" onClick={onQuit}>{results ? t('backToMap') : t('quit')}</Button>
-      </Group>
-    </Paper>
+        </Paper>
+        <QuizScore score={t('score', { right: results.filter((isRight) => isRight).length, total: results.length })} />
+        <Button key="try-again" onClick={onRetry}>{t('tryAgain')}</Button>
+        {getIncorrect(quiz).length > 0 && <Button className="soft-button" onClick={onRetryIncorrect}>{t('retryIncorrect')}</Button>}
+        <Button className="soft-button" onClick={onStart}>{t('newQuiz')}</Button>
+        <BackToMapButton onQuit={onQuit} />
+      </QuizBar>
+    )
+
+  return (
+    <QuizBar>
+      <div className="current-country">
+        {t('country')} <span className="current-number">{current + 1}</span>
+      </div>
+      <CountryNameInput
+        key={current}
+        value={answers[current]}
+        onChange={onAnswer}
+        onEnter={() => (isLast ? onSubmit() : onMove(current + 1))}
+      />
+      <Button key="submit" onClick={onSubmit}>{t('submit')}</Button>
+      <QuitButton onQuit={onQuit} />
+    </QuizBar>
   )
 }

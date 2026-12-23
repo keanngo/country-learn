@@ -33,11 +33,11 @@ The highest **Score** of a **Sudden-death quiz**, a **Name-them-all quiz**, a **
 _Avoid_: High score, record
 
 **Country-by-country quiz**:
-A **Quiz** of a set number of random countries, five by default, numbered and answered in order, with all the answers submitted at once.
+A **Quiz** of a set number of random countries, five by default, numbered on the map and all submitted at once. Each typed answer shows in a box beside its number.
 _Avoid_: Normal quiz, classic quiz
 
 **Name-them-all quiz**:
-A **Quiz** that asks for every matching country, shown in yellow. Each guess is checked on Enter, in any order, and a correct one turns its country green.
+A **Quiz** that asks for every matching country, shown in orange. Each guess is checked on Enter, in any order, and a correct one turns its country green.
 _Avoid_: Free quiz, list quiz
 
 **Find-on-map quiz**:

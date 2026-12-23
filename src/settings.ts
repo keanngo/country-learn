@@ -25,6 +25,8 @@ export const LABEL_GROWTH_WITH_ZOOM = 0.3
 export const POPULATION_STOPS = [0, 1e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8, 2e8, 5e8, 1e9]
 export const BEST_KNOWN_STEP = 5
 
+export const COUNTRY_NUMBER_SIZE = 24
+
 export const COPIED_MESSAGE_MS = 2000
 
 export const NOTE_ICON_SIZE = 12

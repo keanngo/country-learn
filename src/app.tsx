@@ -9,7 +9,8 @@ import { CountryNumbers } from './quiz/country-by-country/country-numbers'
 import { SuddenDeathBar } from './quiz/sudden-death/sudden-death-bar'
 import { FindOnMapBar } from './quiz/find-on-map/find-on-map-bar'
 import { TrueOrFalseBar } from './quiz/true-or-false/true-or-false-bar'
-import { QuizType } from './quiz/quiz'
+import { QUIZ_TYPE_NAMES, QuizType } from './quiz/quiz'
+import { QuizHeading } from './quiz/quiz-heading'
 import { useCountryByCountry } from './quiz/country-by-country/use-country-by-country'
 import { useFindOnMap } from './quiz/find-on-map/use-find-on-map'
 import { useNameThemAll } from './quiz/name-them-all/use-name-them-all'
@@ -118,7 +119,7 @@ export const App = () => {
   }
 
   const getQuizLayer = () => {
-    if (countryByCountry.quiz) return <CountryNumbers quiz={countryByCountry.quiz} />
+    if (countryByCountry.quiz) return <CountryNumbers quiz={countryByCountry.quiz} onMove={countryByCountry.moveTo} />
     if (nameThemAll.quiz)
       return <CountryNames countries={nameThemAll.quiz.isOver ? nameThemAll.quiz.countries : nameThemAll.quiz.named} />
   }
@@ -173,10 +174,16 @@ export const App = () => {
           <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
         </small>
         <Stack className="top-left" gap={12}>
-          <Title className="app-title" lh={1.55} textWrap="nowrap">
-            Country Learn
-          </Title>
-          {!isQuizzing && <SelectedAreaProgressCards selected={filters.continent} marks={marks} onSelect={selectArea} />}
+          {isQuizzing ? (
+            <QuizHeading name={t(QUIZ_TYPE_NAMES[quizType], { ns: 'quizTypes' })} filters={filters} />
+          ) : (
+            <>
+              <Title className="app-title" lh={1.55} textWrap="nowrap">
+                Country Learn
+              </Title>
+              <SelectedAreaProgressCards selected={filters.continent} marks={marks} onSelect={selectArea} />
+            </>
+          )}
         </Stack>
         <Stack className="bottom-left" gap={8}>
           {!isQuizzing && <MarkLegendCard />}
@@ -207,16 +214,14 @@ export const App = () => {
           </Button>
         </Stack>
         <Stack className="bottom-right" gap={8}>
-          {!isQuizzing && (
-            <Button
-              className="corner-button"
-              aria-label={t('viewLearning')}
-              leftSection={<LearningIcon />}
-              onClick={() => setIsViewingLearning(true)}
-            >
-              {t('viewLearning')}
-            </Button>
-          )}
+          <Button
+            className="corner-button"
+            aria-label={t('viewLearning')}
+            leftSection={<LearningIcon />}
+            onClick={() => setIsViewingLearning(true)}
+          >
+            {t('viewLearning')}
+          </Button>
           <ButtonDropdownMenu
             className="corner-button"
             label={t('language')}

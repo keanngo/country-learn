@@ -1,8 +1,7 @@
-import { useViewportSize } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 import { Marker, useZoomPanContext } from 'react-simple-maps'
 import { continents, countries, type Continent } from '../countries/countries'
-import { HEIGHT, WIDTH } from '../hooks/use-camera'
+import { useMapScale } from '../hooks/use-map-scale'
 import { getMark, Mark, type Marks } from '../marks'
 import { AREA_PROGRESS_CARD_MAX_ZOOM } from '../settings'
 
@@ -61,8 +60,7 @@ export const SelectedAreaProgressCards = ({ selected, marks, onSelect }: AreaPro
 
 export const MapAreaProgressCards = ({ selected, marks, onSelect }: AreaProgressCardsProps) => {
   const { k: zoom } = useZoomPanContext()
-  const { width, height } = useViewportSize()
-  const mapScale = Math.min(width / WIDTH, height / HEIGHT)
+  const mapScale = useMapScale()
   if (mapScale === 0 || zoom > AREA_PROGRESS_CARD_MAX_ZOOM) return null
 
   return continents
