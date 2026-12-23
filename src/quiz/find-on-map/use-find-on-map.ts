@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Country } from '../../countries/countries'
-import { answerFindOnMap, canClick, type FindOnMap } from './find-on-map-rules'
+import { answerFindOnMap, canClick, getFindOnMapClassName, type FindOnMap } from './find-on-map-rules'
 import { QUIZ_TYPE_NAMES, QuizType, type QuizSetup } from '../quiz'
 import { saveQuiz } from '../quiz-history'
 import { createSuddenDeath, getAsked, moveToNextCountry } from '../sudden-death/sudden-death-rules'
@@ -17,6 +17,8 @@ export const useFindOnMap = ({ countries, filters, marks, camera, bests }: QuizS
 
   return {
     quiz,
+    getClassName: (country: Country) => getFindOnMapClassName(quiz!, country),
+    isHidingName: () => !quiz!.isOver,
     start: () => {
       setQuiz(createSuddenDeath(countries, marks))
       camera.panToArea(filters)

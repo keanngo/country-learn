@@ -42,3 +42,10 @@ export const submitCountryByCountry = (quiz: CountryByCountry): CountryByCountry
   ...quiz,
   results: quiz.countries.map((country, index) => isCorrect(quiz.answers[index], country)),
 })
+
+export const getCountryByCountryClassName = (quiz: CountryByCountry, country: Country) => {
+  const index = quiz.countries.indexOf(country)
+  if (index === -1) return ''
+  const isAnswered = !quiz.results && quiz.answers[index].trim() !== ''
+  return `asked ${index === quiz.current ? 'current' : ''} ${isAnswered ? 'answered' : ''} ${quiz.results?.[index] ? 'correct' : ''}`
+}

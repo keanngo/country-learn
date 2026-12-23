@@ -1,13 +1,5 @@
 import { Marker, useZoomPanContext } from 'react-simple-maps'
-import type { Country } from '../../countries/countries'
-import type { CountryByCountry } from './country-by-country-rules'
-
-export const getCountryByCountryClassName = (quiz: CountryByCountry, country: Country) => {
-  const index = quiz.countries.indexOf(country)
-  if (index === -1) return ''
-  const isAnswered = !quiz.results && quiz.answers[index].trim() !== ''
-  return `asked ${index === quiz.current ? 'current' : ''} ${isAnswered ? 'answered' : ''} ${quiz.results?.[index] ? 'correct' : ''}`
-}
+import { getCountryByCountryClassName, type CountryByCountry } from './country-by-country-rules'
 
 const CountryQuizNumber = ({ number }: { number: number }) => {
   const { k: zoom } = useZoomPanContext()

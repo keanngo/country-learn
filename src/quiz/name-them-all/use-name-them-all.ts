@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import type { Country } from '../../countries/countries'
 import {
   createNameThemAll,
   createNameThemAllRetryIncorrect,
   findGuessedCountry,
+  getNameThemAllClassName,
   getUnnamed,
   giveUp,
   nameCountry,
@@ -39,6 +41,8 @@ export const useNameThemAll = ({ countries, filters, camera, bests }: QuizSetup)
 
   return {
     quiz,
+    getClassName: (country: Country) => getNameThemAllClassName(quiz!, country),
+    isHidingName: (country: Country) => !quiz!.isOver && getUnnamed(quiz!).includes(country),
     start: () => begin(createNameThemAll(countries)),
     quit: () => setQuiz(null),
     guess,

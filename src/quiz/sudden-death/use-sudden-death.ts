@@ -1,7 +1,16 @@
 import { useState } from 'react'
+import type { Country } from '../../countries/countries'
 import { QUIZ_TYPE_NAMES, QuizType, type QuizSetup } from '../quiz'
 import { saveQuiz } from '../quiz-history'
-import { answerSuddenDeath, createSuddenDeath, getAsked, getCurrentCountry, moveToNextCountry, type SuddenDeath } from './sudden-death-rules'
+import {
+  answerSuddenDeath,
+  createSuddenDeath,
+  getAsked,
+  getCurrentCountry,
+  getSuddenDeathClassName,
+  moveToNextCountry,
+  type SuddenDeath,
+} from './sudden-death-rules'
 
 export const useSuddenDeath = ({ countries, filters, marks, camera, bests }: QuizSetup) => {
   const [quiz, setQuiz] = useState<SuddenDeath | null>(null)
@@ -26,6 +35,8 @@ export const useSuddenDeath = ({ countries, filters, marks, camera, bests }: Qui
 
   return {
     quiz,
+    getClassName: (country: Country) => getSuddenDeathClassName(quiz!, country),
+    isHidingName: (country: Country) => !quiz!.isOver && getCurrentCountry(quiz!) === country,
     start: () => {
       begin(createSuddenDeath(countries, marks))
       bests.clearNewBest()

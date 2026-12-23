@@ -5,11 +5,8 @@ import { CountryNames } from './country-names'
 import { CountryFilters, DEFAULT_FILTERS, getMatchingCountries, type Filters } from './country-filters'
 import { CountryByCountryBar } from './quiz/country-by-country/country-by-country-bar'
 import { NameThemAllBar } from './quiz/name-them-all/name-them-all-bar'
-import { getNameThemAllClassName, getUnnamed } from './quiz/name-them-all/name-them-all-rules'
-import { CountryNumbers, getCountryByCountryClassName } from './quiz/country-by-country/country-numbers'
-import { getCurrentCountry, getSuddenDeathClassName } from './quiz/sudden-death/sudden-death-rules'
+import { CountryNumbers } from './quiz/country-by-country/country-numbers'
 import { SuddenDeathBar } from './quiz/sudden-death/sudden-death-bar'
-import { getFindOnMapClassName } from './quiz/find-on-map/find-on-map-rules'
 import { FindOnMapBar } from './quiz/find-on-map/find-on-map-bar'
 import { QUIZ_TYPE_NAMES, QuizType } from './quiz/quiz'
 import { useCountryByCountry } from './quiz/country-by-country/use-country-by-country'
@@ -59,14 +56,17 @@ export const App = () => {
   const suddenDeath = useSuddenDeath(quizSetup)
   const findOnMap = useFindOnMap(quizSetup)
 
-  const isQuizzing = countryByCountry.quiz !== null || nameThemAll.quiz !== null || suddenDeath.quiz !== null || findOnMap.quiz !== null
+  const quizzes = {
+    [QuizType.SuddenDeath]: suddenDeath,
+    [QuizType.CountryByCountry]: countryByCountry,
+    [QuizType.NameThemAll]: nameThemAll,
+    [QuizType.FindOnMap]: findOnMap,
+  }
+  const activeQuiz = Object.values(quizzes).find(({ quiz }) => quiz !== null)
+
+  const isQuizzing = activeQuiz !== undefined
   const isFinding = findOnMap.quiz !== null && !findOnMap.quiz.isOver
-  const isBeingAsked =
-    hoveredCountry &&
-    ((countryByCountry.quiz && !countryByCountry.quiz.results && countryByCountry.quiz.countries.includes(hoveredCountry)) ||
-      (nameThemAll.quiz && !nameThemAll.quiz.isOver && getUnnamed(nameThemAll.quiz).includes(hoveredCountry)) ||
-      (suddenDeath.quiz && !suddenDeath.quiz.isOver && getCurrentCountry(suddenDeath.quiz) === hoveredCountry))
-  const shownCountry = isBeingAsked || isFinding ? null : hoveredCountry
+  const shownCountry = hoveredCountry && activeQuiz?.isHidingName(hoveredCountry) ? null : hoveredCountry
   const isHidingHover = (countryByCountry.quiz || (suddenDeath.quiz && !suddenDeath.quiz.isOver)) && !isShowingHoverDuringQuiz
 
   const canStartQuiz =
@@ -85,18 +85,10 @@ export const App = () => {
     setQuizSize(DEFAULT_QUIZ_SIZE)
   }
 
-  const startQuiz = () => {
-    if (quizType === QuizType.SuddenDeath) suddenDeath.start()
-    else if (quizType === QuizType.NameThemAll) nameThemAll.start()
-    else if (quizType === QuizType.FindOnMap) findOnMap.start()
-    else countryByCountry.start()
-  }
+  const startQuiz = () => quizzes[quizType].start()
 
   const getCountryClassName = (country: Country) => {
-    if (countryByCountry.quiz) return getCountryByCountryClassName(countryByCountry.quiz, country)
-    if (nameThemAll.quiz) return getNameThemAllClassName(nameThemAll.quiz, country)
-    if (suddenDeath.quiz) return getSuddenDeathClassName(suddenDeath.quiz, country)
-    if (findOnMap.quiz) return getFindOnMapClassName(findOnMap.quiz, country)
+    if (activeQuiz) return activeQuiz.getClassName(country)
     const mark = getMark(marks, country)
     return mark === Mark.None ? '' : mark
   }

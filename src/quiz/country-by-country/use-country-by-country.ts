@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import type { Country } from '../../countries/countries'
 import {
   createCountryByCountry,
   createCountryByCountryRetryIncorrect,
+  getCountryByCountryClassName,
   retryCountryByCountry,
   submitCountryByCountry,
   type CountryByCountry,
@@ -25,6 +27,8 @@ export const useCountryByCountry = ({ countries, size, filters, marks, camera }:
 
   return {
     quiz,
+    getClassName: (country: Country) => getCountryByCountryClassName(quiz!, country),
+    isHidingName: (country: Country) => !quiz!.results && quiz!.countries.includes(country),
     start: () => begin(createCountryByCountry(countries, size, marks)),
     quit: () => setQuiz(null),
     moveTo: (index: number) => setQuiz({ ...quiz!, current: index }),
