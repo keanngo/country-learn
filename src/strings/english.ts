@@ -54,9 +54,13 @@ export const english = {
 
   viewLearning: 'View learning',
   learning: 'Learning',
+  countries: 'countries',
+  quizzesFinished_one: '{{count}} quiz finished',
+  quizzesFinished_other: '{{count}} quizzes finished',
   export: 'Export',
   import: 'Import',
   copied: 'Copied to clipboard',
+  removeAll: 'Remove all',
   confirmRemoveLearning: 'Delete all marks, quizzes, notes and bests?',
   learningToImport: 'Learning JSON to import',
   pasteLearning: 'Paste exported learning JSON here',

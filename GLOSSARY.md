@@ -65,7 +65,7 @@ The number of countries answered correctly in a **Quiz**.
 _Avoid_: Points, streak
 
 **Quiz history**:
-Every finished **Quiz**, kept in the browser: when it ended, its type, the filters, and which countries were right and which were wrong. Shown as JSON by View learning, beside the **Marks** and **Notes**. A quiz that is quit is not kept.
+Every finished **Quiz**, kept in the browser: when it ended, its type, the filters, and which countries were right and which were wrong. Counted by View learning, in total and for each quiz type, and exported by it with the **Marks** and **Notes**. A quiz that is quit is not kept.
 _Avoid_: Scores, results log
 
 **Mark**:

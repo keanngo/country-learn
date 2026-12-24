@@ -64,9 +64,13 @@ export const chinese: typeof english = {
 
   viewLearning: '查看学习记录',
   learning: '学习记录',
+  countries: '个国家',
+  quizzesFinished_one: '已完成 {{count}} 次测验',
+  quizzesFinished_other: '已完成 {{count}} 次测验',
   export: '导出',
   import: '导入',
   copied: '已复制到剪贴板',
+  removeAll: '全部删除',
   confirmRemoveLearning: '删除所有标记、测验、笔记和最佳成绩？',
   learningToImport: '要导入的学习记录 JSON',
   pasteLearning: '在此粘贴导出的学习记录 JSON',

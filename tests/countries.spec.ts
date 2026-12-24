@@ -59,6 +59,12 @@ const quit = async (page: Page) => {
   await page.getByRole('button', { name: 'Quit' }).click()
 }
 
+const readLearning = (page: Page) =>
+  page.evaluate(() => {
+    const read = (key: string) => JSON.parse(localStorage.getItem(key) ?? 'null')
+    return { marks: read('country-marks'), quizzes: read('quiz-history'), notes: read('map-notes'), bests: read('quiz-bests') }
+  })
+
 test('there are 197 countries', () => {
   expect(countries).toHaveLength(197)
 })
@@ -304,7 +310,6 @@ test('a sudden-death quiz', async ({ page }) => {
   await page.evaluate(() => (Math.random = () => 0))
   const input = page.getByLabel('Country name')
   const map = page.locator('.world-map')
-  const dialog = page.getByRole('dialog')
   const expectToBeZoomedTo = async (code: string) => {
     const [shape, area] = [(await page.getByTestId(code).boundingBox())!, (await map.boundingBox())!]
     expect(shape.width > area.width * 0.15 || shape.height > area.height * 0.15, `the camera should be zoomed to ${code}`).toBe(true)
@@ -344,8 +349,7 @@ test('a sudden-death quiz', async ({ page }) => {
   await page.getByRole('button', { name: 'Back to map' }).click()
 
   await page.reload()
-  await page.getByRole('button', { name: 'View learning' }).click()
-  const learning = JSON.parse(await dialog.locator('pre').innerText())
+  const learning = await readLearning(page)
   expect(learning.quizzes[0]).toMatchObject({
     type: 'Sudden death',
     numCountries: 3,
@@ -355,7 +359,6 @@ test('a sudden-death quiz', async ({ page }) => {
   const worldFilters = { continent: 'World', region: null, population: { min: null, max: null }, bestKnown: 197 }
   expect(learning.quizzes[0].filters).toEqual(worldFilters)
   expect(learning.bests).toEqual([{ type: 'Sudden death', filters: worldFilters, best: 2, quizId: learning.quizzes[0].id }])
-  await dialog.locator('.mantine-Modal-close').click()
 
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expectScore(page, '0 in a row', 'Best 2')
@@ -461,13 +464,14 @@ test('both main quizzes change marks, and a change can be turned off and on', as
 
   await page.reload()
   await expect(page.locator('.results-card')).toHaveCount(0)
-  await page.getByRole('button', { name: 'View learning' }).click()
-  const { marks } = JSON.parse(await page.getByRole('dialog').locator('pre').innerText())
+  const { marks } = await readLearning(page)
   expect(marks).toMatchObject({
     Afghanistan: { mark: 'learnt', correctInQuiz: [] },
     Algeria: { mark: 'prioritise', correctInQuiz: ['Find on map'] },
     Andorra: { mark: 'prioritise', correctInQuiz: [] },
   })
+  await page.getByRole('button', { name: 'View learning' }).click()
+  await expect(page.locator('.mark-counts tr')).toHaveText(['2Prioritise', '194Normal', '1Learnt'])
   await page.locator('.mantine-Modal-close').click()
   await expect(page.getByTestId('AF')).toHaveClass(/learnt/)
   await expect(page.getByTestId('AL')).not.toHaveClass(/learnt|prioritise/)
@@ -511,8 +515,7 @@ test.describe('on a sideways phone', () => {
     await tap('Back to map')
 
     await page.reload()
-    await tap('View learning')
-    const learning = JSON.parse(await page.getByRole('dialog').locator('pre').innerText())
+    const learning = await readLearning(page)
     expect(learning.quizzes[0]).toMatchObject({
       type: 'True or false',
       numCountries: 3,
@@ -520,6 +523,8 @@ test.describe('on a sideways phone', () => {
       wrong: ['Algeria'],
     })
     expect(learning.bests).toMatchObject([{ type: 'True or false', best: 2, quizId: learning.quizzes[0].id }])
+    await tap('View learning')
+    await expect(page.getByRole('heading', { name: '1 quiz finished' })).toBeVisible()
     await page.getByRole('dialog').locator('.mantine-Modal-close').tap()
 
     await setRandom(0)
@@ -599,8 +604,7 @@ test('a finished quiz shows in View learning after a reload', async ({ page, con
   await page.evaluate(() => (Math.random = () => 0))
   const viewLearning = page.getByRole('button', { name: 'View learning' })
   const dialog = page.getByRole('dialog')
-  const readLearning = async () => JSON.parse(await dialog.locator('pre').innerText())
-  const readHistory = async () => (await readLearning()).quizzes
+  const quizCounts = page.locator('.quiz-counts tr')
 
   await pick(page, 'Quiz type', 'Country by country')
   await page.getByRole('button', { name: 'Start quiz' }).click()
@@ -616,7 +620,10 @@ test('a finished quiz shows in View learning after a reload', async ({ page, con
 
   await page.reload()
   await viewLearning.click()
-  const history = await readHistory()
+  await expect(page.locator('.mark-counts tr')).toHaveText(['0Prioritise', '197Normal', '0Learnt'])
+  await expect(page.getByRole('heading', { name: '2 quizzes finished' })).toBeVisible()
+  await expect(quizCounts).toHaveText(['Sudden death0', 'Find on map0', 'Name them all0', 'True or false0', 'Country by country2'])
+  const { quizzes: history } = await readLearning(page)
   expect(history).toHaveLength(2)
   const [retry, first] = history
   expect(first.id).toMatch(/^[a-z0-9]{12}$/)
@@ -648,11 +655,13 @@ test('a finished quiz shows in View learning after a reload', async ({ page, con
   await expect(dialog.getByText('That is not learning JSON')).toBeVisible()
   await dialog.getByLabel('Learning JSON to import').fill(JSON.stringify({ marks: {}, quizzes: [older, first, newer] }))
   await dialog.getByRole('button', { name: 'Add to learning' }).click()
-  expect((await readHistory()).map(({ id }: { id: string }) => id)).toEqual(['newerquiz001', retry.id, first.id, 'olderquiz001'])
+  await expect(page.getByRole('heading', { name: '4 quizzes finished' })).toBeVisible()
+  expect((await readLearning(page)).quizzes.map(({ id }: { id: string }) => id)).toEqual(['newerquiz001', retry.id, first.id, 'olderquiz001'])
 
   page.once('dialog', (confirm) => confirm.accept())
-  await dialog.getByRole('button', { name: 'Remove' }).click()
-  expect(await readLearning()).toEqual({ marks: {}, quizzes: [], notes: [], bests: [] })
+  await dialog.getByRole('button', { name: 'Remove all' }).click()
+  await expect(page.getByRole('heading', { name: '0 quizzes finished' })).toBeVisible()
+  expect(await readLearning(page)).toEqual({ marks: {}, quizzes: null, notes: [], bests: [] })
   await dialog.locator('.mantine-Modal-close').click()
   await expect(dialog).toHaveCount(0)
 })
@@ -785,11 +794,9 @@ test('a note is added, kept after a reload, edited and removed', async ({ page }
   await page.keyboard.type(' inland')
   await page.getByRole('button', { name: 'Save' }).click()
 
-  await page.getByRole('button', { name: 'View learning' }).click()
-  const learning = JSON.parse(await page.getByRole('dialog').locator('pre').innerText())
+  const learning = await readLearning(page)
   expect(learning.notes).toHaveLength(1)
   expect(learning.notes[0].text).toBe('Niger is inland')
-  await page.getByRole('dialog').locator('.mantine-Modal-close').click()
 
   await setDisplayOption(page, 'Show notes', false)
   await expect(notes).toHaveCount(0)

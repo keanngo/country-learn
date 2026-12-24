@@ -37,6 +37,8 @@ export const RESULTS_VISIBLE_ROWS = 8
 export const MARK_FILL_DELAY_MS = 400
 export const MARK_FILL_STEP_MS = 150
 
+export const LEARNING_RING_SIZE = 222
+export const LEARNING_RING_THICKNESS = 26
 export const COPIED_MESSAGE_MS = 2000
 
 export const NOTE_ICON_SIZE = 12
