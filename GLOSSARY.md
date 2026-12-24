@@ -13,7 +13,7 @@ Land on the map that is not a **Country**, such as Hong Kong, Greenland or Antar
 _Avoid_: Other place, dependency
 
 **Learned**:
-A **Country** is learned when you can name it from its place on the map and find it from its name. It is marked Learnt after two right answers in the **Main quizzes**, in any mix.
+A **Country** is learned when you can name it from its place on the map and find it from its name. It is marked Learnt after one right answer in a **Main quiz**, or three if it was Prioritise.
 _Avoid_: Known, completed
 
 **Neighbour**:

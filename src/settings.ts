@@ -6,7 +6,11 @@ export const MARK_WEIGHTS: Record<Mark, number> = {
   [Mark.Learnt]: 0.1,
 }
 
-export const CORRECT_ANSWERS_TO_MOVE_UP = 2
+export const CORRECT_ANSWERS_TO_MOVE_UP: Record<Mark, number> = {
+  [Mark.Prioritise]: 2,
+  [Mark.Normal]: 1,
+  [Mark.Learnt]: Infinity,
+}
 
 export const DEFAULT_QUIZ_SIZE = 5
 export const NEXT_COUNTRY_DELAY_MS = 700

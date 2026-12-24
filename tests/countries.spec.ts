@@ -434,8 +434,16 @@ test('both main quizzes change marks, and a change can be turned off and on', as
     await input.fill(name)
     await input.press('Enter')
   }
-  await expect(rows).toHaveText(['Algeria ✗ MissedPrioritise', 'Albania Needs 1 more correct', 'Afghanistan Needs 1 more correct'])
-  await expect(updatedCount).toHaveText('Updated 1 mark')
+  await expect(rows).toHaveText(['Algeria ✗ MissedPrioritise', 'Albania Learnt', 'Afghanistan Learnt'])
+  await expect(updatedCount).toHaveText('Updated 3 marks')
+
+  await markButton('Afghanistan').click()
+  await expect(markButton('Afghanistan')).toHaveAttribute('aria-pressed', 'false')
+  await expect(updatedCount).toHaveText('Updated 2 marks')
+  await markButton('Afghanistan').click()
+  await expect(updatedCount).toHaveText('Updated 3 marks')
+  await markButton('Albania').click()
+  await expect(updatedCount).toHaveText('Updated 2 marks')
   await page.getByRole('button', { name: 'Back to map' }).click()
   await expect(page.locator('.results-card')).toHaveCount(0)
   await expect(page.getByTestId('DZ')).toHaveClass(/prioritise/)
@@ -447,16 +455,10 @@ test('both main quizzes change marks, and a change can be turned off and on', as
     await expect(page.locator('.asked-name')).toHaveText(name)
     await clickCountry(code)
   }
-  await expect(rows).toHaveText(['Andorra ✗ MissedPrioritise', 'Algeria Needs 1 more correct', 'Albania Learnt', 'Afghanistan Learnt'])
-  await expect(updatedCount).toHaveText('Updated 3 marks')
-
-  await markButton('Afghanistan').click()
-  await expect(markButton('Afghanistan')).toHaveAttribute('aria-pressed', 'false')
+  await expect(rows).toHaveText(['Andorra ✗ MissedPrioritise', 'Algeria Needs 1 more correct', 'Albania Learnt', 'Afghanistan No change'])
   await expect(updatedCount).toHaveText('Updated 2 marks')
-  await markButton('Afghanistan').click()
-  await expect(updatedCount).toHaveText('Updated 3 marks')
   await markButton('Albania').click()
-  await expect(updatedCount).toHaveText('Updated 2 marks')
+  await expect(updatedCount).toHaveText('Updated 1 mark')
 
   await page.reload()
   await expect(page.locator('.results-card')).toHaveCount(0)
@@ -464,7 +466,6 @@ test('both main quizzes change marks, and a change can be turned off and on', as
   const { marks } = JSON.parse(await page.getByRole('dialog').locator('pre').innerText())
   expect(marks).toMatchObject({
     Afghanistan: { mark: 'learnt', correctInQuiz: [] },
-    Albania: { mark: 'normal', correctInQuiz: ['Sudden death'] },
     Algeria: { mark: 'prioritise', correctInQuiz: ['Find on map'] },
     Andorra: { mark: 'prioritise', correctInQuiz: [] },
   })

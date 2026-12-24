@@ -13,7 +13,7 @@ export const ResultsCard = ({ markChanges }: { markChanges: MarkChanges }) => {
 
   const getNote = ({ isRight, after }: AnsweredCountry) => {
     if (!isRight || after.mark === Mark.Learnt) return t('noChange')
-    return t('needsMoreCorrect', { count: CORRECT_ANSWERS_TO_MOVE_UP - after.correctInQuiz.length })
+    return t('needsMoreCorrect', { count: CORRECT_ANSWERS_TO_MOVE_UP[after.mark] - after.correctInQuiz.length })
   }
 
   const getFillDelay = (row: AnsweredCountry) => {

@@ -28,7 +28,7 @@ const addCorrectQuiz = (progress: MarkProgress, quizName: string): MarkProgress 
   progress.mark === Mark.Learnt ? progress : { ...progress, correctInQuiz: [...progress.correctInQuiz, quizName] }
 
 const moveUpIfReady = (progress: MarkProgress): MarkProgress =>
-  progress.correctInQuiz.length < CORRECT_ANSWERS_TO_MOVE_UP
+  progress.correctInQuiz.length < CORRECT_ANSWERS_TO_MOVE_UP[progress.mark]
     ? progress
     : { mark: MARK_AFTER_ENOUGH_CORRECT[progress.mark], correctInQuiz: [] }
 
