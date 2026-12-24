@@ -48,6 +48,10 @@ _Avoid_: Free quiz, list quiz
 A **Quiz** that shows a country name and asks you to click that country on the map, one at a time, until a wrong click or every matching country is found. The camera stays still between countries. Its **Score** is how many were found in a row, and it has its own **Best**.
 _Avoid_: Click quiz, locate quiz
 
+**Tiny country ring**:
+The orange ring round a **Country** still to answer in a **Find-on-map quiz** or a **Name-them-all quiz** when its largest piece of land is under 5 pixels on the whole-world view. Clicking the ring is the same as clicking the country. It goes away once the country is answered, or once you zoom in until its land is as big as the ring.
+_Avoid_: Dot, pin, marker
+
 **True-or-false quiz**:
 A **Quiz** that jumps to one country at a time and asks whether a name is its name, until a wrong answer or every matching country is answered. Half the names are real, and the rest are **False names**. Its **Score** is how many were right in a row, and it has its own **Best**.
 _Avoid_: Yes-or-no quiz

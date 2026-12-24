@@ -44,6 +44,7 @@ export type Country = {
   knownRank: number
   bounds: Box
   numberPosition: [number, number]
+  mainLand: Box
 }
 
 const positionsById = new Map(positions.map((position) => [position.id, position]))

@@ -22,6 +22,7 @@ import { useMarkChanges } from './quiz/use-mark-changes'
 import { useQuizHistory } from './quiz/use-quiz-history'
 import { LearningPopup } from './quiz/learning-popup'
 import { ResultsCard } from './quiz/results-card'
+import { TinyCountryRings } from './quiz/tiny-country-rings'
 import { MapAreaProgressCards, SelectedAreaProgressCards } from './main-page/area-progress-cards'
 import { DisplayOptions } from './main-page/display-options'
 import { LanguageIcon, LearningIcon, NoteIcon } from './main-page/icons'
@@ -127,6 +128,8 @@ export const App = () => {
     return highlightedCountries.includes(country) ? 'matching' : ''
   }
 
+  const unansweredCountries = countries.filter((country) => getCountryClassName(country) === 'unnamed')
+
   const rightClickCountry = (country: Country) => {
     if (isQuizzing) return
     const before = marks[country.name]
@@ -185,6 +188,7 @@ export const App = () => {
           layers={
             <>
               {getQuizLayer()}
+              <TinyCountryRings countries={unansweredCountries} onClick={clickCountry} />
               {!isQuizzing && isShowingNames && <CountryNames countries={matchingCountries} />}
               {!isQuizzing && isShowingAreaProgressCards && <MapAreaProgressCards selected={filters.continent} marks={marks} masteredAreas={masteredAreas} onSelect={selectArea} />}
               <NoteLayer notes={notes} />

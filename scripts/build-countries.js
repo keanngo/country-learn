@@ -291,14 +291,17 @@ const getBounds = (id) => {
 // Russia's sits lower, to clear the Europe area progress card.
 const customNumberPositions = { Fiji: [178, -17.8], Russia: [43.01, 55.67] }
 
-// The point furthest from any border, in the biggest piece of land that the map zooms to.
-const getNumberPosition = (id, [west, south, east, north]) => {
-  const [mainLand] = getLand(id)
+// The biggest piece of land that the map zooms to.
+const getMainLand = (id, [west, south, east, north]) =>
+  getLand(id)
     .filter((land) => {
       const box = getBox(land)
       return box[0] < east && box[2] > west && box[1] < north && box[3] > south
     })
-    .sort((a, b) => getSize(getBox(b)) - getSize(getBox(a)))
+    .sort((a, b) => getSize(getBox(b)) - getSize(getBox(a)))[0]
+
+// The point in the main land furthest from any border.
+const getNumberPosition = (mainLand) => {
   const [longitude, latitude] = polylabel(mainLand, 0.01)
   return getPosition(latitude, longitude)
 }
@@ -379,8 +382,9 @@ const countries = addKnownRanks(
 
 const positions = countries.map(({ id, name }) => {
   const bounds = customBounds[name] ?? getBounds(id)
-  const numberPosition = customNumberPositions[name] ?? getNumberPosition(id, bounds)
-  return { id, bounds, numberPosition }
+  const mainLand = getMainLand(id, bounds)
+  const numberPosition = customNumberPositions[name] ?? getNumberPosition(mainLand)
+  return { id, bounds, numberPosition, mainLand: getBox(mainLand).map((value) => Number(value.toFixed(3))) }
 })
 
 const continentNames = ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania']

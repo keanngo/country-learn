@@ -13,7 +13,7 @@ export const CORRECT_ANSWERS_TO_MOVE_UP: Record<Mark, number> = {
 }
 
 export const DEFAULT_QUIZ_SIZE = 5
-export const NEXT_COUNTRY_DELAY_MS = 700
+export const NEXT_COUNTRY_DELAY_MS = 300
 export const REAL_NAME_DELAY_MS = 1500
 export const FALSE_NAME_NEAREST_COUNT = 5
 
@@ -34,6 +34,9 @@ export const POPULATION_STOPS = [0, 1e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8,
 export const BEST_KNOWN_STEP = 5
 
 export const COUNTRY_NUMBER_SIZE = 24
+
+export const TINY_COUNTRY_MAX_SIZE = 5
+export const TINY_COUNTRY_RING_SIZE = 16
 
 export const RESULTS_VISIBLE_ROWS = 8
 export const MARK_FILL_DELAY_MS = 400

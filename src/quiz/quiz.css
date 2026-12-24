@@ -496,6 +496,22 @@
   stroke-width: 3;
 }
 
+.ring-edge {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6;
+}
+
+.ring {
+  fill: color-mix(in srgb, var(--mantine-color-orange-4) 45%, transparent);
+  stroke: var(--mantine-color-orange-8);
+  stroke-width: 3;
+}
+
+.finding .tiny-country-ring:hover .ring {
+  fill: var(--mantine-color-orange-7);
+}
+
 .finding .country:not(.named):hover {
   fill: var(--mantine-color-orange-7);
 }
