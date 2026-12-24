@@ -13,7 +13,7 @@ Land on the map that is not a **Country**, such as Hong Kong, Greenland or Antar
 _Avoid_: Other place, dependency
 
 **Learned**:
-A **Country** is learned when you can name it from seeing its location on the map.
+A **Country** is learned when you can name it from its place on the map and find it from its name. It is marked Learnt after a right answer in both **Main quizzes**, or by right-clicking it.
 _Avoid_: Known, completed
 
 **Neighbour**:
@@ -27,6 +27,10 @@ _Avoid_: Run, game, round, session
 **Sudden-death quiz**:
 The default **Quiz**. The camera jumps to one random country at a time, weighted by **Marks**, and the quiz goes on until one is named wrong or every matching country is named. Its **Score** is how many were named in a row, and the highest **Score** for each exact set of filters is kept as its **Best**.
 _Avoid_: Streak quiz, endless quiz
+
+**Main quiz**:
+A **Sudden-death quiz** or a **Find-on-map quiz**, listed above the line in the Quiz type dropdown. Only these can change **Marks** when they end.
+_Avoid_: Core quiz, primary quiz
 
 **Best**:
 The highest **Score** of a **Sudden-death quiz**, a **Name-them-all quiz**, a **Find-on-map quiz** or a **True-or-false quiz** for one exact set of filters, kept per quiz type. Only a fresh quiz can set one, not a **Retry incorrect**. Kept in the browser and exported by View learning with the **Quiz history**.
@@ -65,7 +69,7 @@ Every finished **Quiz**, kept in the browser: when it ended, its type, the filte
 _Avoid_: Scores, results log
 
 **Mark**:
-A colour you give a **Country** by right-clicking it: red to prioritise it, green once it is **Learned**, and a third right-click clears it. Kept in the browser with the time it was set, shown on the map outside a **Quiz**, and used to weight which countries a **Country-by-country quiz** picks.
+A colour you give a **Country** by right-clicking it: red to prioritise it, green once it is **Learned**, and a third right-click clears it. The end of a **Main quiz** also changes marks, and its results card lets you turn each change off. Kept in the browser with its progress, which is the **Main quizzes** the country was right in since the mark last changed or its last miss, and the time either last changed. Shown on the map outside a **Quiz**, and used to weight which countries a **Country-by-country quiz** picks.
 _Avoid_: Preference, flag, tag
 
 **Note**:

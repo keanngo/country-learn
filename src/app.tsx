@@ -17,9 +17,12 @@ import { useNameThemAll } from './quiz/name-them-all/use-name-them-all'
 import { useSuddenDeath } from './quiz/sudden-death/use-sudden-death'
 import { useTrueOrFalse } from './quiz/true-or-false/use-true-or-false'
 import { useBests } from './quiz/use-bests'
+import { useMarkChanges } from './quiz/use-mark-changes'
 import { LearningPopup } from './quiz/learning-popup'
+import { ResultsCard } from './quiz/results-card'
 import { MapAreaProgressCards, SelectedAreaProgressCards, type Area } from './main-page/area-progress-cards'
-import { DisplayOptions, MarkLegendCard } from './main-page/display-options'
+import { DisplayOptions } from './main-page/display-options'
+import { MarkLegendCard } from './main-page/mark-legend-card'
 import { LanguageIcon, LearningIcon, NoteIcon } from './main-page/icons'
 import { ButtonDropdownMenu } from './main-page/button-dropdown-menu'
 import { QuizStartPanel } from './main-page/quiz-start-panel'
@@ -52,7 +55,13 @@ export const App = () => {
   const matchingCountries = getMatchingCountries(filters)
   const size = Number(quizSize)
   const bests = useBests(filters)
-  const quizSetup = { countries: matchingCountries, size, filters, marks, camera, bests }
+  const changeMarks = (next: Marks) => {
+    storeMarks(next)
+    setMarks(next)
+  }
+
+  const markChanges = useMarkChanges(marks, changeMarks)
+  const quizSetup = { countries: matchingCountries, size, filters, marks, camera, bests, markChanges }
   // hooks
   // each quiz type's .quiz is the quiz on screen, still being played or showing its results; null when there is none
   const countryByCountry = useCountryByCountry(quizSetup)
@@ -93,9 +102,13 @@ export const App = () => {
     camera.panToArea(next)
   }
 
-  const startQuiz = () => quizzes[quizType].start()
+  const startQuiz = () => {
+    markChanges.clear()
+    quizzes[quizType].start()
+  }
 
   const quitQuiz = () => {
+    markChanges.clear()
     activeQuiz!.quit()
     camera.panToArea(filters)
   }
@@ -105,13 +118,8 @@ export const App = () => {
   const getCountryClassName = (country: Country) => {
     if (activeQuiz) return activeQuiz.getClassName(country)
     const mark = getMark(marks, country)
-    if (mark !== Mark.None) return mark
+    if (mark !== Mark.Normal) return mark
     return highlightedCountries.includes(country) ? 'matching' : ''
-  }
-
-  const changeMarks = (next: Marks) => {
-    storeMarks(next)
-    setMarks(next)
   }
 
   const rightClickCountry = (country: Country) => {
@@ -138,7 +146,10 @@ export const App = () => {
           marks={marks}
           notes={notes.notes}
           bests={bests.bests}
-          onMarksChange={changeMarks}
+          onMarksChange={(next) => {
+            changeMarks(next)
+            markChanges.clear()
+          }}
           onNotesChange={notes.change}
           onBestsChange={bests.change}
           onClose={() => setIsViewingLearning(false)}
@@ -185,8 +196,13 @@ export const App = () => {
             </>
           )}
         </Stack>
-        <Stack className="bottom-left" gap={8}>
-          {!isQuizzing && <MarkLegendCard />}
+        {!isQuizzing && (
+          <div className="bottom-left">
+            <MarkLegendCard />
+          </div>
+        )}
+        {markChanges.answered.length > 0 && <ResultsCard markChanges={markChanges} />}
+        <Stack className="bottom-right" gap={8}>
           <DisplayOptions
             hasLegendCard={!isQuizzing}
             options={[
@@ -212,8 +228,6 @@ export const App = () => {
           >
             {t('addNote')}
           </Button>
-        </Stack>
-        <Stack className="bottom-right" gap={8}>
           <Button
             className="corner-button"
             aria-label={t('viewLearning')}

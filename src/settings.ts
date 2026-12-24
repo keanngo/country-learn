@@ -2,7 +2,7 @@ import { Mark } from './marks'
 
 export const MARK_WEIGHTS: Record<Mark, number> = {
   [Mark.Prioritise]: 10,
-  [Mark.None]: 1,
+  [Mark.Normal]: 1,
   [Mark.Learnt]: 0.1,
 }
 
@@ -26,6 +26,10 @@ export const POPULATION_STOPS = [0, 1e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7, 1e8,
 export const BEST_KNOWN_STEP = 5
 
 export const COUNTRY_NUMBER_SIZE = 24
+
+export const RESULTS_VISIBLE_ROWS = 8
+export const MARK_FILL_DELAY_MS = 400
+export const MARK_FILL_STEP_MS = 150
 
 export const COPIED_MESSAGE_MS = 2000
 

@@ -100,5 +100,15 @@ export const chinese: typeof english = {
   true: '对',
   false: '错',
 
+  countriesAnswered_one: '已作答 {{count}} 个国家',
+  countriesAnswered_other: '已作答 {{count}} 个国家',
+  missed: '答错',
+  needsQuiz: '还需答对：{{quiz}}',
+  needsOneMore: '还需答对 1 次',
+  noChange: '不变',
+  marksUpdated_one: '已更新 {{count}} 个标记',
+  marksUpdated_other: '已更新 {{count}} 个标记',
+  noMarksUpdated: '没有更新标记',
+
   data: '数据',
 }

@@ -90,6 +90,16 @@ export const english = {
   true: 'True',
   false: 'False',
 
+  countriesAnswered_one: '{{count}} country answered',
+  countriesAnswered_other: '{{count}} countries answered',
+  missed: 'Missed',
+  needsQuiz: 'Needs {{quiz}} correct',
+  needsOneMore: 'Needs 1 more correct',
+  noChange: 'No change',
+  marksUpdated_one: 'Updated {{count}} mark',
+  marksUpdated_other: 'Updated {{count}} marks',
+  noMarksUpdated: 'No marks updated',
+
   data: 'Data',
 }
 

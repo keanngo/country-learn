@@ -12,7 +12,7 @@ import {
   type SuddenDeath,
 } from './sudden-death-rules'
 
-export const useSuddenDeath = ({ countries, filters, marks, camera, bests }: QuizSetup) => {
+export const useSuddenDeath = ({ countries, filters, marks, camera, bests, markChanges }: QuizSetup) => {
   const [quiz, setQuiz] = useState<SuddenDeath | null>(null)
 
   const begin = (next: SuddenDeath) => {
@@ -24,6 +24,7 @@ export const useSuddenDeath = ({ countries, filters, marks, camera, bests }: Qui
     setQuiz(ended)
     saveQuiz(QUIZ_TYPE_NAMES[QuizType.SuddenDeath], filters, { ...ended, countries: getAsked(ended) }, ended.countries.slice(0, ended.score))
     bests.saveScore(QuizType.SuddenDeath, ended, ended.score)
+    markChanges.update(getAsked(ended), ended.score, QuizType.SuddenDeath)
     camera.panToWorld()
   }
 

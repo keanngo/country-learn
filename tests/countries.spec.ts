@@ -415,6 +415,67 @@ test('a find-on-map quiz', async ({ page }) => {
   await expect(page.locator('.quiz-start-panel')).toBeVisible()
 })
 
+test('both main quizzes change marks, and a change can be turned off and on', async ({ page }) => {
+  // Makes the quizzes ask countries in A to Z order: Afghanistan, Albania, Algeria, Andorra.
+  await page.goto('/')
+  await page.evaluate(() => (Math.random = () => 0))
+  const input = page.getByLabel('Country name')
+  const rows = page.locator('.results-card li')
+  const updatedCount = page.locator('.updated-count')
+  const map = page.locator('.world-map')
+  const markButton = (name: string) => page.locator('.results-card').getByRole('button', { name })
+  const clickCountry = async (code: string) => {
+    const land = await findLand(page.getByTestId(code))
+    await page.mouse.click(land!.x, land!.y)
+  }
+
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  for (const [code, name] of [['AF', 'Afghanistan'], ['AL', 'Albania'], ['DZ', 'Nigeria']]) {
+    await expect(page.getByTestId(code)).toHaveClass(/current/)
+    await input.fill(name)
+    await input.press('Enter')
+  }
+  await expect(rows).toHaveText(['Algeria ✗ MissedPrioritise', 'Albania Needs Find on map correct', 'Afghanistan Needs Find on map correct'])
+  await expect(updatedCount).toHaveText('Updated 1 mark')
+  await page.getByRole('button', { name: 'Back to map' }).click()
+  await expect(page.locator('.results-card')).toHaveCount(0)
+  await expect(page.getByTestId('DZ')).toHaveClass(/prioritise/)
+
+  await pick(page, 'Quiz type', 'Find on map')
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(map).not.toHaveClass(/camera-panning/)
+  for (const [code, name] of [['AF', 'Afghanistan'], ['AL', 'Albania'], ['DZ', 'Algeria'], ['BR', 'Andorra']]) {
+    await expect(page.locator('.asked-name')).toHaveText(name)
+    await clickCountry(code)
+  }
+  await expect(rows).toHaveText(['Andorra ✗ MissedPrioritise', 'Algeria Needs 1 more correct', 'Albania Learnt', 'Afghanistan Learnt'])
+  await expect(updatedCount).toHaveText('Updated 3 marks')
+
+  await markButton('Afghanistan').click()
+  await expect(markButton('Afghanistan')).toHaveAttribute('aria-pressed', 'false')
+  await expect(updatedCount).toHaveText('Updated 2 marks')
+  await markButton('Afghanistan').click()
+  await expect(updatedCount).toHaveText('Updated 3 marks')
+  await markButton('Albania').click()
+  await expect(updatedCount).toHaveText('Updated 2 marks')
+
+  await page.reload()
+  await expect(page.locator('.results-card')).toHaveCount(0)
+  await page.getByRole('button', { name: 'View learning' }).click()
+  const { marks } = JSON.parse(await page.getByRole('dialog').locator('pre').innerText())
+  expect(marks).toMatchObject({
+    Afghanistan: { mark: 'learnt', correctInQuiz: [] },
+    Albania: { mark: 'normal', correctInQuiz: ['Sudden death'] },
+    Algeria: { mark: 'prioritise', correctInQuiz: ['Find on map'] },
+    Andorra: { mark: 'prioritise', correctInQuiz: [] },
+  })
+  await page.locator('.mantine-Modal-close').click()
+  await expect(page.getByTestId('AF')).toHaveClass(/learnt/)
+  await expect(page.getByTestId('AL')).not.toHaveClass(/learnt|prioritise/)
+  await expect(page.getByTestId('DZ')).toHaveClass(/prioritise/)
+  await expect(page.getByTestId('AD')).toHaveClass(/prioritise/)
+})
+
 test.describe('on a sideways phone', () => {
   test.use({ viewport: { width: 667, height: 375 }, hasTouch: true, isMobile: true })
 
@@ -628,10 +689,10 @@ test('right-click marks a country, and marks survive a reload and merge on impor
     const land = await findLand(brazil)
     await page.mouse.click(land!.x, land!.y, { button: 'right' })
   }
-  const importMark = async (mark: string, markedAt: string) => {
+  const importMark = async (mark: string, updatedAt: string) => {
     await page.getByRole('button', { name: 'View learning' }).click()
     await dialog.getByRole('button', { name: 'Import' }).click()
-    await dialog.getByLabel('Learning JSON to import').fill(JSON.stringify({ marks: { Brazil: { mark, markedAt } }, quizzes: [] }))
+    await dialog.getByLabel('Learning JSON to import').fill(JSON.stringify({ marks: { Brazil: { mark, correctInQuiz: [], updatedAt } }, quizzes: [] }))
     await dialog.getByRole('button', { name: 'Add to learning' }).click()
     await dialog.locator('.mantine-Modal-close').click()
   }
