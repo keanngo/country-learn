@@ -7,7 +7,7 @@ export const MarkLegendCard = () => {
   return (
     <Paper className="mark-legend-card" radius={12}>
       <Text size="sm" c="ink.4">
-        {t('rightClickACountry')}
+        {t('rightClickToPrioritise')}
       </Text>
       {Object.values(Mark).map((mark) => (
         <Group key={mark} gap={8} mt={4}>

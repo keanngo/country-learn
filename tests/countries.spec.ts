@@ -115,25 +115,24 @@ test('Show labels shows every name in the picked continent and region', async ({
 
 test('area progress cards select an area, highlight it and count learnt countries', async ({ page }) => {
   await page.goto('/')
+  await page.evaluate(() => {
+    const brazil = { mark: 'learnt', correctInQuiz: [], updatedAt: '2000-01-01T00:00:00.000Z' }
+    localStorage.setItem('country-marks', JSON.stringify({ Brazil: brazil }))
+  })
+  await page.reload()
   const map = page.locator('.world-map')
   const mapCards = page.locator('.map-area-progress-card')
   const selectedCards = page.locator('.top-left .area-progress-card')
   const highlighted = page.locator('.country.matching')
 
   await expect(mapCards).toHaveCount(6)
-  await expect(selectedCards).toHaveText(['World0/197'])
+  await expect(selectedCards).toHaveText(['World1/197'])
   await expect(highlighted).toHaveCount(0)
 
   await mapCards.filter({ hasText: 'South America' }).getByRole('button').click()
   await expect(map).not.toHaveClass(/camera-panning/)
-  await expect(selectedCards).toHaveText(['World0/197', 'South America0/12'])
-  await expect(mapCards).toHaveCount(0)
-  await expect(highlighted).toHaveCount(12)
-
-  const land = await findLand(page.getByTestId('BR'))
-  await page.mouse.click(land!.x, land!.y, { button: 'right' })
-  await page.mouse.click(land!.x, land!.y, { button: 'right' })
   await expect(selectedCards).toHaveText(['World1/197', 'South America1/12'])
+  await expect(mapCards).toHaveCount(0)
   await expect(selectedCards.last()).toHaveAttribute('title', '1 of 12 learnt')
   await expect(highlighted).toHaveCount(11)
 
@@ -260,7 +259,7 @@ test('a quiz', async ({ page }) => {
   await expect(page.getByTestId('AD')).toHaveClass(/answered/)
   await expect(page.getByTestId('DZ')).not.toHaveClass(/answered/)
   await input.fill('Nigeria')
-  await number('3').click()
+  await number('3').locator('text').click()
   await expect(submittedAnswer('1')).toHaveText('Andorra')
   await expect(submittedAnswer('2')).toHaveText('Nigeria')
   await input.press('ArrowRight')
@@ -279,7 +278,7 @@ test('a quiz', async ({ page }) => {
   await expect(page.locator('.country.correct')).toHaveCount(2)
   await expect(page.locator('.result')).toHaveText('✗ No answer → Afghanistan')
   await expect(submittedAnswer('5')).toHaveCount(0)
-  await number('4').click()
+  await number('4').locator('text').click()
   await expect(page.locator('.result')).toHaveText('✓ Albenia → Albania')
   await expect(submittedAnswer('4')).toHaveText('Albenia')
   await page.keyboard.press('ArrowLeft')
@@ -435,7 +434,7 @@ test('both main quizzes change marks, and a change can be turned off and on', as
     await input.fill(name)
     await input.press('Enter')
   }
-  await expect(rows).toHaveText(['Algeria ✗ MissedPrioritise', 'Albania Needs Find on map correct', 'Afghanistan Needs Find on map correct'])
+  await expect(rows).toHaveText(['Algeria ✗ MissedPrioritise', 'Albania Needs 1 more correct', 'Afghanistan Needs 1 more correct'])
   await expect(updatedCount).toHaveText('Updated 1 mark')
   await page.getByRole('button', { name: 'Back to map' }).click()
   await expect(page.locator('.results-card')).toHaveCount(0)
@@ -681,14 +680,15 @@ test('a name-them-all quiz on one region', async ({ page }) => {
   await expect(page.locator('.match-count')).toHaveText('46 countries')
 })
 
-test('right-click marks a country, and marks survive a reload and merge on import', async ({ page }) => {
+test('right-click prioritises a country, and marks survive a reload and merge on import', async ({ page }) => {
   await page.goto('/')
   const brazil = page.getByTestId('BR')
   const dialog = page.getByRole('dialog')
-  const rightClickBrazil = async () => {
-    const land = await findLand(brazil)
+  const rightClick = async (shape: Locator) => {
+    const land = await findLand(shape)
     await page.mouse.click(land!.x, land!.y, { button: 'right' })
   }
+  const rightClickBrazil = () => rightClick(brazil)
   const importMark = async (mark: string, updatedAt: string) => {
     await page.getByRole('button', { name: 'View learning' }).click()
     await dialog.getByRole('button', { name: 'Import' }).click()
@@ -698,35 +698,45 @@ test('right-click marks a country, and marks survive a reload and merge on impor
   }
 
   const legend = page.locator('.bottom-left > .mark-legend-card')
-  for (const text of ['Right-click a country', 'Prioritise', 'Learnt', 'Normal']) await expect(legend.getByText(text)).toBeVisible()
+  for (const text of ['Right-click to prioritise', 'Prioritise', 'Learnt', 'Normal']) await expect(legend.getByText(text, { exact: true })).toBeVisible()
   await rightClickBrazil()
   await expect(brazil).toHaveClass(/prioritise/)
   await expect(brazil).toHaveCSS('fill', 'rgb(184, 59, 40)')
+  await page.mouse.move(0, 0)
   await rightClickBrazil()
-  await expect(brazil).toHaveClass(/learnt/)
-  await expect(brazil).toHaveCSS('fill', 'rgb(119, 170, 98)')
+  await expect(brazil).not.toHaveClass(/prioritise/)
+  await rightClickBrazil()
+  await expect(brazil).toHaveClass(/prioritise/)
+  await rightClick(page.getByTestId('AR'))
+  await expect(page.getByTestId('AR')).toHaveClass(/prioritise/)
+  await rightClickBrazil()
+  await expect(brazil).toHaveClass(/prioritise/)
   await page.reload()
-  await expect(brazil).toHaveClass(/learnt/)
+  await expect(brazil).toHaveClass(/prioritise/)
 
   await pick(page, 'Quiz type', 'Name them all')
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(page.locator('.world-map')).not.toHaveClass(/camera-panning/)
-  await expect(brazil).not.toHaveClass(/learnt/)
+  await expect(brazil).not.toHaveClass(/prioritise/)
   await setDisplayOption(page, 'Show hover during quiz', true)
   await rightClickBrazil()
   await quit(page)
   await expect(page.locator('.world-map')).not.toHaveClass(/camera-panning/)
-  await expect(brazil).toHaveClass(/learnt/)
+  await expect(brazil).toHaveClass(/prioritise/)
 
-  await rightClickBrazil()
+  await importMark('normal', '2998-01-01T00:00:00.000Z')
   await expect(brazil).not.toHaveClass(/learnt|prioritise/)
-  await page.reload()
-  await expect(brazil).not.toHaveClass(/learnt|prioritise/)
-
   await importMark('prioritise', '2000-01-01T00:00:00.000Z')
   await expect(brazil).not.toHaveClass(/prioritise/)
   await importMark('prioritise', '2999-01-01T00:00:00.000Z')
   await expect(brazil).toHaveClass(/prioritise/)
+
+  await importMark('learnt', '3000-01-01T00:00:00.000Z')
+  await expect(brazil).toHaveClass(/learnt/)
+  await rightClickBrazil()
+  await expect(brazil).toHaveClass(/prioritise/)
+  await rightClickBrazil()
+  await expect(brazil).toHaveClass(/learnt/)
 })
 
 test('a note is added, kept after a reload, edited and removed', async ({ page }) => {

@@ -43,8 +43,8 @@ main,
 .rsm-geography,
 .country {
   fill: var(--mantine-color-land-4);
-  stroke: #fff;
-  stroke-width: 0.5;
+  stroke: var(--mantine-color-land-9);
+  stroke-width: 1;
   vector-effect: non-scaling-stroke;
   outline: none;
 }

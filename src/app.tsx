@@ -27,7 +27,7 @@ import { LanguageIcon, LearningIcon, NoteIcon } from './main-page/icons'
 import { ButtonDropdownMenu } from './main-page/button-dropdown-menu'
 import { QuizStartPanel } from './main-page/quiz-start-panel'
 import './main-page/main-page.css'
-import { cycleMark, getMark, loadMarks, Mark, storeMarks, type Marks } from './marks'
+import { getMark, loadMarks, Mark, prioritise, restoreMark, storeMarks, type MarkEntry, type Marks } from './marks'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGE_NAMES } from './i18n'
 import { DEFAULT_QUIZ_SIZE } from './settings'
@@ -48,6 +48,8 @@ export const App = () => {
   const [quizSize, setQuizSize] = useState<number | string>(DEFAULT_QUIZ_SIZE)
   const [isViewingLearning, setIsViewingLearning] = useState(false)
   const [marks, setMarks] = useState(loadMarks)
+  // the latest right-click, which right-clicking the same country again undoes
+  const [lastRightClick, setLastRightClick] = useState<{ before: MarkEntry | undefined; after: MarkEntry } | null>(null)
   const { t, i18n } = useTranslation()
   const notes = useNotes()
   const camera = useCamera()
@@ -123,7 +125,18 @@ export const App = () => {
   }
 
   const rightClickCountry = (country: Country) => {
-    if (!isQuizzing) changeMarks(cycleMark(marks, country))
+    if (isQuizzing) return
+    const before = marks[country.name]
+    if (lastRightClick && before === lastRightClick.after) {
+      changeMarks(restoreMark(marks, country, lastRightClick.before))
+      setLastRightClick(null)
+    } else if (getMark(marks, country) === Mark.Prioritise) {
+      setLastRightClick(null)
+    } else {
+      const next = prioritise(marks, country)
+      changeMarks(next)
+      setLastRightClick({ before, after: next[country.name] })
+    }
   }
 
   const getQuizLayer = () => {

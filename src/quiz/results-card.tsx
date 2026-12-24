@@ -1,8 +1,8 @@
 import { Button, Paper, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { Mark, MARK_COLORS } from '../marks'
-import { MARK_FILL_DELAY_MS, MARK_FILL_STEP_MS, RESULTS_VISIBLE_ROWS } from '../settings'
-import { getMissingQuiz, hasChange, type AnsweredCountry } from './mark-rules'
+import { CORRECT_ANSWERS_TO_MOVE_UP, MARK_FILL_DELAY_MS, MARK_FILL_STEP_MS, RESULTS_VISIBLE_ROWS } from '../settings'
+import { hasChange, type AnsweredCountry } from './mark-rules'
 import type { MarkChanges } from './use-mark-changes'
 
 export const ResultsCard = ({ markChanges }: { markChanges: MarkChanges }) => {
@@ -13,8 +13,7 @@ export const ResultsCard = ({ markChanges }: { markChanges: MarkChanges }) => {
 
   const getNote = ({ isRight, after }: AnsweredCountry) => {
     if (!isRight || after.mark === Mark.Learnt) return t('noChange')
-    if (after.mark === Mark.Prioritise) return t('needsOneMore')
-    return t('needsQuiz', { quiz: t(getMissingQuiz(after), { ns: 'quizTypes' }) })
+    return t('needsMoreCorrect', { count: CORRECT_ANSWERS_TO_MOVE_UP - after.correctInQuiz.length })
   }
 
   const getFillDelay = (row: AnsweredCountry) => {

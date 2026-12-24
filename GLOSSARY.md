@@ -13,7 +13,7 @@ Land on the map that is not a **Country**, such as Hong Kong, Greenland or Antar
 _Avoid_: Other place, dependency
 
 **Learned**:
-A **Country** is learned when you can name it from its place on the map and find it from its name. It is marked Learnt after a right answer in both **Main quizzes**, or by right-clicking it.
+A **Country** is learned when you can name it from its place on the map and find it from its name. It is marked Learnt after two right answers in the **Main quizzes**, in any mix.
 _Avoid_: Known, completed
 
 **Neighbour**:
@@ -69,7 +69,7 @@ Every finished **Quiz**, kept in the browser: when it ended, its type, the filte
 _Avoid_: Scores, results log
 
 **Mark**:
-A colour you give a **Country** by right-clicking it: red to prioritise it, green once it is **Learned**, and a third right-click clears it. The end of a **Main quiz** also changes marks, and its results card lets you turn each change off. Kept in the browser with its progress, which is the **Main quizzes** the country was right in since the mark last changed or its last miss, and the time either last changed. Shown on the map outside a **Quiz**, and used to weight which countries a **Country-by-country quiz** picks.
+The colour of a **Country**: red for Prioritise, green for Learnt, and none for Normal. The end of a **Main quiz** changes marks, and its results card lets you turn each change off. Right-clicking a country prioritises it, and right-clicking it again undoes that. Once you right-click another country, only right answers move it up. Kept in the browser with its progress, which is the **Main quizzes** the country was right in since the mark last changed or its last miss, and the time either last changed. Shown on the map outside a **Quiz**, and used to weight which countries a **Country-by-country quiz** picks.
 _Avoid_: Preference, flag, tag
 
 **Note**:

@@ -40,7 +40,7 @@ export const english = {
   showHoverDuringQuiz: 'Show hover during quiz',
   showNotes: 'Show notes',
 
-  rightClickACountry: 'Right-click a country',
+  rightClickToPrioritise: 'Right-click to prioritise',
   prioritise: 'Prioritise',
   learnt: 'Learnt',
   normal: 'Normal',
@@ -93,8 +93,7 @@ export const english = {
   countriesAnswered_one: '{{count}} country answered',
   countriesAnswered_other: '{{count}} countries answered',
   missed: 'Missed',
-  needsQuiz: 'Needs {{quiz}} correct',
-  needsOneMore: 'Needs 1 more correct',
+  needsMoreCorrect: 'Needs {{count}} more correct',
   noChange: 'No change',
   marksUpdated_one: 'Updated {{count}} mark',
   marksUpdated_other: 'Updated {{count}} marks',

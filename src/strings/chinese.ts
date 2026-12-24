@@ -50,7 +50,7 @@ export const chinese: typeof english = {
   showHoverDuringQuiz: '测验时显示悬停信息',
   showNotes: '显示笔记',
 
-  rightClickACountry: '右键点击国家进行标记',
+  rightClickToPrioritise: '右键点击国家设为优先',
   prioritise: '优先',
   learnt: '已学会',
   normal: '普通',
@@ -103,8 +103,7 @@ export const chinese: typeof english = {
   countriesAnswered_one: '已作答 {{count}} 个国家',
   countriesAnswered_other: '已作答 {{count}} 个国家',
   missed: '答错',
-  needsQuiz: '还需答对：{{quiz}}',
-  needsOneMore: '还需答对 1 次',
+  needsMoreCorrect: '还需答对 {{count}} 次',
   noChange: '不变',
   marksUpdated_one: '已更新 {{count}} 个标记',
   marksUpdated_other: '已更新 {{count}} 个标记',

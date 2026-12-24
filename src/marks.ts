@@ -25,12 +25,6 @@ export const MARK_COLORS = {
   [Mark.Normal]: 'land',
 } as const
 
-const NEXT_MARK: Record<Mark, Mark> = {
-  [Mark.Normal]: Mark.Prioritise,
-  [Mark.Prioritise]: Mark.Learnt,
-  [Mark.Learnt]: Mark.Normal,
-}
-
 const NOT_STARTED: MarkProgress = { mark: Mark.Normal, correctInQuiz: [] }
 
 const convertOldEntry = (entry: MarkEntry | OldMarkEntry): MarkEntry =>
@@ -61,8 +55,8 @@ export const restoreMark = (marks: Marks, country: Country, entry: MarkEntry | u
   return entry ? { ...others, [country.name]: entry } : others
 }
 
-export const cycleMark = (marks: Marks, country: Country) =>
-  setMarkProgress(marks, country, { mark: NEXT_MARK[getMark(marks, country)], correctInQuiz: [] })
+export const prioritise = (marks: Marks, country: Country) =>
+  setMarkProgress(marks, country, { mark: Mark.Prioritise, correctInQuiz: [] })
 
 export const mergeMarks = (marks: Marks, imported: Marks): Marks => {
   const merged = { ...marks }

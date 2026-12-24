@@ -6,6 +6,8 @@ export const MARK_WEIGHTS: Record<Mark, number> = {
   [Mark.Learnt]: 0.1,
 }
 
+export const CORRECT_ANSWERS_TO_MOVE_UP = 2
+
 export const DEFAULT_QUIZ_SIZE = 5
 export const NEXT_COUNTRY_DELAY_MS = 700
 export const REAL_NAME_DELAY_MS = 1500
@@ -14,7 +16,7 @@ export const FALSE_NAME_NEAREST_COUNT = 5
 export const CAMERA_PAN_MS = 1500
 export const CLICKED_COUNTRY_SCREEN_FILL = 0.75
 export const MAX_CLICK_ZOOM = 40
-export const JUMP_ZOOM_SCALE = 0.5
+export const JUMP_ZOOM_SCALE = 0.375
 
 export const AREA_PROGRESS_CARD_MAX_ZOOM = 1.5
 
