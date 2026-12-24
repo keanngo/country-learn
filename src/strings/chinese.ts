@@ -50,7 +50,6 @@ export const chinese: typeof english = {
   showHoverDuringQuiz: '测验时显示悬停信息',
   showNotes: '显示笔记',
 
-  rightClickToPrioritise: '右键点击国家设为优先',
   prioritise: '优先',
   learnt: '已学会',
   normal: '普通',

@@ -122,7 +122,7 @@ test('area progress cards select an area, highlight it and count learnt countrie
   await page.reload()
   const map = page.locator('.world-map')
   const mapCards = page.locator('.map-area-progress-card')
-  const selectedCards = page.locator('.top-left .area-progress-card')
+  const selectedCards = page.locator('.bottom-left .area-progress-card')
   const highlighted = page.locator('.country.matching')
 
   await expect(mapCards).toHaveCount(6)
@@ -131,12 +131,12 @@ test('area progress cards select an area, highlight it and count learnt countrie
 
   await mapCards.filter({ hasText: 'South America' }).getByRole('button').click()
   await expect(map).not.toHaveClass(/camera-panning/)
-  await expect(selectedCards).toHaveText(['World1/197', 'South America1/12'])
+  await expect(selectedCards).toHaveText(['South America1/12', 'World1/197'])
   await expect(mapCards).toHaveCount(0)
-  await expect(selectedCards.last()).toHaveAttribute('title', '1 of 12 learnt')
+  await expect(selectedCards.first()).toHaveAttribute('title', '1 of 12 learnt')
   await expect(highlighted).toHaveCount(11)
 
-  await selectedCards.first().click()
+  await selectedCards.last().click()
   await expect(map).not.toHaveClass(/camera-panning/)
   await expect(selectedCards).toHaveText(['World1/197'])
   await expect(mapCards).toHaveCount(6)
@@ -235,7 +235,6 @@ test('a quiz', async ({ page }) => {
   await expect(page.getByTestId('AD')).toHaveClass(/current/)
   await expect(map).not.toHaveClass(/camera-panning/)
   await expect(page.locator('.quiz-heading')).toHaveText('Country by countryWorld')
-  await expect(page.locator('.mark-legend-card')).toHaveCount(0)
 
   const land = await findLand(page.getByTestId('AF'))
   await page.mouse.move(land!.x, land!.y)
@@ -676,7 +675,7 @@ test('a name-them-all quiz on one region', async ({ page }) => {
   await expect(page.locator('.match-count')).toHaveText('46 countries')
   await pickRegion(page, 'Western Europe')
   await expect(page.getByRole('button', { name: 'Area: Western Europe' })).toBeVisible()
-  await page.locator('.top-left .area-progress-card').last().click()
+  await page.locator('.bottom-left .area-progress-card').first().click()
   await expect(page.getByRole('button', { name: 'Area: Europe' })).toBeVisible()
   await expect(page.locator('.match-count')).toHaveText('46 countries')
 })
@@ -698,8 +697,6 @@ test('right-click prioritises a country, and marks survive a reload and merge on
     await dialog.locator('.mantine-Modal-close').click()
   }
 
-  const legend = page.locator('.bottom-left > .mark-legend-card')
-  for (const text of ['Right-click to prioritise', 'Prioritise', 'Learnt', 'Normal']) await expect(legend.getByText(text, { exact: true })).toBeVisible()
   await rightClickBrazil()
   await expect(brazil).toHaveClass(/prioritise/)
   await expect(brazil).toHaveCSS('fill', 'rgb(184, 59, 40)')

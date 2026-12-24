@@ -40,7 +40,6 @@ export const english = {
   showHoverDuringQuiz: 'Show hover during quiz',
   showNotes: 'Show notes',
 
-  rightClickToPrioritise: 'Right-click to prioritise',
   prioritise: 'Prioritise',
   learnt: 'Learnt',
   normal: 'Normal',

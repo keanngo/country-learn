@@ -1,7 +1,6 @@
 import { Button, Checkbox, Popover, Stack, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { DisplayIcon } from './icons'
-import { MarkLegendCard } from './mark-legend-card'
 
 type DisplayOption = {
   label: string
@@ -10,7 +9,7 @@ type DisplayOption = {
   onChange: (isChecked: boolean) => void
 }
 
-export const DisplayOptions = ({ options, hasLegendCard }: { options: DisplayOption[]; hasLegendCard: boolean }) => {
+export const DisplayOptions = ({ options }: { options: DisplayOption[] }) => {
   const { t } = useTranslation()
   return (
     <Popover position="left-end" radius="lg" shadow="md" clickOutsideEvents={['pointerdown']}>
@@ -31,7 +30,6 @@ export const DisplayOptions = ({ options, hasLegendCard }: { options: DisplayOpt
               onChange={(event) => onChange(event.currentTarget.checked)}
             />
           ))}
-          {hasLegendCard && <MarkLegendCard />}
         </Stack>
       </Popover.Dropdown>
     </Popover>

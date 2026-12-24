@@ -53,8 +53,8 @@ type AreaProgressCardsProps = {
 
 export const SelectedAreaProgressCards = ({ selected, marks, onSelect }: AreaProgressCardsProps) => (
   <>
-    <AreaProgressCard area="" marks={marks} isSelected={selected === ''} onSelect={onSelect} />
     {selected !== '' && <AreaProgressCard area={selected} marks={marks} isSelected onSelect={onSelect} />}
+    <AreaProgressCard area="" marks={marks} isSelected={selected === ''} onSelect={onSelect} />
   </>
 )
 

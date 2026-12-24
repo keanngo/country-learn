@@ -28,7 +28,6 @@ const QuizSizeInput = ({ size, max, onChange }: QuizSizeInputProps) => {
         handlersRef={handlers}
         aria-label={t('countriesInQuiz')}
         variant="unstyled"
-        w={40}
         hideControls
         min={1}
         max={max}

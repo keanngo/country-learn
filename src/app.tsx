@@ -22,7 +22,6 @@ import { LearningPopup } from './quiz/learning-popup'
 import { ResultsCard } from './quiz/results-card'
 import { MapAreaProgressCards, SelectedAreaProgressCards, type Area } from './main-page/area-progress-cards'
 import { DisplayOptions } from './main-page/display-options'
-import { MarkLegendCard } from './main-page/mark-legend-card'
 import { LanguageIcon, LearningIcon, NoteIcon } from './main-page/icons'
 import { ButtonDropdownMenu } from './main-page/button-dropdown-menu'
 import { QuizStartPanel } from './main-page/quiz-start-panel'
@@ -201,23 +200,19 @@ export const App = () => {
           {isQuizzing ? (
             <QuizHeading name={t(QUIZ_TYPE_NAMES[quizType], { ns: 'quizTypes' })} filters={filters} />
           ) : (
-            <>
-              <Title className="app-title" lh={1.55} textWrap="nowrap">
-                Country Learn
-              </Title>
-              <SelectedAreaProgressCards selected={filters.continent} marks={marks} onSelect={selectArea} />
-            </>
+            <Title className="app-title" lh={1.55} textWrap="nowrap">
+              Country Learn
+            </Title>
           )}
         </Stack>
         {!isQuizzing && (
-          <div className="bottom-left">
-            <MarkLegendCard />
-          </div>
+          <Stack className="bottom-left" gap={8}>
+            <SelectedAreaProgressCards selected={filters.continent} marks={marks} onSelect={selectArea} />
+          </Stack>
         )}
         {markChanges.answered.length > 0 && <ResultsCard markChanges={markChanges} />}
         <Stack className="bottom-right" gap={8}>
           <DisplayOptions
-            hasLegendCard={!isQuizzing}
             options={[
               { label: t('showLabels'), isChecked: isShowingNames, isDisabled: isQuizzing, onChange: setIsShowingNames },
               { label: t('showAreaProgressCards'), isChecked: isShowingAreaProgressCards, isDisabled: isQuizzing, onChange: setIsShowingAreaProgressCards },
