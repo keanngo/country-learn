@@ -55,6 +55,10 @@ export const countries = data.map((country) => ({
 export const countriesById = new Map(countries.map((country) => [country.id, country]))
 
 export const continents = continentData as { name: Continent; bounds: Box }[]
+export type Area = Continent | ''
+export const areas: Area[] = ['', ...continents.map(({ name }) => name)]
+export const getCountriesIn = (area: Area) => countries.filter(({ continent }) => area === '' || continent === area)
+
 export const regions = regionData as { name: Region; continent: Continent; bounds: Box }[]
 
 export type NameKind = keyof typeof translationData

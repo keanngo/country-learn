@@ -8,10 +8,9 @@ import {
   submitCountryByCountry,
   type CountryByCountry,
 } from './country-by-country-rules'
-import { QUIZ_TYPE_NAMES, QuizType, type QuizSetup } from '../quiz'
-import { saveQuiz } from '../quiz-history'
+import { QuizType, type QuizSetup } from '../quiz'
 
-export const useCountryByCountry = ({ countries, size, filters, marks, camera }: QuizSetup) => {
+export const useCountryByCountry = ({ countries, size, filters, marks, camera, history }: QuizSetup) => {
   const [quiz, setQuiz] = useState<CountryByCountry | null>(null)
 
   const begin = (next: CountryByCountry) => {
@@ -22,7 +21,7 @@ export const useCountryByCountry = ({ countries, size, filters, marks, camera }:
   const finish = (ended: CountryByCountry) => {
     setQuiz(ended)
     const right = ended.countries.filter((_, index) => ended.results![index])
-    saveQuiz(QUIZ_TYPE_NAMES[QuizType.CountryByCountry], filters, ended, right)
+    history.save(QuizType.CountryByCountry, ended, right)
   }
 
   return {

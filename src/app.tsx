@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button, Stack, Title } from '@mantine/core'
-import { countries, type Country } from './countries/countries'
+import { areas, countries, type Area, type Country } from './countries/countries'
 import { CountryNames } from './country-names'
 import { DEFAULT_FILTERS, getMatchingCountries, type Filters } from './country-filters'
 import { CountryByCountryBar } from './quiz/country-by-country/country-by-country-bar'
@@ -9,6 +9,7 @@ import { CountryNumbers } from './quiz/country-by-country/country-numbers'
 import { SuddenDeathBar } from './quiz/sudden-death/sudden-death-bar'
 import { FindOnMapBar } from './quiz/find-on-map/find-on-map-bar'
 import { TrueOrFalseBar } from './quiz/true-or-false/true-or-false-bar'
+import { isMastered } from './quiz/mastery'
 import { QUIZ_TYPE_NAMES, QuizType } from './quiz/quiz'
 import { QuizHeading } from './quiz/quiz-heading'
 import { useCountryByCountry } from './quiz/country-by-country/use-country-by-country'
@@ -18,9 +19,10 @@ import { useSuddenDeath } from './quiz/sudden-death/use-sudden-death'
 import { useTrueOrFalse } from './quiz/true-or-false/use-true-or-false'
 import { useBests } from './quiz/use-bests'
 import { useMarkChanges } from './quiz/use-mark-changes'
+import { useQuizHistory } from './quiz/use-quiz-history'
 import { LearningPopup } from './quiz/learning-popup'
 import { ResultsCard } from './quiz/results-card'
-import { MapAreaProgressCards, SelectedAreaProgressCards, type Area } from './main-page/area-progress-cards'
+import { MapAreaProgressCards, SelectedAreaProgressCards } from './main-page/area-progress-cards'
 import { DisplayOptions } from './main-page/display-options'
 import { LanguageIcon, LearningIcon, NoteIcon } from './main-page/icons'
 import { ButtonDropdownMenu } from './main-page/button-dropdown-menu'
@@ -56,13 +58,15 @@ export const App = () => {
   const matchingCountries = getMatchingCountries(filters)
   const size = Number(quizSize)
   const bests = useBests(filters)
+  const history = useQuizHistory(filters)
+  const masteredAreas = areas.filter((area) => isMastered(history.quizzes, area))
   const changeMarks = (next: Marks) => {
     storeMarks(next)
     setMarks(next)
   }
 
   const markChanges = useMarkChanges(marks, changeMarks)
-  const quizSetup = { countries: matchingCountries, size, filters, marks, camera, bests, markChanges }
+  const quizSetup = { countries: matchingCountries, size, filters, marks, camera, bests, markChanges, history }
   // hooks
   // each quiz type's .quiz is the quiz on screen, still being played or showing its results; null when there is none
   const countryByCountry = useCountryByCountry(quizSetup)
@@ -156,12 +160,14 @@ export const App = () => {
       {isViewingLearning && (
         <LearningPopup
           marks={marks}
+          quizzes={history.quizzes}
           notes={notes.notes}
           bests={bests.bests}
           onMarksChange={(next) => {
             changeMarks(next)
             markChanges.clear()
           }}
+          onQuizzesChange={history.change}
           onNotesChange={notes.change}
           onBestsChange={bests.change}
           onClose={() => setIsViewingLearning(false)}
@@ -180,7 +186,7 @@ export const App = () => {
             <>
               {getQuizLayer()}
               {!isQuizzing && isShowingNames && <CountryNames countries={matchingCountries} />}
-              {!isQuizzing && isShowingAreaProgressCards && <MapAreaProgressCards selected={filters.continent} marks={marks} onSelect={selectArea} />}
+              {!isQuizzing && isShowingAreaProgressCards && <MapAreaProgressCards selected={filters.continent} marks={marks} masteredAreas={masteredAreas} onSelect={selectArea} />}
               <NoteLayer notes={notes} />
             </>
           }
@@ -207,7 +213,7 @@ export const App = () => {
         </Stack>
         {!isQuizzing && (
           <Stack className="bottom-left" gap={8}>
-            <SelectedAreaProgressCards selected={filters.continent} marks={marks} onSelect={selectArea} />
+            <SelectedAreaProgressCards selected={filters.continent} marks={marks} masteredAreas={masteredAreas} onSelect={selectArea} />
           </Stack>
         )}
         {markChanges.answered.length > 0 && <ResultsCard markChanges={markChanges} />}

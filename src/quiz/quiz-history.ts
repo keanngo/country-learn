@@ -1,7 +1,7 @@
 import { LAST_STOP, type Filters } from '../country-filters'
 import { POPULATION_STOPS } from '../settings'
 import type { Country } from '../countries/countries'
-import type { Quiz } from './quiz'
+import { QUIZ_TYPE_NAMES, type Quiz, type QuizType } from './quiz'
 
 const STORAGE_KEY = 'quiz-history'
 
@@ -25,8 +25,6 @@ export const loadQuizHistory = (): QuizRecord[] => JSON.parse(localStorage.getIt
 
 export const storeQuizHistory = (history: QuizRecord[]) => localStorage.setItem(STORAGE_KEY, JSON.stringify(history))
 
-export const clearQuizHistory = () => localStorage.removeItem(STORAGE_KEY)
-
 export const mergeQuizHistory = (history: QuizRecord[], imported: QuizRecord[]) => {
   if (!Array.isArray(imported)) throw new Error('Not a list of quizzes')
   const newQuizzes = imported.filter(({ id }) => !history.some((quiz) => quiz.id === id))
@@ -48,16 +46,13 @@ export const toRecordFilters = (filters: Filters): QuizRecord['filters'] => {
   }
 }
 
-export const saveQuiz = (type: string, filters: Filters, quiz: Quiz, right: Country[]) => {
-  const record: QuizRecord = {
-    id: quiz.id,
-    finishedAt: new Date().toISOString(),
-    type,
-    filters: toRecordFilters(filters),
-    numCountries: quiz.countries.length,
-    retryIncorrectOfId: quiz.retryIncorrectOfId ?? null,
-    right: toSortedNames(right),
-    wrong: toSortedNames(quiz.countries.filter((country) => !right.includes(country))),
-  }
-  storeQuizHistory([record, ...loadQuizHistory()])
-}
+export const createQuizRecord = (type: QuizType, filters: Filters, quiz: Quiz, right: Country[]): QuizRecord => ({
+  id: quiz.id,
+  finishedAt: new Date().toISOString(),
+  type: QUIZ_TYPE_NAMES[type],
+  filters: toRecordFilters(filters),
+  numCountries: quiz.countries.length,
+  retryIncorrectOfId: quiz.retryIncorrectOfId ?? null,
+  right: toSortedNames(right),
+  wrong: toSortedNames(quiz.countries.filter((country) => !right.includes(country))),
+})

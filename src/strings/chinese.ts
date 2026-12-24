@@ -42,7 +42,7 @@ export const chinese: typeof english = {
   countryCount_other: '{{count}} 个国家',
 
   displayOptions: '显示选项',
-  learntOf: '已学会 {{learnt}} 个，共 {{total}} 个',
+  mastered: '已精通',
 
   showLabels: '显示国名',
   showAreaProgressCards: '显示各大洲进度',
@@ -67,6 +67,8 @@ export const chinese: typeof english = {
   countries: '个国家',
   quizzesFinished_one: '已完成 {{count}} 次测验',
   quizzesFinished_other: '已完成 {{count}} 次测验',
+  mastery: '精通',
+  attempts: '尝试次数（无筛选）',
   export: '导出',
   import: '导入',
   copied: '已复制到剪贴板',

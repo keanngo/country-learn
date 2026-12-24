@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { Country } from '../../countries/countries'
-import { QUIZ_TYPE_NAMES, QuizType, type QuizSetup } from '../quiz'
-import { saveQuiz } from '../quiz-history'
+import { QuizType, type QuizSetup } from '../quiz'
 import {
   answerSuddenDeath,
   createSuddenDeath,
@@ -12,7 +11,7 @@ import {
   type SuddenDeath,
 } from './sudden-death-rules'
 
-export const useSuddenDeath = ({ countries, filters, marks, camera, bests, markChanges }: QuizSetup) => {
+export const useSuddenDeath = ({ countries, marks, camera, bests, markChanges, history }: QuizSetup) => {
   const [quiz, setQuiz] = useState<SuddenDeath | null>(null)
 
   const begin = (next: SuddenDeath) => {
@@ -22,7 +21,7 @@ export const useSuddenDeath = ({ countries, filters, marks, camera, bests, markC
 
   const finish = (ended: SuddenDeath) => {
     setQuiz(ended)
-    saveQuiz(QUIZ_TYPE_NAMES[QuizType.SuddenDeath], filters, { ...ended, countries: getAsked(ended) }, ended.countries.slice(0, ended.score))
+    history.save(QuizType.SuddenDeath, { ...ended, countries: getAsked(ended) }, ended.countries.slice(0, ended.score))
     bests.saveScore(QuizType.SuddenDeath, ended, ended.score)
     markChanges.update(getAsked(ended), ended.score, QuizType.SuddenDeath)
     camera.panToWorld()

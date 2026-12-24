@@ -12,10 +12,9 @@ import {
   GuessResult,
   type NameThemAll,
 } from './name-them-all-rules'
-import { QUIZ_TYPE_NAMES, QuizType, type QuizSetup } from '../quiz'
-import { saveQuiz } from '../quiz-history'
+import { QuizType, type QuizSetup } from '../quiz'
 
-export const useNameThemAll = ({ countries, filters, camera, bests }: QuizSetup) => {
+export const useNameThemAll = ({ countries, filters, camera, bests, history }: QuizSetup) => {
   const [quiz, setQuiz] = useState<NameThemAll | null>(null)
 
   const begin = (next: NameThemAll) => {
@@ -26,7 +25,7 @@ export const useNameThemAll = ({ countries, filters, camera, bests }: QuizSetup)
 
   const finish = (ended: NameThemAll) => {
     setQuiz(ended)
-    saveQuiz(QUIZ_TYPE_NAMES[QuizType.NameThemAll], filters, ended, ended.named)
+    history.save(QuizType.NameThemAll, ended, ended.named)
     bests.saveScore(QuizType.NameThemAll, ended, ended.named.length)
   }
 

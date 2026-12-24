@@ -8,6 +8,7 @@ import type { Filters } from '../country-filters'
 import type { Camera } from '../hooks/use-camera'
 import type { BestsState } from './use-bests'
 import type { MarkChanges } from './use-mark-changes'
+import type { QuizHistoryState } from './use-quiz-history'
 import { getMark, type Marks } from '../marks'
 import { MARK_WEIGHTS } from '../settings'
 
@@ -59,4 +60,5 @@ export type QuizSetup = {
   camera: Camera
   bests: BestsState
   markChanges: MarkChanges
+  history: QuizHistoryState
 }

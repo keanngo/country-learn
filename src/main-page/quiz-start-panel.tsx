@@ -1,12 +1,12 @@
 import { useRef } from 'react'
 import { ActionIcon, Button, Indicator, NumberInput, Paper, Popover, type NumberInputHandlers } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
-import { continents } from '../countries/countries'
+import { areas, type Area } from '../countries/countries'
 import { CountryFilters, hasExtraFilters, type Filters } from '../country-filters'
 import type { Marks } from '../marks'
 import { QUIZ_TYPE_NAMES, QuizType } from '../quiz/quiz'
 import type { BestsState } from '../quiz/use-bests'
-import { countLearnt, type Area } from './area-progress-cards'
+import { countLearnt } from './area-progress-cards'
 import { FiltersIcon } from './icons'
 import { ButtonDropdownMenu } from './button-dropdown-menu'
 
@@ -83,8 +83,6 @@ export const QuizStartPanel = ({
   }
 
   const bestText = getBestText(quizType)
-
-  const areas: Area[] = ['', ...continents.map(({ name }) => name)]
 
   return (
     <Paper className="quiz-start-panel" shadow="md">

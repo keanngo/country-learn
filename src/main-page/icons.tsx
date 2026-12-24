@@ -50,6 +50,12 @@ export const LearningIcon = () => (
   </Icon>
 )
 
+export const StarIcon = () => (
+  <svg className="star" aria-hidden="true" width="1.05em" height="1.05em" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z" />
+  </svg>
+)
+
 export const LanguageIcon = () => (
   <Icon>
     <circle cx={12} cy={12} r={9} />

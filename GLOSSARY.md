@@ -85,8 +85,16 @@ English or Simplified Chinese (中文), picked from the language dropdown at the
 _Avoid_: Locale, translation mode
 
 **Area progress card**:
-The card for the world or one continent on the main page, with its name and a bar and count of **Learnt** countries. Clicking it picks that area for the **Quiz** and zooms to it. The picked one sits at the top left under World. Show continent progress in Display options hides the ones on the map.
+The card for the world or one continent on the main page, with its name and a bar and count of **Learnt** countries, or a star and the word Mastered once the area is **Mastered**. Clicking it picks that area for the **Quiz** and zooms to it. The picked one sits at the bottom left above World. Show continent progress in Display options hides the ones on the map.
 _Avoid_: Area label, continent bubble, badge
+
+**Mastered**:
+A continent, or the world, is mastered once you pick it and get every one of its countries right in one **Sudden-death quiz** and in one **Name-them-all quiz**, on any days. A quiz counts only for the area picked for it, and a **Retry incorrect** never counts. Worked out from the **Quiz history**, so a later miss does not remove it. Its **Marks** work as usual.
+_Avoid_: Completed, finished, perfect
+
+**Mastery table**:
+The table in View learning with the most countries you got right in one **Sudden-death quiz** and in one **Name-them-all quiz** for the world and each continent, such as 9/54, and a star beside each **Mastered** one. Attempts counts the finished quizzes of those two types with that area picked, leaving out any with extra filters and every **Retry incorrect**.
+_Avoid_: Progress table, bests table
 
 **Continent box**:
 The area the map pans to when a continent is picked: west, south, east and north edges, worked out by the build script.

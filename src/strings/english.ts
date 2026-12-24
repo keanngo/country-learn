@@ -32,7 +32,7 @@ export const english = {
   countryCount_other: '{{count}} countries',
 
   displayOptions: 'Display options',
-  learntOf: '{{learnt}} of {{total}} learnt',
+  mastered: 'Mastered',
 
   showLabels: 'Show labels',
   showAreaProgressCards: 'Show continent progress',
@@ -57,6 +57,8 @@ export const english = {
   countries: 'countries',
   quizzesFinished_one: '{{count}} quiz finished',
   quizzesFinished_other: '{{count}} quizzes finished',
+  mastery: 'Mastery',
+  attempts: 'Attempts (no filters)',
   export: 'Export',
   import: 'Import',
   copied: 'Copied to clipboard',

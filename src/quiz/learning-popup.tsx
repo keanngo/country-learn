@@ -14,18 +14,20 @@ import {
   Title,
 } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
-import { countries } from '../countries/countries'
+import { areas, countries, getCountriesIn } from '../countries/countries'
+import { StarIcon } from '../main-page/icons'
 import { clearMarks, getMark, Mark, MARK_COLORS, mergeMarks, type Marks } from '../marks'
 import { clearNotes, mergeNotes, type Note } from '../notes'
 import { COPIED_MESSAGE_MS, LEARNING_RING_SIZE, LEARNING_RING_THICKNESS } from '../settings'
+import { countAttempts, getMostRight, isMastered, MASTERY_QUIZ_TYPES } from './mastery'
 import { QUIZ_TYPE_NAMES, QuizType } from './quiz'
-import { clearQuizHistory, loadQuizHistory, mergeQuizHistory, storeQuizHistory, type QuizRecord } from './quiz-history'
+import { mergeQuizHistory, type QuizRecord } from './quiz-history'
 import { clearBests, mergeBests, type Bests } from './bests'
 import './quiz.css'
 
 const SHOWN_MARKS = [Mark.Prioritise, Mark.Normal, Mark.Learnt]
 
-const LearningOverview = ({ marks, history }: { marks: Marks; history: QuizRecord[] }) => {
+const LearningOverview = ({ marks, quizzes }: { marks: Marks; quizzes: QuizRecord[] }) => {
   const { t } = useTranslation()
 
   const markCounts = SHOWN_MARKS.map((mark) => ({
@@ -38,7 +40,7 @@ const LearningOverview = ({ marks, history }: { marks: Marks; history: QuizRecor
 
   const quizCounts = Object.values(QuizType).map((type) => ({
     type,
-    count: history.filter((quiz) => quiz.type === QUIZ_TYPE_NAMES[type]).length,
+    count: quizzes.filter((quiz) => quiz.type === QUIZ_TYPE_NAMES[type]).length,
   }))
   const highestQuizCount = Math.max(1, ...quizCounts.map(({ count }) => count))
 
@@ -82,7 +84,7 @@ const LearningOverview = ({ marks, history }: { marks: Marks; history: QuizRecor
       <Divider orientation="vertical" color="ink.0" />
       <Stack gap={6} flex={1}>
         <Title order={3} fz="1.2em">
-          {t('quizzesFinished', { count: history.length })}
+          {t('quizzesFinished', { count: quizzes.length })}
         </Title>
         <Table className="quiz-counts" fz="inherit" horizontalSpacing={0} verticalSpacing="var(--row-gap)" withRowBorders={false} tabularNums>
           <Table.Tbody>
@@ -112,19 +114,69 @@ const LearningOverview = ({ marks, history }: { marks: Marks; history: QuizRecor
   )
 }
 
+const MasteryTable = ({ quizzes }: { quizzes: QuizRecord[] }) => {
+  const { t } = useTranslation()
+  return (
+    <Table className="mastery-table" mt="md" fz="inherit" verticalSpacing={3} borderColor="ink.0" tabularNums>
+      <Table.Thead c="ink.4">
+        <Table.Tr>
+          <Table.Th fw={400}>{t('mastery')}</Table.Th>
+          <Table.Th fw={400} ta="center">
+            {t('attempts')}
+          </Table.Th>
+          {MASTERY_QUIZ_TYPES.map((type) => (
+            <Table.Th key={type} fw={400} ta="center">
+              {t(QUIZ_TYPE_NAMES[type], { ns: 'quizTypes' })}
+            </Table.Th>
+          ))}
+        </Table.Tr>
+      </Table.Thead>
+      <Table.Tbody>
+        {areas.map((area) => (
+          <Table.Tr key={area}>
+            <Table.Td>
+              <Group gap={4}>
+                {area === '' ? t('world') : t(area, { ns: 'continents' })}
+                {isMastered(quizzes, area) && <StarIcon />}
+              </Group>
+            </Table.Td>
+            <Table.Td ta="center">{countAttempts(quizzes, area)}</Table.Td>
+            {MASTERY_QUIZ_TYPES.map((type) => (
+              <Table.Td key={type} ta="center">
+                {getMostRight(quizzes, area, type)}/{getCountriesIn(area).length}
+              </Table.Td>
+            ))}
+          </Table.Tr>
+        ))}
+      </Table.Tbody>
+    </Table>
+  )
+}
+
 type LearningPopupProps = {
   marks: Marks
+  quizzes: QuizRecord[]
   notes: Note[]
   bests: Bests
   onMarksChange: (marks: Marks) => void
+  onQuizzesChange: (quizzes: QuizRecord[]) => void
   onNotesChange: (notes: Note[]) => void
   onBestsChange: (bests: Bests) => void
   onClose: () => void
 }
 
-export const LearningPopup = ({ marks, notes, bests, onMarksChange, onNotesChange, onBestsChange, onClose }: LearningPopupProps) => {
+export const LearningPopup = ({
+  marks,
+  quizzes,
+  notes,
+  bests,
+  onMarksChange,
+  onQuizzesChange,
+  onNotesChange,
+  onBestsChange,
+  onClose,
+}: LearningPopupProps) => {
   const { t } = useTranslation()
-  const [history, setHistory] = useState(loadQuizHistory)
   const [isCopied, setIsCopied] = useState(false)
   const [isImporting, setIsImporting] = useState(false)
   const [importText, setImportText] = useState('')
@@ -133,17 +185,16 @@ export const LearningPopup = ({ marks, notes, bests, onMarksChange, onNotesChang
   const removeAll = () => {
     if (!window.confirm(t('confirmRemoveLearning'))) return
     clearMarks()
-    clearQuizHistory()
     clearNotes()
     clearBests()
     onMarksChange({})
+    onQuizzesChange([])
     onNotesChange([])
     onBestsChange([])
-    setHistory([])
   }
 
   const exportLearning = async () => {
-    await navigator.clipboard.writeText(JSON.stringify({ marks, quizzes: history, notes, bests }, null, 2))
+    await navigator.clipboard.writeText(JSON.stringify({ marks, quizzes, notes, bests }, null, 2))
     setIsCopied(true)
     setTimeout(() => setIsCopied(false), COPIED_MESSAGE_MS)
   }
@@ -154,10 +205,9 @@ export const LearningPopup = ({ marks, notes, bests, onMarksChange, onNotesChang
       const mergedMarks = mergeMarks(marks, imported.marks)
       const mergedNotes = mergeNotes(notes, imported.notes ?? [])
       const mergedBests = mergeBests(bests, imported.bests ?? [])
-      const mergedHistory = mergeQuizHistory(history, imported.quizzes)
-      storeQuizHistory(mergedHistory)
-      setHistory(mergedHistory)
+      const mergedQuizzes = mergeQuizHistory(quizzes, imported.quizzes)
       onMarksChange(mergedMarks)
+      onQuizzesChange(mergedQuizzes)
       onNotesChange(mergedNotes)
       onBestsChange(mergedBests)
       setIsImporting(false)
@@ -199,7 +249,10 @@ export const LearningPopup = ({ marks, notes, bests, onMarksChange, onNotesChang
           <Button onClick={importLearning}>{t('addToLearning')}</Button>
         </Stack>
       ) : (
-        <LearningOverview marks={marks} history={history} />
+        <>
+          <LearningOverview marks={marks} quizzes={quizzes} />
+          <MasteryTable quizzes={quizzes} />
+        </>
       )}
       <Divider color="ink.0" mt="md" mb="sm" mx="calc(var(--popup-padding) * -1)" />
       <Group gap={8}>

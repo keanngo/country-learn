@@ -32,6 +32,8 @@
 
 .area-progress-card {
   min-width: 142px;
+  position: relative;
+  overflow: hidden;
   padding: 9px 14px 11px;
   border: 0;
   border-radius: 14px;
@@ -57,17 +59,63 @@
   font-size: 24px;
 }
 
+.area-progress-card[aria-pressed='true'] .star {
+  color: inherit;
+}
+
+.area-progress-card[aria-pressed='true'] .shimmer {
+  --shimmer-color: var(--mantine-color-orange-1);
+}
+
+.star {
+  color: var(--mantine-color-green-9);
+}
+
+.shimmer {
+  --shimmer-color: var(--mantine-color-green-3);
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, var(--shimmer-color) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: shimmer ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%,
+  80% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer {
+    animation: none;
+  }
+}
+
 .area-name {
+  position: relative;
   display: block;
   font-weight: 600;
 }
 
 .area-learnt {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
   margin-top: 4px;
   font-size: 14px;
+}
+
+.mastered-label {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
 }
 
 .learnt-bar {

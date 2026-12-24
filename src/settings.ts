@@ -24,6 +24,8 @@ export const JUMP_ZOOM_SCALE = 0.375
 
 export const AREA_PROGRESS_CARD_MAX_ZOOM = 1.5
 
+export const SHIMMER_EVERY_MS = 5000
+
 export const LABEL_TEXT_SIZE = 7
 export const LABEL_MAX_TEXT_SIZE = 13
 export const LABEL_GROWTH_WITH_ZOOM = 0.3

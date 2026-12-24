@@ -139,7 +139,6 @@ test('area progress cards select an area, highlight it and count learnt countrie
   await expect(map).not.toHaveClass(/camera-panning/)
   await expect(selectedCards).toHaveText(['South America1/12', 'World1/197'])
   await expect(mapCards).toHaveCount(0)
-  await expect(selectedCards.first()).toHaveAttribute('title', '1 of 12 learnt')
   await expect(highlighted).toHaveCount(11)
 
   await selectedCards.last().click()
@@ -598,6 +597,47 @@ test('a name-them-all quiz', async ({ page }) => {
   await expect(page.locator('.quiz-start-panel')).toBeVisible()
 })
 
+test('a continent is mastered after a perfect Sudden death and a perfect Name them all', async ({ page }) => {
+  await page.goto('/')
+  const southAmerica = countries.filter(({ continent }) => continent === 'South America')
+  const card = page.locator('.bottom-left .area-progress-card').first()
+  const input = page.getByLabel('Country name')
+  const masteryRow = page.locator('.mastery-table tr').filter({ hasText: 'South America' })
+  const expectMastery = async (text: string, numStars: number) => {
+    await page.getByRole('button', { name: 'View learning' }).click()
+    await expect(masteryRow).toHaveText(text)
+    await expect(masteryRow.locator('.star')).toHaveCount(numStars)
+    await page.locator('.mantine-Modal-close').click()
+  }
+
+  await pick(page, 'Area', 'South America')
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  for (const _ of southAmerica) {
+    const code = await page.locator('.country.current').first().getAttribute('data-testid')
+    await input.fill(southAmerica.find((country) => country.code === code)!.name)
+    await input.press('Enter')
+    await expect(page.locator(`.country.current[data-testid="${code}"]`)).toHaveCount(0)
+    await expect(page.locator('.country.current').or(page.getByRole('button', { name: 'Back to map' })).first()).toBeVisible()
+  }
+  await page.getByRole('button', { name: 'Back to map' }).click()
+  await expect(card).toHaveText('South America12/12')
+  await expectMastery('South America112/120/12', 0)
+
+  await pick(page, 'Quiz type', 'Name them all')
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  for (const { name } of southAmerica) {
+    await input.fill(name)
+    await input.press('Enter')
+  }
+  await page.getByRole('button', { name: 'Back to map' }).click()
+  await expect(card).toHaveText('South AmericaMastered')
+  await expectMastery('South America212/1212/12', 1)
+
+  await page.reload()
+  await expect(page.locator('.map-area-progress-card').filter({ hasText: 'South America' })).toHaveText('South AmericaMastered')
+  await expect(page.locator('.bottom-left .area-progress-card')).toHaveText(['World12/197'])
+})
+
 test('a finished quiz shows in View learning after a reload', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
@@ -661,7 +701,7 @@ test('a finished quiz shows in View learning after a reload', async ({ page, con
   page.once('dialog', (confirm) => confirm.accept())
   await dialog.getByRole('button', { name: 'Remove all' }).click()
   await expect(page.getByRole('heading', { name: '0 quizzes finished' })).toBeVisible()
-  expect(await readLearning(page)).toEqual({ marks: {}, quizzes: null, notes: [], bests: [] })
+  expect(await readLearning(page)).toEqual({ marks: {}, quizzes: [], notes: [], bests: [] })
   await dialog.locator('.mantine-Modal-close').click()
   await expect(dialog).toHaveCount(0)
 })
