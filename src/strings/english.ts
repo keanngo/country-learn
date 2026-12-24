@@ -69,6 +69,10 @@ export const english = {
   importError: 'That is not learning JSON',
   addToLearning: 'Add to learning',
 
+  share: 'Share',
+  shareQuiz: 'Try this out!',
+  shareScore: 'I got {{score}}. Can you beat me?',
+
   countryName: 'Country name',
   country: 'Country',
   score: '{{right}} out of {{total}}',

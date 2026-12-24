@@ -5,9 +5,11 @@ import { NEXT_COUNTRY_DELAY_MS, REAL_NAME_DELAY_MS } from '../../settings'
 import { getCurrentCountry, isShowingRight, isWon } from '../sudden-death/sudden-death-rules'
 import { isShownTrue, type TrueOrFalse } from './true-or-false-rules'
 import { BackToMapButton, QuitButton, QuizBar, QuizScore } from '../quiz-bar'
+import { ShareButton } from '../share-button'
 
 type TrueOrFalseBarProps = {
   quiz: TrueOrFalse
+  shareLink: string
   best: number | undefined
   isNewBest: boolean
   onAnswer: (answer: boolean) => void
@@ -16,7 +18,7 @@ type TrueOrFalseBarProps = {
   onQuit: () => void
 }
 
-export const TrueOrFalseBar = ({ quiz, best, isNewBest, onAnswer, onNext, onStart, onQuit }: TrueOrFalseBarProps) => {
+export const TrueOrFalseBar = ({ quiz, shareLink, best, isNewBest, onAnswer, onNext, onStart, onQuit }: TrueOrFalseBarProps) => {
   const { t } = useTranslation()
   const name = t(getCurrentCountry(quiz).name, { ns: 'countries' })
   const shownName = t(quiz.shown.name, { ns: 'countries' })
@@ -55,6 +57,7 @@ export const TrueOrFalseBar = ({ quiz, best, isNewBest, onAnswer, onNext, onStar
       </div>
       {quiz.isOver ? (
         <>
+          <ShareButton message={t('shareScore', { score: t('inARow', { count: quiz.score }) })} link={shareLink} />
           <Button onClick={onStart}>{t('newQuiz')}</Button>
           <BackToMapButton onQuit={onQuit} />
         </>

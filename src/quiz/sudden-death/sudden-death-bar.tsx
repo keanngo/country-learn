@@ -4,9 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { getCurrentCountry, isShowingRight, isWon, type SuddenDeath } from './sudden-death-rules'
 import { NEXT_COUNTRY_DELAY_MS } from '../../settings'
 import { BackToMapButton, CountryNameInput, QuitButton, QuizBar, QuizScore } from '../quiz-bar'
+import { ShareButton } from '../share-button'
 
 type SuddenDeathBarProps = {
   quiz: SuddenDeath
+  shareLink: string
   best: number | undefined
   isNewBest: boolean
   onAnswer: (answer: string) => void
@@ -15,7 +17,7 @@ type SuddenDeathBarProps = {
   onQuit: () => void
 }
 
-export const SuddenDeathBar = ({ quiz, best, isNewBest, onAnswer, onNext, onStart, onQuit }: SuddenDeathBarProps) => {
+export const SuddenDeathBar = ({ quiz, shareLink, best, isNewBest, onAnswer, onNext, onStart, onQuit }: SuddenDeathBarProps) => {
   const { t } = useTranslation()
   const [answer, setAnswer] = useState('')
   const isWaiting = isShowingRight(quiz)
@@ -55,6 +57,7 @@ export const SuddenDeathBar = ({ quiz, best, isNewBest, onAnswer, onNext, onStar
             {getResult()}
             {isNewBest && <Text fw={700} c="green.9">{t('newBest')}</Text>}
           </div>
+          <ShareButton message={t('shareScore', { score: t('inARow', { count: quiz.score }) })} link={shareLink} />
           <Button onClick={onStart}>{t('newQuiz')}</Button>
           <BackToMapButton onQuit={onQuit} />
         </>

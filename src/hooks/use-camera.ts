@@ -44,13 +44,20 @@ const getView = ([west, south, east, north]: Box, zoomScale = 1): View => {
   return { center: projection.invert!([x, y])!, zoom }
 }
 
+type PickedArea = { continent: string; region: string }
+
+const getAreaView = ({ continent, region }: PickedArea) => {
+  const picked = regions.find(({ name }) => name === region) ?? continents.find(({ name }) => name === continent)
+  return picked ? getView(picked.bounds) : WORLD_VIEW
+}
+
 const toCamera = ({ center, zoom }: View): [number, number, number] => {
   const [x, y] = projection(center)!
   return [x, y, WIDTH / zoom]
 }
 
-export const useCamera = () => {
-  const [view, setView] = useState<View>(WORLD_VIEW)
+export const useCamera = (openingArea: PickedArea) => {
+  const [view, setView] = useState<View>(() => getAreaView(openingArea))
   const [isPanning, setIsPanning] = useState(false)
   const animation = useRef(0)
 
@@ -86,10 +93,7 @@ export const useCamera = () => {
       setView(getView(country.bounds, JUMP_ZOOM_SCALE))
     },
     panToWorld: () => pan(WORLD_VIEW),
-    panToArea: ({ continent, region }: { continent: string; region: string }) => {
-      const picked = regions.find(({ name }) => name === region) ?? continents.find(({ name }) => name === continent)
-      pan(picked ? getView(picked.bounds) : WORLD_VIEW)
-    },
+    panToArea: (area: PickedArea) => pan(getAreaView(area)),
   }
 }
 

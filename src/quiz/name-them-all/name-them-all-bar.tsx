@@ -3,9 +3,11 @@ import { Button, Paper, Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { GuessResult, type NameThemAll } from './name-them-all-rules'
 import { BackToMapButton, CountryNameInput, QuitButton, QuizBar, QuizScore } from '../quiz-bar'
+import { ShareButton } from '../share-button'
 
 type NameThemAllBarProps = {
   quiz: NameThemAll
+  shareLink: string
   onGuess: (guess: string) => GuessResult
   onGiveUp: () => void
   onTryAgain: () => void
@@ -15,7 +17,7 @@ type NameThemAllBarProps = {
   onQuit: () => void
 }
 
-export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryIncorrect, best, isNewBest, onQuit }: NameThemAllBarProps) => {
+export const NameThemAllBar = ({ quiz, shareLink, onGuess, onGiveUp, onTryAgain, onRetryIncorrect, best, isNewBest, onQuit }: NameThemAllBarProps) => {
   const { t } = useTranslation()
   const [guess, setGuess] = useState('')
   const [feedback, setFeedback] = useState<GuessResult | null>(null)
@@ -29,17 +31,19 @@ export const NameThemAllBar = ({ quiz, onGuess, onGiveUp, onTryAgain, onRetryInc
     setFeedback(result)
   }
 
+  const finalScore = t('score', { right: namedCount, total })
   const bestText = best === undefined ? t('noBest') : t('best', { best })
 
   return (
     <QuizBar>
       <QuizScore
-        score={quiz.isOver ? t('score', { right: namedCount, total }) : `${namedCount} / ${total}`}
+        score={quiz.isOver ? finalScore : `${namedCount} / ${total}`}
         best={quiz.retryIncorrectOfId ? undefined : bestText}
       />
       {quiz.isOver ? (
         <>
           {isNewBest && <Text fw={700} c="green.9">{t('newBest')}</Text>}
+          {!quiz.retryIncorrectOfId && <ShareButton message={t('shareScore', { score: finalScore })} link={shareLink} />}
           <Button onClick={onTryAgain}>{t('tryAgain')}</Button>
           {namedCount < total && <Button className="soft-button" onClick={onRetryIncorrect}>{t('retryIncorrect')}</Button>}
           <BackToMapButton onQuit={onQuit} />

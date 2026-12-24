@@ -52,6 +52,10 @@ _Avoid_: Click quiz, locate quiz
 The orange ring round a **Country** still to answer in a **Find-on-map quiz** or a **Name-them-all quiz** when its largest piece of land is under 5 pixels on the whole-world view. Clicking the ring is the same as clicking the country. It goes away once the country is answered, or once you zoom in until its land is as big as the ring.
 _Avoid_: Dot, pin, marker
 
+**Shared link**:
+A link to the app that carries a quiz type and its filters, not the questions. Opening it shows the main page with them picked, ready for Start quiz. The Share button copies it with "Try this out!" before a quiz, or with your **Score** after one. On a phone it opens the share menu. There is no Share button after a **Retry incorrect**.
+_Avoid_: Challenge, invite
+
 **True-or-false quiz**:
 A **Quiz** that jumps to one country at a time and asks whether a name is its name, until a wrong answer or every matching country is answered. Half the names are real, and the rest are **False names**. Its **Score** is how many were right in a row, and it has its own **Best**.
 _Avoid_: Yes-or-no quiz

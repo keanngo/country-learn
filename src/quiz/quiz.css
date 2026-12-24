@@ -145,6 +145,11 @@
   --button-padding-x: 22px;
 }
 
+.quiz-bar .mantine-ActionIcon-root {
+  --ai-size: 52px;
+  --ai-radius: 50%;
+}
+
 .quiz-bar .soft-button {
   background: var(--mantine-color-ink-0);
   color: var(--mantine-color-ink-6);
@@ -444,6 +449,10 @@
     --button-height: 40px;
     --button-fz: 13px;
     --button-padding-x: 12px;
+  }
+
+  .quiz-bar .mantine-ActionIcon-root {
+    --ai-size: 40px;
   }
 
   .quiz-score {

@@ -30,6 +30,12 @@ export const FiltersIcon = () => (
   </Icon>
 )
 
+export const ShareIcon = () => (
+  <Icon>
+    <path d="M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+  </Icon>
+)
+
 export const DisplayIcon = () => (
   <Icon>
     <path d="M2 12c5-9 15-9 20 0-5 9-15 9-20 0z" />

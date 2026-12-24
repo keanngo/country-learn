@@ -633,6 +633,46 @@ test('tiny countries left in Find on map and Name them all get a ring to click',
   await expect(ring('SM')).toHaveCount(0)
 })
 
+test('a shared link opens with its quiz and filters picked, and a score can be shared', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  const share = async () => {
+    await page.getByRole('button', { name: 'Share' }).click()
+    await expect(page.getByText('Copied to clipboard')).toBeVisible()
+    const text = await page.evaluate(() => navigator.clipboard.readText())
+    return { message: text.slice(0, text.indexOf(' http')), link: text.slice(text.indexOf('http')) }
+  }
+
+  await page.goto('/')
+  await pick(page, 'Area', 'Asia')
+  await pickRegion(page, 'Central Asia')
+  await pick(page, 'Quiz type', 'Name them all')
+  const setup = await share()
+  expect(setup.message).toBe('Try this out!')
+
+  await page.goto(setup.link)
+  await expect(page).toHaveURL('/')
+  await expect(page.getByRole('button', { name: 'Quiz type: Name them all' })).toBeVisible()
+  await expect(page.locator('.area-button')).toContainText('Central Asia')
+  await expect(page.locator('.match-count')).toHaveText('5 countries')
+
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(page.getByRole('button', { name: 'Share' })).toHaveCount(0)
+  await page.getByLabel('Country name').fill('Kazakhstan')
+  await page.getByLabel('Country name').press('Enter')
+  await page.getByRole('button', { name: 'Give up' }).click()
+  expect(await share()).toEqual({ message: 'I got 1 out of 5. Can you beat me?', link: setup.link })
+
+  await page.getByRole('button', { name: 'Retry incorrect' }).click()
+  await page.getByRole('button', { name: 'Give up' }).click()
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Share' })).toHaveCount(0)
+
+  await page.goto('/?quiz=name-them-all&continent=Atlantis')
+  await expect(page.getByRole('button', { name: 'Quiz type: Sudden death' })).toBeVisible()
+  await expect(page.locator('.match-count')).toHaveText('197 countries')
+  await expect(page).toHaveURL('/')
+})
+
 test('a continent is mastered after a perfect Sudden death and a perfect Name them all', async ({ page }) => {
   await page.goto('/')
   const southAmerica = countries.filter(({ continent }) => continent === 'South America')

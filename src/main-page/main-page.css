@@ -336,15 +336,20 @@
 }
 
 @media (min-width: 1250px) and (max-width: 1439px) {
+  .quiz-start-panel {
+    --item-padding: 14px;
+    --panel-space: 8px;
+    --start-padding: 20px;
+  }
+}
+
+@media (min-width: 1250px) and (max-width: 1559px) {
   .quiz-start-panel:has(.quiz-size) {
     --item-height: 52px;
-    --item-padding: 18px;
     --text-size: 16px;
     --large-text-size: 18px;
     --detail-text-size: 15px;
     --icon-size: 18px;
-    --panel-space: 12px;
-    --start-padding: 32px;
     --area-padding: 14px;
     --size-button-height: 44px;
     --size-input-width: 40px;

@@ -79,6 +79,10 @@ export const chinese: typeof english = {
   importError: '这不是学习记录 JSON',
   addToLearning: '添加到学习记录',
 
+  share: '分享',
+  shareQuiz: '来试试这个！',
+  shareScore: '我{{score}}，你能超过我吗？',
+
   countryName: '国家名称',
   country: '国家',
   score: '答对 {{right}} 个，共 {{total}} 个',

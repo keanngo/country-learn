@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, Stack, Title } from '@mantine/core'
 import { areas, countries, type Area, type Country } from './countries/countries'
 import { CountryNames } from './country-names'
@@ -12,6 +12,7 @@ import { TrueOrFalseBar } from './quiz/true-or-false/true-or-false-bar'
 import { isMastered } from './quiz/mastery'
 import { QUIZ_TYPE_NAMES, QuizType } from './quiz/quiz'
 import { QuizHeading } from './quiz/quiz-heading'
+import { getShareLink, readShareLink } from './quiz/share-link'
 import { useCountryByCountry } from './quiz/country-by-country/use-country-by-country'
 import { useFindOnMap } from './quiz/find-on-map/use-find-on-map'
 import { useNameThemAll } from './quiz/name-them-all/use-name-them-all'
@@ -41,23 +42,27 @@ import { WorldMap } from './world-map'
 export const App = () => {
   // lets have app hold most the state that is passed between components
   const [hoveredCountry, setHoveredCountry] = useState<Country | null>(null)
-  const [quizType, setQuizType] = useState<QuizType>(QuizType.SuddenDeath)
+  const [sharedQuiz] = useState(readShareLink)
+  const [quizType, setQuizType] = useState<QuizType>(sharedQuiz?.quizType ?? QuizType.SuddenDeath)
   const [isShowingNames, setIsShowingNames] = useState(true)
   const [isShowingAreaProgressCards, setIsShowingAreaProgressCards] = useState(true)
   const [isShowingCountryCard, setIsShowingCountryCard] = useState(true)
   const [isShowingHoverDuringQuiz, setIsShowingHoverDuringQuiz] = useState(false)
-  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
-  const [quizSize, setQuizSize] = useState<number | string>(DEFAULT_QUIZ_SIZE)
+  const [filters, setFilters] = useState<Filters>(sharedQuiz?.filters ?? DEFAULT_FILTERS)
+  const [quizSize, setQuizSize] = useState<number | string>(sharedQuiz?.quizSize ?? DEFAULT_QUIZ_SIZE)
   const [isViewingLearning, setIsViewingLearning] = useState(false)
   const [marks, setMarks] = useState(loadMarks)
   // the latest right-click, which right-clicking the same country again undoes
   const [lastRightClick, setLastRightClick] = useState<{ before: MarkEntry | undefined; after: MarkEntry } | null>(null)
   const { t, i18n } = useTranslation()
   const notes = useNotes()
-  const camera = useCamera()
+  const camera = useCamera(filters)
+
+  useEffect(() => window.history.replaceState(null, '', '/'), [])
 
   const matchingCountries = getMatchingCountries(filters)
   const size = Number(quizSize)
+  const shareLink = getShareLink({ quizType, filters, quizSize: size })
   const bests = useBests(filters)
   const history = useQuizHistory(filters)
   const masteredAreas = areas.filter((area) => isMastered(history.quizzes, area))
@@ -271,6 +276,7 @@ export const App = () => {
             bests={bests}
             matchCount={matchingCountries.length}
             quizSize={quizSize}
+            shareLink={shareLink}
             canStart={canStartQuiz}
             onQuizTypeChange={setQuizType}
             onAreaChange={selectArea}
@@ -292,6 +298,7 @@ export const App = () => {
         {countryByCountry.quiz && (
           <CountryByCountryBar
             quiz={countryByCountry.quiz}
+            shareLink={shareLink}
             onMove={countryByCountry.moveTo}
             onAnswer={countryByCountry.saveAnswer}
             onSubmit={countryByCountry.submit}
@@ -304,6 +311,7 @@ export const App = () => {
         {nameThemAll.quiz && (
           <NameThemAllBar
             quiz={nameThemAll.quiz}
+            shareLink={shareLink}
             onGuess={nameThemAll.guess}
             onGiveUp={nameThemAll.giveUp}
             onTryAgain={nameThemAll.tryAgain}
@@ -317,6 +325,7 @@ export const App = () => {
           <SuddenDeathBar
             key={suddenDeath.quiz.id}
             quiz={suddenDeath.quiz}
+            shareLink={shareLink}
             best={suddenDeath.best}
             isNewBest={bests.isNewBest}
             onAnswer={suddenDeath.answer}
@@ -328,6 +337,7 @@ export const App = () => {
         {findOnMap.quiz && (
           <FindOnMapBar
             quiz={findOnMap.quiz}
+            shareLink={shareLink}
             best={findOnMap.best}
             isNewBest={bests.isNewBest}
             onNext={findOnMap.moveToNext}
@@ -338,6 +348,7 @@ export const App = () => {
         {trueOrFalse.quiz && (
           <TrueOrFalseBar
             quiz={trueOrFalse.quiz}
+            shareLink={shareLink}
             best={trueOrFalse.best}
             isNewBest={bests.isNewBest}
             onAnswer={trueOrFalse.answer}

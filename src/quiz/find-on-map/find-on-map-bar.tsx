@@ -5,9 +5,11 @@ import type { FindOnMap } from './find-on-map-rules'
 import { getCurrentCountry, isShowingRight, isWon } from '../sudden-death/sudden-death-rules'
 import { NEXT_COUNTRY_DELAY_MS } from '../../settings'
 import { BackToMapButton, QuitButton, QuizBar, QuizScore } from '../quiz-bar'
+import { ShareButton } from '../share-button'
 
 type FindOnMapBarProps = {
   quiz: FindOnMap
+  shareLink: string
   best: number | undefined
   isNewBest: boolean
   onNext: () => void
@@ -15,7 +17,7 @@ type FindOnMapBarProps = {
   onQuit: () => void
 }
 
-export const FindOnMapBar = ({ quiz, best, isNewBest, onNext, onStart, onQuit }: FindOnMapBarProps) => {
+export const FindOnMapBar = ({ quiz, shareLink, best, isNewBest, onNext, onStart, onQuit }: FindOnMapBarProps) => {
   const { t } = useTranslation()
   const name = t(getCurrentCountry(quiz).name, { ns: 'countries' })
 
@@ -41,6 +43,7 @@ export const FindOnMapBar = ({ quiz, best, isNewBest, onNext, onStart, onQuit }:
             </Text>
             {isNewBest && <Text fw={700} c="green.9">{t('newBest')}</Text>}
           </div>
+          <ShareButton message={t('shareScore', { score: t('inARow', { count: quiz.score }) })} link={shareLink} />
           <Button onClick={onStart}>{t('newQuiz')}</Button>
           <BackToMapButton onQuit={onQuit} />
         </>

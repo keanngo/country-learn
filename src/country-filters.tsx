@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { BEST_KNOWN_STEP, POPULATION_STOPS } from './settings'
 
 export const LAST_STOP = POPULATION_STOPS.length - 1
-const BEST_KNOWN_STOPS = [
+export const BEST_KNOWN_STOPS = [
   ...Array.from({ length: Math.floor((countries.length - 1) / BEST_KNOWN_STEP) }, (_, index) => (index + 1) * BEST_KNOWN_STEP),
   countries.length,
 ]

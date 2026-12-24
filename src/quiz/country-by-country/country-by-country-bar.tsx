@@ -3,9 +3,11 @@ import { useHotkeys } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 import { getIncorrect, type CountryByCountry } from './country-by-country-rules'
 import { BackToMapButton, CountryNameInput, QuitButton, QuizBar, QuizScore } from '../quiz-bar'
+import { ShareButton } from '../share-button'
 
 type CountryByCountryBarProps = {
   quiz: CountryByCountry
+  shareLink: string
   onMove: (index: number) => void
   onAnswer: (answer: string) => void
   onSubmit: () => void
@@ -26,7 +28,7 @@ const Result = ({ quiz, isRight }: { quiz: CountryByCountry; isRight: boolean })
   )
 }
 
-export const CountryByCountryBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry, onRetryIncorrect, onStart, onQuit }: CountryByCountryBarProps) => {
+export const CountryByCountryBar = ({ quiz, shareLink, onMove, onAnswer, onSubmit, onRetry, onRetryIncorrect, onStart, onQuit }: CountryByCountryBarProps) => {
   const { t } = useTranslation()
   const { current, answers, results } = quiz
   const isFirst = current === 0
@@ -40,19 +42,22 @@ export const CountryByCountryBar = ({ quiz, onMove, onAnswer, onSubmit, onRetry,
     ['TEXTAREA'],
   )
 
-  if (results)
+  if (results) {
+    const score = t('score', { right: results.filter((isRight) => isRight).length, total: results.length })
     return (
       <QuizBar>
         <Paper className="above-bar" shadow="md">
           <Result quiz={quiz} isRight={results[current]} />
         </Paper>
-        <QuizScore score={t('score', { right: results.filter((isRight) => isRight).length, total: results.length })} />
+        <QuizScore score={score} />
+        {!quiz.retryIncorrectOfId && <ShareButton message={t('shareScore', { score })} link={shareLink} />}
         <Button key="try-again" onClick={onRetry}>{t('tryAgain')}</Button>
         {getIncorrect(quiz).length > 0 && <Button className="soft-button" onClick={onRetryIncorrect}>{t('retryIncorrect')}</Button>}
         <Button className="soft-button" onClick={onStart}>{t('newQuiz')}</Button>
         <BackToMapButton onQuit={onQuit} />
       </QuizBar>
     )
+  }
 
   return (
     <QuizBar>

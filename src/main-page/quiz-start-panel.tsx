@@ -5,6 +5,7 @@ import { areas, type Area } from '../countries/countries'
 import { CountryFilters, hasExtraFilters, type Filters } from '../country-filters'
 import type { Marks } from '../marks'
 import { QUIZ_TYPE_NAMES, QuizType } from '../quiz/quiz'
+import { ShareButton } from '../quiz/share-button'
 import type { BestsState } from '../quiz/use-bests'
 import { countLearnt } from './area-progress-cards'
 import { FiltersIcon } from './icons'
@@ -49,6 +50,7 @@ type QuizStartPanelProps = {
   bests: BestsState
   matchCount: number
   quizSize: number | string
+  shareLink: string
   canStart: boolean
   onQuizTypeChange: (type: QuizType) => void
   onAreaChange: (area: Area) => void
@@ -64,6 +66,7 @@ export const QuizStartPanel = ({
   bests,
   matchCount,
   quizSize,
+  shareLink,
   canStart,
   onQuizTypeChange,
   onAreaChange,
@@ -129,6 +132,7 @@ export const QuizStartPanel = ({
           <CountryFilters areaName={areaName} filters={filters} onChange={onFiltersChange} />
         </Popover.Dropdown>
       </Popover>
+      <ShareButton message={t('shareQuiz')} link={shareLink} disabled={!canStart} />
       <Button className="start-button" disabled={!canStart} onClick={onStart}>
         {t('startQuiz')}
       </Button>
