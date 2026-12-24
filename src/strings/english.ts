@@ -33,11 +33,6 @@ export const english = {
 
   displayOptions: 'Display options',
   learntOf: '{{learnt}} of {{total}} learnt',
-  aboutSuddenDeath: 'One miss ends it',
-  aboutCountryByCountry: 'Answer them all, then check',
-  aboutNameThemAll: 'Any order, until the map is full',
-  aboutFindOnMap: 'See a name, click the country',
-  aboutTrueOrFalse: 'Is this its name?',
 
   showLabels: 'Show labels',
   showAreaProgressCards: 'Show continent progress',

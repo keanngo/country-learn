@@ -288,7 +288,8 @@ const getBounds = (id) => {
 // ---------- Number position: where the quiz puts the number ----------
 
 // Fiji crosses the edge of the map, so its number goes on its biggest island.
-const customNumberPositions = { Fiji: [178, -17.8] }
+// Russia's sits lower, to clear the Europe area progress card.
+const customNumberPositions = { Fiji: [178, -17.8], Russia: [43.01, 55.67] }
 
 // The point furthest from any border, in the biggest piece of land that the map zooms to.
 const getNumberPosition = (id, [west, south, east, north]) => {

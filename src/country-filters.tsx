@@ -85,6 +85,7 @@ export const CountryFilters = ({ areaName, filters, onChange }: CountryFiltersPr
               <Button
                 key={value}
                 size="xs"
+                color="ink"
                 variant={filters.region === value ? 'filled' : 'light'}
                 aria-pressed={filters.region === value}
                 onClick={() => onChange({ ...filters, region: value })}

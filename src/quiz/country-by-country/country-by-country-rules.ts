@@ -47,5 +47,6 @@ export const getCountryByCountryClassName = (quiz: CountryByCountry, country: Co
   const index = quiz.countries.indexOf(country)
   if (index === -1) return ''
   const isAnswered = !quiz.results && quiz.answers[index].trim() !== ''
-  return `asked ${index === quiz.current ? 'current' : ''} ${isAnswered ? 'answered' : ''} ${quiz.results?.[index] ? 'correct' : ''}`
+  const result = quiz.results && (quiz.results[index] ? 'correct' : 'wrong')
+  return `asked ${index === quiz.current ? 'current' : ''} ${isAnswered ? 'answered' : ''} ${result ?? ''}`
 }

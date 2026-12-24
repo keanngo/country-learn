@@ -1,4 +1,4 @@
-import { colorsTuple, createTheme, darken, lighten } from '@mantine/core'
+import { Button, colorsTuple, createTheme, darken, lighten } from '@mantine/core'
 import { SHADE_STEP } from './settings'
 
 const PALETTE = {
@@ -26,4 +26,7 @@ export const theme = createTheme({
   black: PALETTE.ink,
   primaryColor: 'ink',
   colors: Object.fromEntries(Object.entries(PALETTE).map(([name, color]) => [name, getShades(color)])),
+  components: {
+    Button: Button.extend({ defaultProps: { color: 'orange', autoContrast: true } }),
+  },
 })

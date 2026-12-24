@@ -8,12 +8,12 @@ import { AREA_PROGRESS_CARD_MAX_ZOOM } from '../settings'
 const CARD_SPACE = { width: 200, height: 70 }
 
 const CARD_POSITIONS: Record<Continent, [number, number]> = {
-  Africa: [18, 4],
-  Asia: [92, 38],
-  Europe: [22, 53],
-  'North America': [-100, 46],
-  'South America': [-59, -12],
-  Oceania: [135, -25],
+  Africa: [-8.3, -13.4],
+  Asia: [146.4, 27.1],
+  Europe: [52.1, 62.3],
+  'North America': [-130.1, 36.2],
+  'South America': [-87.6, -40.1],
+  Oceania: [109, -33],
 }
 
 export type Area = Continent | ''

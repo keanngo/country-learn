@@ -43,11 +43,6 @@ export const chinese: typeof english = {
 
   displayOptions: '显示选项',
   learntOf: '已学会 {{learnt}} 个，共 {{total}} 个',
-  aboutSuddenDeath: '答错一次就结束',
-  aboutCountryByCountry: '全部作答后再核对',
-  aboutNameThemAll: '顺序不限，直到填满地图',
-  aboutFindOnMap: '看国名，点击国家',
-  aboutTrueOrFalse: '这是它的名字吗？',
 
   showLabels: '显示国名',
   showAreaProgressCards: '显示各大洲进度',

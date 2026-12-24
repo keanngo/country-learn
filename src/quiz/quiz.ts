@@ -34,20 +34,20 @@ export const pickWeightedCountries = (from: Country[], size: number, marks: Mark
 
 export const QuizType = {
   SuddenDeath: 'sudden-death',
-  CountryByCountry: 'country-by-country',
-  NameThemAll: 'name-them-all',
   FindOnMap: 'find-on-map',
+  NameThemAll: 'name-them-all',
   TrueOrFalse: 'true-or-false',
+  CountryByCountry: 'country-by-country',
 } as const
 
 export type QuizType = (typeof QuizType)[keyof typeof QuizType]
 
 export const QUIZ_TYPE_NAMES: Record<QuizType, string> = {
   [QuizType.SuddenDeath]: 'Sudden death',
-  [QuizType.CountryByCountry]: 'Country by country',
-  [QuizType.NameThemAll]: 'Name them all',
   [QuizType.FindOnMap]: 'Find on map',
+  [QuizType.NameThemAll]: 'Name them all',
   [QuizType.TrueOrFalse]: 'True or false',
+  [QuizType.CountryByCountry]: 'Country by country',
 }
 
 export type QuizSetup = {

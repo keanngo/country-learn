@@ -47,8 +47,7 @@
 }
 
 .area-progress-card[aria-pressed='true'] {
-  background: var(--mantine-color-ink-6);
-  color: #fff;
+  background: var(--mantine-color-orange-6);
 }
 
 .area-name {
@@ -232,6 +231,34 @@
 
 .corner-button .mantine-Button-inner {
   justify-content: flex-start;
+}
+
+@media (min-height: 501px) {
+  .map-area-progress-card .area-progress-card {
+    min-width: 124px;
+    padding: 7px 12px 8px;
+    border-radius: 12px;
+    font-size: 15px;
+  }
+
+  .map-area-progress-card .area-learnt {
+    font-size: 13px;
+  }
+}
+
+@media (min-height: 501px) and (max-width: 1300px), (min-height: 501px) and (max-height: 860px) {
+  .map-area-progress-card .area-progress-card {
+    min-width: 100px;
+    padding: 5px 9px 6px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+
+  .map-area-progress-card .area-learnt {
+    gap: 6px;
+    margin-top: 2px;
+    font-size: 11px;
+  }
 }
 
 @media (max-width: 1100px) {

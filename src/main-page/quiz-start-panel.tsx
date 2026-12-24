@@ -10,14 +10,6 @@ import { countLearnt, type Area } from './area-progress-cards'
 import { FiltersIcon } from './icons'
 import { ButtonDropdownMenu } from './button-dropdown-menu'
 
-const QUIZ_TYPE_DESCRIPTIONS = {
-  [QuizType.SuddenDeath]: 'aboutSuddenDeath',
-  [QuizType.CountryByCountry]: 'aboutCountryByCountry',
-  [QuizType.NameThemAll]: 'aboutNameThemAll',
-  [QuizType.FindOnMap]: 'aboutFindOnMap',
-  [QuizType.TrueOrFalse]: 'aboutTrueOrFalse',
-} as const
-
 type QuizSizeInputProps = {
   size: number | string
   max: number
@@ -101,11 +93,12 @@ export const QuizStartPanel = ({
         className="soft-button"
         label={t('quizType')}
         value={quizType}
+        optionPadding={12}
         options={Object.values(QuizType).map((type) => ({
           value: type,
           name: t(QUIZ_TYPE_NAMES[type], { ns: 'quizTypes' }),
-          description: t(QUIZ_TYPE_DESCRIPTIONS[type]),
           detail: getBestText(type),
+          hasLineBelow: type === QuizType.FindOnMap,
         }))}
         onChange={onQuizTypeChange}
       />
