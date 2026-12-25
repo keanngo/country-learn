@@ -57,7 +57,7 @@ A link to the app that carries a quiz type and its filters, not the questions. O
 _Avoid_: Challenge, invite
 
 **Tutorial**:
-A short walk through the real app: pick Oceania, change the quiz type to Find on map, play a practice **Find-on-map quiz** that asks only Australia, see its **Mark**, then prioritise New Zealand. Only the highlighted thing can be clicked, and nothing in it is saved. It starts by itself on the plain address, with no **Shared link**, when the browser has no saved progress and it has not been finished or dismissed before. The Tutorial button starts it any time outside a quiz.
+A short walk through the real app: pick Oceania, change the quiz type to Find on map, play a practice **Find-on-map quiz** that asks only Australia, see its **Mark**, prioritise New Zealand, then open View learning, where South America is filled in as an example of a **Mastered** area. Only the highlighted thing can be clicked, and nothing in it is saved. It starts by itself on the plain address, with no **Shared link**, when the browser has no saved progress and it has not been finished or stopped before. The Tutorial button starts it any time outside a quiz, and a Stop tutorial button at the top right ends it.
 _Avoid_: Tour, onboarding, how to
 
 **True-or-false quiz**:
@@ -101,11 +101,11 @@ The card for the world or one continent on the main page, with its name and a ba
 _Avoid_: Area label, continent bubble, badge
 
 **Mastered**:
-A continent, or the world, is mastered once you pick it and get every one of its countries right in one **Sudden-death quiz** and in one **Name-them-all quiz**, on any days. A quiz counts only for the area picked for it, and a **Retry incorrect** never counts. Worked out from the **Quiz history**, so a later miss does not remove it. Its **Marks** work as usual.
+A continent, or the world, is mastered while it meets all three criteria: every one of its countries is **Learnt**, you got them all right in one **Sudden-death quiz**, and you got them all right in one **Find-on-map quiz**. The quizzes can be on any days, count only for the area picked for them, and a **Retry incorrect** never counts. The two quizzes are kept in the **Quiz history**, but a country that stops being **Learnt** takes the area out of Mastered until it is **Learnt** again.
 _Avoid_: Completed, finished, perfect
 
 **Mastery table**:
-The table in View learning with the most countries you got right in one **Sudden-death quiz** and in one **Name-them-all quiz** for the world and each continent, such as 9/54, and a star beside each **Mastered** one. Attempts counts the finished quizzes of those two types with that area picked, leaving out any with extra filters and every **Retry incorrect**.
+The table in View learning with the three criteria for **Mastered**: the number of **Learnt** countries, and the most you got right in one **Sudden-death quiz** and in one **Find-on-map quiz** for the world and each continent, such as 9/54, and a star beside each **Mastered** one. Attempts counts the finished quizzes of those two quiz types with that area picked, leaving out any with extra filters and every **Retry incorrect**.
 _Avoid_: Progress table, bests table
 
 **Continent box**:

@@ -1,6 +1,7 @@
 import type { TourStepProps } from '@mantine/core'
 import { countries, type Country } from '../countries/countries'
 import { QuizType } from '../quiz/quiz'
+import { EXAMPLE_AREA } from './start-practice-with-example'
 import { isTouchScreen } from '../utils/is-touch-screen'
 
 export const [AUSTRALIA, NEW_ZEALAND] = ['Australia', 'New Zealand'].map((name) => countries.find((country) => country.name === name)!)
@@ -16,7 +17,7 @@ type TutorialStep = {
   button?: string
 }
 
-const WELCOME: TutorialStep = { title: 'tutorialWelcomeTitle', text: 'tutorialWelcome', button: 'showMe' }
+const WELCOME: TutorialStep = { title: 'tutorialWelcomeTitle', text: 'tutorialWelcome', button: 'continue' }
 
 const PICK_AREA: TutorialStep = {
   title: 'tutorialPickAreaTitle',
@@ -38,7 +39,7 @@ const START_QUIZ: TutorialStep = {
   title: 'tutorialStartQuizTitle',
   text: 'tutorialStartQuiz',
   target: '.start-button',
-  position: 'top',
+  position: 'top-end',
   action: { event: 'click', on: '.start-button' },
 }
 
@@ -76,11 +77,25 @@ const PRIORITISE: TutorialStep = {
   action: { event: 'contextmenu', on: `[data-testid="${NEW_ZEALAND.code}"]` },
 }
 
+const OPEN_LEARNING: TutorialStep = {
+  title: 'tutorialOpenLearningTitle',
+  text: 'tutorialOpenLearning',
+  target: '.learning-button',
+  position: 'left',
+  action: { event: 'click', on: '.learning-button' },
+}
+
+const MASTER_AREA: TutorialStep = {
+  title: 'tutorialMasterAreaTitle',
+  text: 'tutorialMasterArea',
+  target: `.mastery-table [data-area="${EXAMPLE_AREA}"]`,
+  position: 'top-start',
+  button: 'next',
+}
+
 const READY: TutorialStep = {
   title: 'tutorialReadyTitle',
   text: 'tutorialReady',
-  target: '.learning-button',
-  position: 'left',
   button: 'done',
 }
 
@@ -93,5 +108,7 @@ export const TUTORIAL_STEPS = [
   SEE_LEARNT,
   BACK_TO_MAP,
   ...(isTouchScreen() ? [] : [PRIORITISE]),
+  OPEN_LEARNING,
+  MASTER_AREA,
   READY,
 ]

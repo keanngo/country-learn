@@ -19,7 +19,7 @@ import { StarIcon } from '../main-page/icons'
 import { clearMarks, getMark, Mark, MARK_COLORS, mergeMarks, type Marks } from '../marks'
 import { clearNotes, mergeNotes, type Note } from '../notes'
 import { COPIED_MESSAGE_MS, LEARNING_RING_SIZE, LEARNING_RING_THICKNESS } from '../settings'
-import { countAttempts, getMostRight, isMastered, MASTERY_QUIZ_TYPES } from './mastery'
+import { countAttempts, isMastered, MASTERY_CRITERIA } from './mastery'
 import { QUIZ_TYPE_NAMES, QuizType } from './quiz'
 import { mergeQuizHistory, type QuizRecord } from './quiz-history'
 import { clearBests, mergeBests, type Bests } from './bests'
@@ -114,7 +114,7 @@ const LearningOverview = ({ marks, quizzes }: { marks: Marks; quizzes: QuizRecor
   )
 }
 
-const MasteryTable = ({ quizzes }: { quizzes: QuizRecord[] }) => {
+const MasteryTable = ({ marks, quizzes }: { marks: Marks; quizzes: QuizRecord[] }) => {
   const { t } = useTranslation()
   return (
     <Table className="mastery-table" mt="md" fz="inherit" verticalSpacing={3} borderColor="ink.0" tabularNums>
@@ -124,26 +124,26 @@ const MasteryTable = ({ quizzes }: { quizzes: QuizRecord[] }) => {
           <Table.Th fw={400} ta="center">
             {t('attempts')}
           </Table.Th>
-          {MASTERY_QUIZ_TYPES.map((type) => (
-            <Table.Th key={type} fw={400} ta="center">
-              {t(QUIZ_TYPE_NAMES[type], { ns: 'quizTypes' })}
+          {MASTERY_CRITERIA.map(({ name, namespace }) => (
+            <Table.Th key={name} fw={400} ta="center">
+              {t(name, { ns: namespace })}
             </Table.Th>
           ))}
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
         {areas.map((area) => (
-          <Table.Tr key={area}>
+          <Table.Tr key={area} data-area={area}>
             <Table.Td>
               <Group gap={4}>
                 {area === '' ? t('world') : t(area, { ns: 'continents' })}
-                {isMastered(quizzes, area) && <StarIcon />}
+                {isMastered({ marks, quizzes }, area) && <StarIcon />}
               </Group>
             </Table.Td>
             <Table.Td ta="center">{countAttempts(quizzes, area)}</Table.Td>
-            {MASTERY_QUIZ_TYPES.map((type) => (
-              <Table.Td key={type} ta="center">
-                {getMostRight(quizzes, area, type)}/{getCountriesIn(area).length}
+            {MASTERY_CRITERIA.map(({ name, count }) => (
+              <Table.Td key={name} ta="center">
+                {count({ marks, quizzes }, area)}/{getCountriesIn(area).length}
               </Table.Td>
             ))}
           </Table.Tr>
@@ -251,7 +251,7 @@ export const LearningPopup = ({
       ) : (
         <>
           <LearningOverview marks={marks} quizzes={quizzes} />
-          <MasteryTable quizzes={quizzes} />
+          <MasteryTable marks={marks} quizzes={quizzes} />
         </>
       )}
       <Divider color="ink.0" mt="md" mb="sm" mx="calc(var(--popup-padding) * -1)" />

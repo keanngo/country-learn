@@ -12,3 +12,17 @@
   fill: none;
   pointer-events: none;
 }
+
+.stop-tutorial-button {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 300;
+}
+
+@media (max-height: 500px) {
+  .stop-tutorial-button {
+    top: 8px;
+    right: 8px;
+  }
+}

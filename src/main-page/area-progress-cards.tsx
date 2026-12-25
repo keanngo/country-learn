@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Marker, useZoomPanContext } from 'react-simple-maps'
 import { continents, getCountriesIn, type Area, type Continent } from '../countries/countries'
 import { useMapScale } from '../hooks/use-map-scale'
-import { getMark, Mark, type Marks } from '../marks'
+import { countLearnt, type Marks } from '../marks'
 import { AREA_PROGRESS_CARD_MAX_ZOOM, SHIMMER_EVERY_MS } from '../settings'
 import { StarIcon } from './icons'
 
@@ -16,11 +16,6 @@ const CARD_POSITIONS: Record<Continent, [number, number]> = {
   'North America': [-130.1, 36.2],
   'South America': [-87.6, -40.1],
   Oceania: [109, -33],
-}
-
-export const countLearnt = (marks: Marks, area: Area) => {
-  const inArea = getCountriesIn(area)
-  return { learnt: inArea.filter((country) => getMark(marks, country) === Mark.Learnt).length, total: inArea.length }
 }
 
 const Shimmer = () => {
@@ -38,7 +33,8 @@ type AreaProgressCardProps = {
 
 const AreaProgressCard = ({ area, marks, isMastered, isSelected, onSelect }: AreaProgressCardProps) => {
   const { t } = useTranslation()
-  const { learnt, total } = countLearnt(marks, area)
+  const learnt = countLearnt(marks, area)
+  const total = getCountriesIn(area).length
   const percent = (learnt / total) * 100
   return (
     <button className="area-progress-card" data-area={area} aria-pressed={isSelected} onClick={() => onSelect(area)}>

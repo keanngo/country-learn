@@ -1,13 +1,12 @@
 import { useRef } from 'react'
 import { ActionIcon, Button, Indicator, NumberInput, Paper, Popover, type NumberInputHandlers } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
-import { areas, type Area } from '../countries/countries'
+import { areas, getCountriesIn, type Area } from '../countries/countries'
 import { CountryFilters, hasExtraFilters, type Filters } from '../country-filters'
-import type { Marks } from '../marks'
+import { countLearnt, type Marks } from '../marks'
 import { QUIZ_TYPE_NAMES, QuizType } from '../quiz/quiz'
 import { ShareButton } from '../quiz/share-button'
 import type { BestsState } from '../quiz/use-bests'
-import { countLearnt } from './area-progress-cards'
 import { FiltersIcon } from './icons'
 import { ButtonDropdownMenu } from './button-dropdown-menu'
 
@@ -114,10 +113,11 @@ export const QuizStartPanel = ({
             {bestText && <span className="match-best"> · {bestText}</span>}
           </span>
         }
-        options={areas.map((area) => {
-          const { learnt, total } = countLearnt(marks, area)
-          return { value: area, name: getAreaName(area), detail: `${learnt}/${total}` }
-        })}
+        options={areas.map((area) => ({
+          value: area,
+          name: getAreaName(area),
+          detail: `${countLearnt(marks, area)}/${getCountriesIn(area).length}`,
+        }))}
         onChange={onAreaChange}
       />
       <Popover position="top-end" offset={20} width={440} radius="lg" shadow="md" clickOutsideEvents={['pointerdown']}>

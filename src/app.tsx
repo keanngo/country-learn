@@ -26,7 +26,7 @@ import { ResultsCard } from './quiz/results-card'
 import { TinyCountryRings } from './quiz/tiny-country-rings'
 import { MapAreaProgressCards, SelectedAreaProgressCards } from './main-page/area-progress-cards'
 import { DisplayOptions } from './main-page/display-options'
-import { LanguageIcon, LearningIcon, NoteIcon, TutorialIcon } from './main-page/icons'
+import { LanguageIcon, LearningIcon, NoteIcon } from './main-page/icons'
 import { ButtonDropdownMenu } from './main-page/button-dropdown-menu'
 import { QuizStartPanel } from './main-page/quiz-start-panel'
 import './main-page/main-page.css'
@@ -36,6 +36,7 @@ import { LANGUAGE_NAMES } from './i18n'
 import { NoteLayer } from './map-notes'
 import { useNotes } from './hooks/use-notes'
 import { useCamera } from './hooks/use-camera'
+import { TutorialButton } from './tutorial/tutorial-button'
 import { TutorialTarget } from './tutorial/tutorial-target'
 import { useTutorial } from './tutorial/use-tutorial'
 import { WorldMap } from './world-map'
@@ -43,7 +44,7 @@ import { WorldMap } from './world-map'
 export const App = () => {
   // lets have app hold most the state that is passed between components
   const [hoveredCountry, setHoveredCountry] = useState<Country | null>(null)
-  const { startTutorial, practiceCountries } = useTutorial()
+  const { practiceCountries } = useTutorial()
   const [openingQuizChoices] = useState(() => readShareLink() ?? DEFAULT_QUIZ_CHOICES)
   const [quizType, setQuizType] = useState(openingQuizChoices.quizType)
   const [isShowingNames, setIsShowingNames] = useState(true)
@@ -68,7 +69,7 @@ export const App = () => {
   const shareLink = getShareLink({ quizType, filters, quizSize: size })
   const bests = useBests(filters)
   const history = useQuizHistory(filters)
-  const masteredAreas = areas.filter((area) => isMastered(history.quizzes, area))
+  const masteredAreas = areas.filter((area) => isMastered({ marks, quizzes: history.quizzes }, area))
   const changeMarks = (next: Marks) => {
     storeMarks(next)
     setMarks(next)
@@ -263,15 +264,7 @@ export const App = () => {
           >
             {t('viewLearning')}
           </Button>
-          <Button
-            className="corner-button"
-            aria-label={t('tutorial')}
-            leftSection={<TutorialIcon />}
-            disabled={isQuizzing}
-            onClick={startTutorial}
-          >
-            {t('tutorial')}
-          </Button>
+          <TutorialButton disabled={isQuizzing} />
           <ButtonDropdownMenu
             className="corner-button"
             label={t('language')}

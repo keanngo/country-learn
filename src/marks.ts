@@ -1,4 +1,4 @@
-import type { Country } from './countries/countries'
+import { getCountriesIn, type Area, type Country } from './countries/countries'
 import { getStorage } from './storage'
 
 const STORAGE_KEY = 'country-marks'
@@ -45,6 +45,9 @@ export const clearMarks = () => getStorage().removeItem(STORAGE_KEY)
 export const getMarkProgress = (marks: Marks, country: Country): MarkProgress => marks[country.name] ?? NOT_STARTED
 
 export const getMark = (marks: Marks, country: Country) => getMarkProgress(marks, country).mark
+
+export const countLearnt = (marks: Marks, area: Area) =>
+  getCountriesIn(area).filter((country) => getMark(marks, country) === Mark.Learnt).length
 
 export const setMarkProgress = (marks: Marks, country: Country, { mark, correctInQuiz }: MarkProgress): Marks => ({
   ...marks,

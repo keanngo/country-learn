@@ -69,6 +69,12 @@ export const TutorialIcon = () => (
   </Icon>
 )
 
+export const StopIcon = () => (
+  <Icon>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Icon>
+)
+
 export const LanguageIcon = () => (
   <Icon>
     <circle cx={12} cy={12} r={9} />
