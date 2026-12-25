@@ -148,4 +148,6 @@ export const chinese: typeof english = {
   tutorialReady: '祝你好运，早日精通全世界！',
 
   data: '数据',
+  source: '源代码',
+  buyMeACoffee: '请我喝杯咖啡',
 }

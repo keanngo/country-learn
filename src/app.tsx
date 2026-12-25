@@ -214,7 +214,11 @@ export const App = () => {
           <a href="https://www.naturalearthdata.com">Natural Earth</a>,{' '}
           <a href="https://cldr.unicode.org">Unicode CLDR</a>,{' '}
           <a href="https://data.worldbank.org/indicator/SP.POP.TOTL">World Bank</a> (
-          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).{' '}
+          <a href="https://github.com/keanngo/country-learn">{t('source')}</a>
+        </small>
+        <small className="credits coffee-link">
+          <a href="https://buymeacoffee.com/keanngo" target="_blank">{t('buyMeACoffee')}</a>
         </small>
         <Stack className="top-left" gap={12}>
           {isQuizzing ? (
@@ -231,6 +235,17 @@ export const App = () => {
           </Stack>
         )}
         {markChanges.answered.length > 0 && <ResultsCard markChanges={markChanges} />}
+        <Stack className="top-right" gap={8}>
+          <TutorialButton disabled={isQuizzing} />
+          <ButtonDropdownMenu
+            className="corner-button"
+            label={t('language')}
+            icon={<LanguageIcon />}
+            value={i18n.language}
+            options={Object.entries(LANGUAGE_NAMES).map(([value, name]) => ({ value, name }))}
+            onChange={(language) => i18n.changeLanguage(language)}
+          />
+        </Stack>
         <Stack className="bottom-right" gap={8}>
           <DisplayOptions
             options={[
@@ -264,15 +279,6 @@ export const App = () => {
           >
             {t('viewLearning')}
           </Button>
-          <TutorialButton disabled={isQuizzing} />
-          <ButtonDropdownMenu
-            className="corner-button"
-            label={t('language')}
-            icon={<LanguageIcon />}
-            value={i18n.language}
-            options={Object.entries(LANGUAGE_NAMES).map(([value, name]) => ({ value, name }))}
-            onChange={(language) => i18n.changeLanguage(language)}
-          />
         </Stack>
         {!isQuizzing && (
           <QuizStartPanel

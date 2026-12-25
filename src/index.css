@@ -123,6 +123,11 @@ main,
   color: inherit;
 }
 
+.credits.coffee-link {
+  left: auto;
+  right: 20px;
+}
+
 .country-card {
   position: absolute;
   top: 16px;
@@ -155,6 +160,10 @@ main,
     left: 8px;
     bottom: 3px;
     font-size: 10px;
+  }
+
+  .credits.coffee-link {
+    right: 8px;
   }
 }
 

@@ -67,8 +67,11 @@ export const useCamera = (openingArea: PickedArea) => {
   }
 
   const pan = (to: View) => {
-    cancelAnimationFrame(animation.current)
+    stop()
     const getCamera = interpolateZoom(toCamera(view), toCamera(to))
+    const isAlreadyThere = Math.abs(getCamera.duration) < 1
+    if (isAlreadyThere) return
+
     const start = performance.now()
 
     const move = (now: number) => {

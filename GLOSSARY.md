@@ -93,7 +93,7 @@ Country names drawn on the map, on by default and turned off with Show labels in
 _Avoid_: Countries view, learn mode, continent screen
 
 **Language**:
-English or Simplified Chinese (中文), picked from the language dropdown at the bottom right and kept in the browser. It changes the interface and every country, capital, continent and region name. **Quiz history** and **Marks** always store English names, and a **Quiz** accepts answers in either language.
+English or Simplified Chinese (中文), picked from the language dropdown at the top right and kept in the browser. It changes the interface and every country, capital, continent and region name. **Quiz history** and **Marks** always store English names, and a **Quiz** accepts answers in either language.
 _Avoid_: Locale, translation mode
 
 **Area progress card**:

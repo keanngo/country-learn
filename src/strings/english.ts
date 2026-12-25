@@ -138,5 +138,7 @@ export const english = {
   tutorialReady: 'Good luck completing your mastery of the world!',
 
   data: 'Data',
+  source: 'Source',
+  buyMeACoffee: 'Buy me a coffee',
 }
 

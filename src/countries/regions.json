@@ -1,7 +1,7 @@
 [
   {"name":"Eastern Africa","continent":"Africa","bounds":[21.98,-26.86,57.79,18]},
   {"name":"Middle Africa","continent":"Africa","bounds":[6.47,-18.02,31.28,23.45]},
-  {"name":"Northern Africa","continent":"Africa","bounds":[-17,8.67,38.61,37.34]},
+  {"name":"Northern Africa","continent":"Africa","bounds":[-13.17,8.67,38.61,37.34]},
   {"name":"Southern Africa","continent":"Africa","bounds":[11.72,-34.79,32.88,-16.97]},
   {"name":"Western Africa","continent":"Africa","bounds":[-25.34,4.28,15.96,27.29]},
   {"name":"Central Asia","continent":"Asia","bounds":[46.61,35.17,87.32,55.39]},

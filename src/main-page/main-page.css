@@ -1,4 +1,5 @@
 .top-left,
+.top-right,
 .bottom-left,
 .bottom-right {
   position: absolute;
@@ -7,6 +8,11 @@
 .top-left {
   top: 20px;
   left: 20px;
+}
+
+.top-right {
+  top: 20px;
+  right: 20px;
 }
 
 .bottom-left,
@@ -373,6 +379,11 @@
     top: 8px;
     left: 8px;
     gap: 6px;
+  }
+
+  .top-right {
+    top: 8px;
+    right: 8px;
   }
 
   .bottom-left,

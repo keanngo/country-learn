@@ -696,10 +696,10 @@ test.describe('tutorial', () => {
     await page.getByRole('menuitemradio', { name: /^Find on map/ }).click()
 
     await expect(card).toContainText('Start a quiz')
+    await isReady(page)
     await page.getByRole('button', { name: 'Start quiz' }).click()
 
     await expect(card).toContainText('Find Australia')
-    await isReady(page)
     const highlighted = (await page.locator('.tutorial-target').boundingBox())!
     await page.mouse.click(highlighted.x + highlighted.width / 2, highlighted.y + highlighted.height / 2)
 
