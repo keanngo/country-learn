@@ -29,4 +29,9 @@ i18next.use(initReactI18next).init({
   },
 })
 
-i18next.on('languageChanged', (language) => localStorage.setItem(STORAGE_KEY, language))
+document.documentElement.lang = i18next.language
+
+i18next.on('languageChanged', (language) => {
+  localStorage.setItem(STORAGE_KEY, language)
+  document.documentElement.lang = language
+})

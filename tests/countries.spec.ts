@@ -1029,9 +1029,33 @@ test('the language menu translates the app and is remembered', async ({ page }) 
   const land = await findLand(page.getByTestId('BR'))
   await page.mouse.move(land!.x, land!.y)
   await expect(page.locator('.country-card')).toContainText('巴西')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
 
   await page.reload()
   await expect(page.getByRole('button', { name: '开始测验' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-CN')
   await pick(page, '语言', 'English')
   await expect(page.getByRole('button', { name: 'Start quiz' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+})
+
+test('a sudden-death quiz in Chinese', async ({ page }) => {
+  // Makes the quiz ask countries in A to Z order: Afghanistan, Albania.
+  await page.goto('/')
+  await page.evaluate(() => (Math.random = () => 0))
+  await pick(page, 'Language', '中文')
+  await page.getByRole('button', { name: '开始测验' }).click()
+  const input = page.getByLabel('国家名称')
+
+  await expect(page.getByTestId('AF')).toHaveClass(/current/)
+  await input.fill('阿富汗')
+  await input.press('Enter')
+  await expectScore(page, '连续答对 1 个', '最佳 –')
+
+  await expect(page.getByTestId('AL')).toHaveClass(/current/)
+  await input.fill('尼日利亚')
+  await input.press('Enter')
+  await expect(page.locator('.result')).toHaveText('✗ 尼日利亚 → 阿尔巴尼亚')
+  await expect(page.locator('.results-title')).toHaveText('已作答 2 个国家')
+  await expect(page.getByRole('button', { name: '返回地图' })).toBeVisible()
 })
