@@ -61,7 +61,7 @@ export const QuitButton = ({ onQuit }: { onQuit: () => void }) => {
 export const BackToMapButton = ({ onQuit }: { onQuit: () => void }) => {
   const { t } = useTranslation()
   return (
-    <Button className="soft-button" onClick={onQuit}>
+    <Button className="soft-button back-to-map-button" onClick={onQuit}>
       {t('backToMap')}
     </Button>
   )

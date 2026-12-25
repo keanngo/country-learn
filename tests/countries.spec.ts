@@ -673,6 +673,92 @@ test('a shared link opens with its quiz and filters picked, and a score can be s
   await expect(page).toHaveURL('/')
 })
 
+test.describe('tutorial', () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  const isReady = (page: Page) => expect(page.locator('.world-map')).not.toHaveClass(/camera-panning/)
+
+  test('walks a new person through a practice quiz and leaves nothing behind', async ({ page }) => {
+    await page.goto('/')
+    const card = page.locator('.tutorial-card')
+    await expect(card).toContainText('Welcome to Country Learn')
+    await card.getByRole('button', { name: 'Show me' }).click()
+
+    await expect(card).toContainText('Pick an area')
+    await isReady(page)
+    await expect(page.getByRole('button', { name: 'Start quiz' }).click({ timeout: 500 })).rejects.toThrow()
+    await page.locator('[data-area="Oceania"]').click()
+
+    await expect(card).toContainText('Change the quiz type')
+    await page.getByRole('button', { name: 'Quiz type: Sudden death' }).click()
+    await page.getByRole('menuitemradio', { name: /^True or false/ }).click()
+    await expect(card).toContainText('Change the quiz type')
+    await page.getByRole('menuitemradio', { name: /^Find on map/ }).click()
+
+    await expect(card).toContainText('Start a quiz')
+    await page.getByRole('button', { name: 'Start quiz' }).click()
+
+    await expect(card).toContainText('Find Australia')
+    await isReady(page)
+    const highlighted = (await page.locator('.tutorial-target').boundingBox())!
+    await page.mouse.click(highlighted.x + highlighted.width / 2, highlighted.y + highlighted.height / 2)
+
+    await expect(card).toContainText('You know Australia now')
+    await expect(page.getByRole('button', { name: 'Australia: Learnt' })).toBeVisible()
+    await card.getByRole('button', { name: 'Next' }).click()
+
+    await expect(card).toContainText('Click Back to map')
+    await page.getByRole('button', { name: 'Back to map' }).click()
+
+    await expect(card).toContainText('Right-click New Zealand')
+    await isReady(page)
+    const newZealand = (await findLand(page.getByTestId('NZ')))!
+    await page.mouse.click(newZealand.x, newZealand.y, { button: 'right' })
+
+    await expect(card).toContainText('You’re ready')
+    await expect(page.getByTestId('NZ')).toHaveClass(/prioritise/)
+    await card.getByRole('button', { name: 'Done' }).click()
+
+    await expect(card).toHaveCount(0)
+    await expect(page.getByTestId('NZ')).not.toHaveClass(/prioritise/)
+    await expect(page.getByRole('button', { name: 'Quiz type: Sudden death' })).toBeVisible()
+    await expect(page.locator('.match-count')).toHaveText('197 countries')
+    expect(await readLearning(page)).toEqual({ marks: null, quizzes: null, notes: null, bests: null })
+
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Start quiz' })).toBeVisible()
+    await expect(card).toHaveCount(0)
+  })
+
+  test('can be dismissed partway, and does not start with parameters or saved progress', async ({ page }) => {
+    const card = page.locator('.tutorial-card')
+    await page.goto('/?quiz=find-on-map&continent=Asia')
+    await expect(page.getByRole('button', { name: 'Quiz type: Find on map' })).toBeVisible()
+    await expect(card).toHaveCount(0)
+
+    const marks = { Peru: { mark: 'learnt', correctInQuiz: [], updatedAt: '2026-01-01T00:00:00.000Z' } }
+    await page.evaluate((saved) => localStorage.setItem('country-marks', saved), JSON.stringify(marks))
+    await page.goto('/')
+    await expect(page.getByTestId('PE')).toHaveClass(/learnt/)
+    await expect(card).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'Tutorial' }).click()
+    await expect(card).toContainText('Pick an area')
+    await expect(page.getByTestId('PE')).not.toHaveClass(/learnt/)
+    await isReady(page)
+    await page.locator('[data-area="Oceania"]').click()
+    await pick(page, 'Quiz type', 'Find on map')
+    await page.getByRole('button', { name: 'Start quiz' }).click()
+    await expect(card).toContainText('Find Australia')
+    await card.getByRole('button', { name: 'Dismiss' }).click()
+
+    await expect(card).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Start quiz' })).toBeVisible()
+    await expect(page.getByTestId('PE')).toHaveClass(/learnt/)
+    expect((await readLearning(page)).marks).toEqual(marks)
+  })
+})
+
 test('a continent is mastered after a perfect Sudden death and a perfect Name them all', async ({ page }) => {
   await page.goto('/')
   const southAmerica = countries.filter(({ continent }) => continent === 'South America')

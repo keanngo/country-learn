@@ -41,7 +41,7 @@ const AreaProgressCard = ({ area, marks, isMastered, isSelected, onSelect }: Are
   const { learnt, total } = countLearnt(marks, area)
   const percent = (learnt / total) * 100
   return (
-    <button className="area-progress-card" aria-pressed={isSelected} onClick={() => onSelect(area)}>
+    <button className="area-progress-card" data-area={area} aria-pressed={isSelected} onClick={() => onSelect(area)}>
       {isMastered && <Shimmer />}
       <span className="area-name">{area === '' ? t('world') : t(area, { ns: 'continents' })}</span>
       <span className="area-learnt">

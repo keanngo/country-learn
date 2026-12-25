@@ -56,6 +56,10 @@ _Avoid_: Dot, pin, marker
 A link to the app that carries a quiz type and its filters, not the questions. Opening it shows the main page with them picked, ready for Start quiz. The Share button copies it with "Try this out!" before a quiz, or with your **Score** after one. On a phone it opens the share menu. There is no Share button after a **Retry incorrect**.
 _Avoid_: Challenge, invite
 
+**Tutorial**:
+A short walk through the real app: pick Oceania, change the quiz type to Find on map, play a practice **Find-on-map quiz** that asks only Australia, see its **Mark**, then prioritise New Zealand. Only the highlighted thing can be clicked, and nothing in it is saved. It starts by itself on the plain address, with no **Shared link**, when the browser has no saved progress and it has not been finished or dismissed before. The Tutorial button starts it any time outside a quiz.
+_Avoid_: Tour, onboarding, how to
+
 **True-or-false quiz**:
 A **Quiz** that jumps to one country at a time and asks whether a name is its name, until a wrong answer or every matching country is answered. Half the names are real, and the rest are **False names**. Its **Score** is how many were right in a row, and it has its own **Best**.
 _Avoid_: Yes-or-no quiz

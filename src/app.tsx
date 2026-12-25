@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Button, Stack, Title } from '@mantine/core'
 import { areas, countries, type Area, type Country } from './countries/countries'
 import { CountryNames } from './country-names'
-import { DEFAULT_FILTERS, getMatchingCountries, type Filters } from './country-filters'
+import { getMatchingCountries, type Filters } from './country-filters'
 import { CountryByCountryBar } from './quiz/country-by-country/country-by-country-bar'
 import { NameThemAllBar } from './quiz/name-them-all/name-them-all-bar'
 import { CountryNumbers } from './quiz/country-by-country/country-numbers'
@@ -12,7 +12,7 @@ import { TrueOrFalseBar } from './quiz/true-or-false/true-or-false-bar'
 import { isMastered } from './quiz/mastery'
 import { QUIZ_TYPE_NAMES, QuizType } from './quiz/quiz'
 import { QuizHeading } from './quiz/quiz-heading'
-import { getShareLink, readShareLink } from './quiz/share-link'
+import { DEFAULT_QUIZ_CHOICES, getShareLink, readShareLink } from './quiz/share-link'
 import { useCountryByCountry } from './quiz/country-by-country/use-country-by-country'
 import { useFindOnMap } from './quiz/find-on-map/use-find-on-map'
 import { useNameThemAll } from './quiz/name-them-all/use-name-them-all'
@@ -26,30 +26,32 @@ import { ResultsCard } from './quiz/results-card'
 import { TinyCountryRings } from './quiz/tiny-country-rings'
 import { MapAreaProgressCards, SelectedAreaProgressCards } from './main-page/area-progress-cards'
 import { DisplayOptions } from './main-page/display-options'
-import { LanguageIcon, LearningIcon, NoteIcon } from './main-page/icons'
+import { LanguageIcon, LearningIcon, NoteIcon, TutorialIcon } from './main-page/icons'
 import { ButtonDropdownMenu } from './main-page/button-dropdown-menu'
 import { QuizStartPanel } from './main-page/quiz-start-panel'
 import './main-page/main-page.css'
 import { getMark, loadMarks, Mark, prioritise, restoreMark, storeMarks, type MarkEntry, type Marks } from './marks'
 import { useTranslation } from 'react-i18next'
 import { LANGUAGE_NAMES } from './i18n'
-import { DEFAULT_QUIZ_SIZE } from './settings'
 import { NoteLayer } from './map-notes'
 import { useNotes } from './hooks/use-notes'
 import { useCamera } from './hooks/use-camera'
+import { TutorialTarget } from './tutorial/tutorial-target'
+import { useTutorial } from './tutorial/use-tutorial'
 import { WorldMap } from './world-map'
 
 export const App = () => {
   // lets have app hold most the state that is passed between components
   const [hoveredCountry, setHoveredCountry] = useState<Country | null>(null)
-  const [sharedQuiz] = useState(readShareLink)
-  const [quizType, setQuizType] = useState<QuizType>(sharedQuiz?.quizType ?? QuizType.SuddenDeath)
+  const { startTutorial, practiceCountries } = useTutorial()
+  const [openingQuizChoices] = useState(() => readShareLink() ?? DEFAULT_QUIZ_CHOICES)
+  const [quizType, setQuizType] = useState(openingQuizChoices.quizType)
   const [isShowingNames, setIsShowingNames] = useState(true)
   const [isShowingAreaProgressCards, setIsShowingAreaProgressCards] = useState(true)
   const [isShowingCountryCard, setIsShowingCountryCard] = useState(true)
   const [isShowingHoverDuringQuiz, setIsShowingHoverDuringQuiz] = useState(false)
-  const [filters, setFilters] = useState<Filters>(sharedQuiz?.filters ?? DEFAULT_FILTERS)
-  const [quizSize, setQuizSize] = useState<number | string>(sharedQuiz?.quizSize ?? DEFAULT_QUIZ_SIZE)
+  const [filters, setFilters] = useState(openingQuizChoices.filters)
+  const [quizSize, setQuizSize] = useState<number | string>(openingQuizChoices.quizSize)
   const [isViewingLearning, setIsViewingLearning] = useState(false)
   const [marks, setMarks] = useState(loadMarks)
   // the latest right-click, which right-clicking the same country again undoes
@@ -61,6 +63,7 @@ export const App = () => {
   useEffect(() => window.history.replaceState(null, '', '/'), [])
 
   const matchingCountries = getMatchingCountries(filters)
+  const quizCountries = practiceCountries ?? matchingCountries
   const size = Number(quizSize)
   const shareLink = getShareLink({ quizType, filters, quizSize: size })
   const bests = useBests(filters)
@@ -72,7 +75,7 @@ export const App = () => {
   }
 
   const markChanges = useMarkChanges(marks, changeMarks)
-  const quizSetup = { countries: matchingCountries, size, filters, marks, camera, bests, markChanges, history }
+  const quizSetup = { countries: quizCountries, size, filters, marks, camera, bests, markChanges, history }
   // hooks
   // each quiz type's .quiz is the quiz on screen, still being played or showing its results; null when there is none
   const countryByCountry = useCountryByCountry(quizSetup)
@@ -197,6 +200,7 @@ export const App = () => {
               {!isQuizzing && isShowingNames && <CountryNames countries={matchingCountries} />}
               {!isQuizzing && isShowingAreaProgressCards && <MapAreaProgressCards selected={filters.continent} marks={marks} masteredAreas={masteredAreas} onSelect={selectArea} />}
               <NoteLayer notes={notes} />
+              <TutorialTarget />
             </>
           }
           onHover={setHoveredCountry}
@@ -252,12 +256,21 @@ export const App = () => {
             {t('addNote')}
           </Button>
           <Button
-            className="corner-button"
+            className="corner-button learning-button"
             aria-label={t('viewLearning')}
             leftSection={<LearningIcon />}
             onClick={() => setIsViewingLearning(true)}
           >
             {t('viewLearning')}
+          </Button>
+          <Button
+            className="corner-button"
+            aria-label={t('tutorial')}
+            leftSection={<TutorialIcon />}
+            disabled={isQuizzing}
+            onClick={startTutorial}
+          >
+            {t('tutorial')}
           </Button>
           <ButtonDropdownMenu
             className="corner-button"

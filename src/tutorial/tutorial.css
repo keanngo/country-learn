@@ -1,0 +1,14 @@
+.tutorial-card {
+  padding: 18px 20px 16px;
+  border: 0;
+  border-radius: 16px;
+}
+
+.tutorial-navigation {
+  display: none;
+}
+
+.tutorial-target {
+  fill: none;
+  pointer-events: none;
+}

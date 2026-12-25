@@ -3,6 +3,7 @@ import { useClipboard } from '@mantine/hooks'
 import { useTranslation } from 'react-i18next'
 import { ShareIcon } from '../main-page/icons'
 import { COPIED_MESSAGE_MS } from '../settings'
+import { isTouchScreen } from '../utils/is-touch-screen'
 
 type ShareButtonProps = {
   message: string
@@ -15,8 +16,7 @@ export const ShareButton = ({ message, link, disabled }: ShareButtonProps) => {
   const clipboard = useClipboard({ timeout: COPIED_MESSAGE_MS })
 
   const share = () => {
-    const isTouchScreen = window.matchMedia('(pointer: coarse)').matches
-    if (isTouchScreen) navigator.share({ text: message, url: link }).catch(() => {})
+    if (isTouchScreen()) navigator.share({ text: message, url: link }).catch(() => {})
     else clipboard.copy(`${message} ${link}`)
   }
 

@@ -5,6 +5,12 @@ import { QuizType } from './quiz'
 
 type QuizChoices = { quizType: QuizType; filters: Filters; quizSize: number }
 
+export const DEFAULT_QUIZ_CHOICES: QuizChoices = {
+  quizType: QuizType.SuddenDeath,
+  filters: DEFAULT_FILTERS,
+  quizSize: DEFAULT_QUIZ_SIZE,
+}
+
 export const getShareLink = ({ quizType, filters, quizSize }: QuizChoices) => {
   const { continent, region, population, bestKnownCount } = filters
   const link = new URL('/', window.location.origin)

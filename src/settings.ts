@@ -48,4 +48,6 @@ export const COPIED_MESSAGE_MS = 2000
 
 export const NOTE_ICON_SIZE = 12
 
+export const TUTORIAL_CARD_WIDTH = 260
+
 export const SHADE_STEP = 0.15

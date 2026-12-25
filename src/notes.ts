@@ -1,3 +1,5 @@
+import { getStorage } from './storage'
+
 const STORAGE_KEY = 'map-notes'
 
 export type Note = {
@@ -7,11 +9,11 @@ export type Note = {
   savedAt: string
 }
 
-export const loadNotes = (): Note[] => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+export const loadNotes = (): Note[] => JSON.parse(getStorage().getItem(STORAGE_KEY) ?? '[]')
 
-export const storeNotes = (notes: Note[]) => localStorage.setItem(STORAGE_KEY, JSON.stringify(notes))
+export const storeNotes = (notes: Note[]) => getStorage().setItem(STORAGE_KEY, JSON.stringify(notes))
 
-export const clearNotes = () => localStorage.removeItem(STORAGE_KEY)
+export const clearNotes = () => getStorage().removeItem(STORAGE_KEY)
 
 export const createNote = (position: Note['position']): Note => ({
   id: crypto.randomUUID(),

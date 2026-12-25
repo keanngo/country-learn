@@ -2,6 +2,7 @@ import { LAST_STOP, type Filters } from '../country-filters'
 import { POPULATION_STOPS } from '../settings'
 import type { Country } from '../countries/countries'
 import { QUIZ_TYPE_NAMES, type Quiz, type QuizType } from './quiz'
+import { getStorage } from '../storage'
 
 const STORAGE_KEY = 'quiz-history'
 
@@ -21,9 +22,9 @@ export type QuizRecord = {
   wrong: string[]
 }
 
-export const loadQuizHistory = (): QuizRecord[] => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+export const loadQuizHistory = (): QuizRecord[] => JSON.parse(getStorage().getItem(STORAGE_KEY) ?? '[]')
 
-export const storeQuizHistory = (history: QuizRecord[]) => localStorage.setItem(STORAGE_KEY, JSON.stringify(history))
+export const storeQuizHistory = (history: QuizRecord[]) => getStorage().setItem(STORAGE_KEY, JSON.stringify(history))
 
 export const mergeQuizHistory = (history: QuizRecord[], imported: QuizRecord[]) => {
   if (!Array.isArray(imported)) throw new Error('Not a list of quizzes')

@@ -90,7 +90,7 @@ export const QuizStartPanel = ({
   return (
     <Paper className="quiz-start-panel" shadow="md">
       <ButtonDropdownMenu
-        className="soft-button"
+        className="soft-button quiz-type-button"
         label={t('quizType')}
         value={quizType}
         optionPadding={12}

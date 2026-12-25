@@ -1,5 +1,6 @@
 import type { Filters } from '../country-filters'
 import { toRecordFilters, type QuizRecord } from './quiz-history'
+import { getStorage } from '../storage'
 
 const STORAGE_KEY = 'quiz-bests'
 
@@ -9,11 +10,11 @@ type BestRecord = { type: string; filters: RecordFilters; best: number; quizId: 
 
 export type Bests = BestRecord[]
 
-export const loadBests = (): Bests => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+export const loadBests = (): Bests => JSON.parse(getStorage().getItem(STORAGE_KEY) ?? '[]')
 
-export const storeBests = (bests: Bests) => localStorage.setItem(STORAGE_KEY, JSON.stringify(bests))
+export const storeBests = (bests: Bests) => getStorage().setItem(STORAGE_KEY, JSON.stringify(bests))
 
-export const clearBests = () => localStorage.removeItem(STORAGE_KEY)
+export const clearBests = () => getStorage().removeItem(STORAGE_KEY)
 
 const isSameFilters = (a: RecordFilters, b: RecordFilters) =>
   a.continent === b.continent &&

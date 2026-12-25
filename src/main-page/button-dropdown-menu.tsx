@@ -38,6 +38,7 @@ export const ButtonDropdownMenu = <Value extends string>({
           <Fragment key={option.value}>
             <Menu.RadioItem
               value={option.value}
+              data-option={option.value}
               py={optionPadding}
               closeMenuOnClick
               rightSection={

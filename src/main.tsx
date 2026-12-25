@@ -7,12 +7,15 @@ import 'flag-icons/css/flag-icons.min.css'
 import './index.css'
 import './i18n'
 import { App } from './app'
+import { TutorialProvider } from './tutorial/tutorial-provider'
 import { theme } from './theme'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MantineProvider theme={theme}>
-      <App />
+      <TutorialProvider>
+        <App />
+      </TutorialProvider>
     </MantineProvider>
   </StrictMode>,
 )

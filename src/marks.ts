@@ -1,4 +1,5 @@
 import type { Country } from './countries/countries'
+import { getStorage } from './storage'
 
 const STORAGE_KEY = 'country-marks'
 
@@ -35,11 +36,11 @@ const convertOldEntry = (entry: MarkEntry | OldMarkEntry): MarkEntry =>
 const convertOldMarks = (marks: Record<string, MarkEntry | OldMarkEntry>): Marks =>
   Object.fromEntries(Object.entries(marks).map(([name, entry]) => [name, convertOldEntry(entry)]))
 
-export const loadMarks = (): Marks => convertOldMarks(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}'))
+export const loadMarks = (): Marks => convertOldMarks(JSON.parse(getStorage().getItem(STORAGE_KEY) ?? '{}'))
 
-export const storeMarks = (marks: Marks) => localStorage.setItem(STORAGE_KEY, JSON.stringify(marks))
+export const storeMarks = (marks: Marks) => getStorage().setItem(STORAGE_KEY, JSON.stringify(marks))
 
-export const clearMarks = () => localStorage.removeItem(STORAGE_KEY)
+export const clearMarks = () => getStorage().removeItem(STORAGE_KEY)
 
 export const getMarkProgress = (marks: Marks, country: Country): MarkProgress => marks[country.name] ?? NOT_STARTED
 
