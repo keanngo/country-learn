@@ -19,7 +19,7 @@ import { StarIcon } from '../main-page/icons'
 import { clearMarks, getMark, Mark, MARK_COLORS, mergeMarks, type Marks } from '../marks'
 import { clearNotes, mergeNotes, type Note } from '../notes'
 import { COPIED_MESSAGE_MS, LEARNING_RING_SIZE, LEARNING_RING_THICKNESS } from '../settings'
-import { countAttempts, isMastered, MASTERY_CRITERIA } from './mastery'
+import { countAttempts, countCriteriaMet, isMastered, MASTERY_CRITERIA } from './mastery'
 import { QUIZ_TYPE_NAMES, QuizType } from './quiz'
 import { mergeQuizHistory, type QuizRecord } from './quiz-history'
 import { clearBests, mergeBests, type Bests } from './bests'
@@ -120,7 +120,10 @@ const MasteryTable = ({ marks, quizzes }: { marks: Marks; quizzes: QuizRecord[] 
     <Table className="mastery-table" mt="md" fz="inherit" verticalSpacing={3} borderColor="ink.0" tabularNums>
       <Table.Thead c="ink.4">
         <Table.Tr>
-          <Table.Th fw={400}>{t('mastery')}</Table.Th>
+          <Table.Th fw={400}>{t('area')}</Table.Th>
+          <Table.Th fw={400} ta="center">
+            {t('mastery')}
+          </Table.Th>
           <Table.Th fw={400} ta="center">
             {t('attempts')}
           </Table.Th>
@@ -134,11 +137,15 @@ const MasteryTable = ({ marks, quizzes }: { marks: Marks; quizzes: QuizRecord[] 
       <Table.Tbody>
         {areas.map((area) => (
           <Table.Tr key={area} data-area={area}>
-            <Table.Td>
-              <Group gap={4}>
-                {area === '' ? t('world') : t(area, { ns: 'continents' })}
-                {isMastered({ marks, quizzes }, area) && <StarIcon />}
-              </Group>
+            <Table.Td>{area === '' ? t('world') : t(area, { ns: 'continents' })}</Table.Td>
+            <Table.Td ta="center">
+              {isMastered({ marks, quizzes }, area) ? (
+                <span role="img" aria-label={t('mastered')}>
+                  <StarIcon />
+                </span>
+              ) : (
+                `${countCriteriaMet({ marks, quizzes }, area)}/${MASTERY_CRITERIA.length}`
+              )}
             </Table.Td>
             <Table.Td ta="center">{countAttempts(quizzes, area)}</Table.Td>
             {MASTERY_CRITERIA.map(({ name, count }) => (

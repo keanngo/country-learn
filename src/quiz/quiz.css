@@ -293,6 +293,10 @@
   font-weight: 500;
 }
 
+.mastery-table .star {
+  vertical-align: middle;
+}
+
 .missed-label {
   margin-left: 4px;
   color: var(--mantine-color-red-7);

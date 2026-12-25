@@ -105,7 +105,7 @@ A continent, or the world, is mastered while it meets all three criteria: every 
 _Avoid_: Completed, finished, perfect
 
 **Mastery table**:
-The table in View learning with the three criteria for **Mastered**: the number of **Learnt** countries, and the most you got right in one **Sudden-death quiz** and in one **Find-on-map quiz** for the world and each continent, such as 9/54, and a star beside each **Mastered** one. Attempts counts the finished quizzes of those two quiz types with that area picked, leaving out any with extra filters and every **Retry incorrect**.
+The table in View learning with the three criteria for **Mastered**: the number of **Learnt** countries, and the most you got right in one **Sudden-death quiz** and in one **Find-on-map quiz** for the world and each continent, such as 9/54. Its Mastery column counts the criteria met, such as 2/3, and shows a star once the area is **Mastered**. Attempts counts the finished quizzes of those two quiz types with that area picked, leaving out any with extra filters and every **Retry incorrect**.
 _Avoid_: Progress table, bests table
 
 **Continent box**:

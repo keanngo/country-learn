@@ -40,5 +40,7 @@ export const MASTERY_CRITERIA: MasteryCriterion[] = [
   })),
 ]
 
-export const isMastered = (learning: Learning, area: Area) =>
-  MASTERY_CRITERIA.every(({ count }) => count(learning, area) === getCountriesIn(area).length)
+export const countCriteriaMet = (learning: Learning, area: Area) =>
+  MASTERY_CRITERIA.filter(({ count }) => count(learning, area) === getCountriesIn(area).length).length
+
+export const isMastered = (learning: Learning, area: Area) => countCriteriaMet(learning, area) === MASTERY_CRITERIA.length

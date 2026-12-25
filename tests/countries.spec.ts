@@ -855,7 +855,7 @@ test('a continent is mastered after a perfect Sudden death and Find on map, whil
   }
   await page.getByRole('button', { name: 'Back to map' }).click()
   await expect(card).toHaveText('South America12/12')
-  await expectMastery('South America112/1212/120/12', 0)
+  await expectMastery('South America2/3112/1212/120/12', 0)
 
   await pick(page, 'Quiz type', 'Find on map')
   await page.getByRole('button', { name: 'Start quiz' }).click()
@@ -878,7 +878,7 @@ test('a continent is mastered after a perfect Sudden death and Find on map, whil
   const brazil = (await findLand(page.getByTestId('BR')))!
   await page.mouse.click(brazil.x, brazil.y, { button: 'right' })
   await expect(page.locator('.map-area-progress-card').filter({ hasText: 'South America' })).toHaveText('South America11/12')
-  await expectMastery('South America211/1212/1212/12', 0)
+  await expectMastery('South America2/3211/1212/1212/12', 0)
 })
 
 test('a finished quiz shows in View learning after a reload', async ({ page, context }) => {
