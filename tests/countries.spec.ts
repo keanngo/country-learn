@@ -128,28 +128,28 @@ test('area progress cards select an area, highlight it and count learnt countrie
   await page.reload()
   const map = page.locator('.world-map')
   const mapCards = page.locator('.map-area-progress-card')
-  const selectedCards = page.locator('.bottom-left .area-progress-card')
+  const worldCard = page.locator('.bottom-left .area-progress-card')
   const highlighted = page.locator('.country.matching')
 
   await expect(mapCards).toHaveCount(6)
-  await expect(selectedCards).toHaveText(['World1/197'])
+  await expect(worldCard).toHaveText(['World1/197'])
   await expect(highlighted).toHaveCount(0)
 
   await mapCards.filter({ hasText: 'South America' }).getByRole('button').click()
   await expect(map).not.toHaveClass(/camera-panning/)
-  await expect(selectedCards).toHaveText(['South America1/12', 'World1/197'])
+  await expect(worldCard).toHaveText(['World1/197'])
   await expect(mapCards).toHaveCount(0)
   await expect(highlighted).toHaveCount(11)
 
-  await selectedCards.last().click()
+  await worldCard.click()
   await expect(map).not.toHaveClass(/camera-panning/)
-  await expect(selectedCards).toHaveText(['World1/197'])
+  await expect(worldCard).toHaveText(['World1/197'])
   await expect(mapCards).toHaveCount(6)
   await expect(highlighted).toHaveCount(0)
 
   await setDisplayOption(page, 'Show continent progress', false)
   await expect(mapCards).toHaveCount(0)
-  await expect(selectedCards).toHaveText(['World1/197'])
+  await expect(worldCard).toHaveText(['World1/197'])
 })
 
 test('Show country details hides the card on hover when unticked', async ({ page }) => {
@@ -633,6 +633,20 @@ test('tiny countries left in Find on map and Name them all get a ring to click',
   await expect(ring('SM')).toHaveCount(0)
 })
 
+test('clicking Qatar under the ring round Bahrain picks Qatar', async ({ page }) => {
+  await page.goto('/')
+  await pick(page, 'Area', 'Asia')
+  await expect(page.locator('.world-map')).not.toHaveClass(/camera-panning/)
+  await page.evaluate(() => (Math.random = () => 0))
+  await pick(page, 'Quiz type', 'Find on map')
+  await page.getByRole('button', { name: 'Start quiz' }).click()
+  await expect(page.getByTestId('ring-BH')).toBeVisible()
+
+  const qatar = (await page.getByTestId('QA').boundingBox())!
+  await page.mouse.click(qatar.x + qatar.width / 2, qatar.y + qatar.height / 2)
+  await expect(page.locator('.result')).toContainText('✗ Qatar')
+})
+
 test('a shared link opens with its quiz and filters picked, and a score can be shared', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   const share = async () => {
@@ -834,7 +848,8 @@ test.describe('tutorial', () => {
 test('a continent is mastered after a perfect Sudden death and Find on map, while all its countries are learnt', async ({ page }) => {
   await page.goto('/')
   const southAmerica = countries.filter(({ continent }) => continent === 'South America')
-  const card = page.locator('.bottom-left .area-progress-card').first()
+  const card = page.locator('.map-area-progress-card').filter({ hasText: 'South America' })
+  const worldCard = page.locator('.bottom-left .area-progress-card')
   const input = page.getByLabel('Country name')
   const masteryRow = page.locator('.mastery-table tr').filter({ hasText: 'South America' })
   const expectMastery = async (text: string, numStars: number) => {
@@ -854,9 +869,11 @@ test('a continent is mastered after a perfect Sudden death and Find on map, whil
     await expect(page.locator('.country.current').or(page.getByRole('button', { name: 'Back to map' })).first()).toBeVisible()
   }
   await page.getByRole('button', { name: 'Back to map' }).click()
+  await worldCard.click()
   await expect(card).toHaveText('South America12/12')
   await expectMastery('South America2/3112/1212/120/12', 0)
 
+  await pick(page, 'Area', 'South America')
   await pick(page, 'Quiz type', 'Find on map')
   await page.getByRole('button', { name: 'Start quiz' }).click()
   await expect(page.locator('.world-map')).not.toHaveClass(/camera-panning/)
@@ -868,16 +885,17 @@ test('a continent is mastered after a perfect Sudden death and Find on map, whil
     await expect(page.locator('.asked-name').filter({ hasText: asked })).toHaveCount(0)
   }
   await page.getByRole('button', { name: 'Back to map' }).click()
+  await worldCard.click()
   await expect(card).toHaveText('South AmericaMastered')
   await expectMastery('South America212/1212/1212/12', 1)
 
   await page.reload()
-  await expect(page.locator('.map-area-progress-card').filter({ hasText: 'South America' })).toHaveText('South AmericaMastered')
-  await expect(page.locator('.bottom-left .area-progress-card')).toHaveText(['World12/197'])
+  await expect(card).toHaveText('South AmericaMastered')
+  await expect(worldCard).toHaveText('World12/197')
 
   const brazil = (await findLand(page.getByTestId('BR')))!
   await page.mouse.click(brazil.x, brazil.y, { button: 'right' })
-  await expect(page.locator('.map-area-progress-card').filter({ hasText: 'South America' })).toHaveText('South America11/12')
+  await expect(card).toHaveText('South America11/12')
   await expectMastery('South America2/3211/1212/1212/12', 0)
 })
 
@@ -967,7 +985,7 @@ test('a name-them-all quiz on one region', async ({ page }) => {
   await expect(page.locator('.match-count')).toHaveText('46 countries')
   await pickRegion(page, 'Western Europe')
   await expect(page.getByRole('button', { name: 'Area: Western Europe' })).toBeVisible()
-  await page.locator('.bottom-left .area-progress-card').first().click()
+  await pickRegion(page, 'All regions')
   await expect(page.getByRole('button', { name: 'Area: Europe' })).toBeVisible()
   await expect(page.locator('.match-count')).toHaveText('46 countries')
 })

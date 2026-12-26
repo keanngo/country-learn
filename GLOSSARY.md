@@ -49,7 +49,7 @@ A **Quiz** that shows a country name and asks you to click that country on the m
 _Avoid_: Click quiz, locate quiz
 
 **Tiny country ring**:
-The orange ring round a **Country** still to answer in a **Find-on-map quiz** or a **Name-them-all quiz** when its largest piece of land is under 5 pixels on the whole-world view. Clicking the ring is the same as clicking the country. It goes away once the country is answered, or once you zoom in until its land is as big as the ring.
+The orange ring round a **Country** still to answer in a **Find-on-map quiz** or a **Name-them-all quiz** when its largest piece of land is under 5 pixels on the whole-world view. Clicking the ring picks the country still to answer whose centre is closest, since a ring can cover a neighbour, such as Bahrain’s over Qatar. It goes away once the country is answered, or once you zoom in until its land is as big as the ring.
 _Avoid_: Dot, pin, marker
 
 **Shared link**:
@@ -97,7 +97,7 @@ English or Simplified Chinese (中文), picked from the language dropdown at the
 _Avoid_: Locale, translation mode
 
 **Area progress card**:
-The card for the world or one continent on the main page, with its name and a bar and count of **Learnt** countries, or a star and the word Mastered once the area is **Mastered**. Clicking it picks that area for the **Quiz** and zooms to it. The picked one sits at the bottom left above World. Show continent progress in Display options hides the ones on the map.
+The card for the world or one continent on the main page, with its name and a bar and count of **Learnt** countries, or a star and the word Mastered once the area is **Mastered**. Clicking it picks that area for the **Quiz** and zooms to it. World sits at the bottom left. The continents sit on the map, the picked one in orange, and fade out as you zoom in. Show continent progress in Display options hides them.
 _Avoid_: Area label, continent bubble, badge
 
 **Mastered**:

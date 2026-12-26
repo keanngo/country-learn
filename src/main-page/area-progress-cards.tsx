@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Center, Group, Progress, Text, UnstyledButton } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 import { Marker, useZoomPanContext } from 'react-simple-maps'
 import { continents, getCountriesIn, type Area, type Continent } from '../countries/countries'
@@ -35,25 +36,26 @@ const AreaProgressCard = ({ area, marks, isMastered, isSelected, onSelect }: Are
   const { t } = useTranslation()
   const learnt = countLearnt(marks, area)
   const total = getCountriesIn(area).length
-  const percent = (learnt / total) * 100
   return (
-    <button className="area-progress-card" data-area={area} aria-pressed={isSelected} onClick={() => onSelect(area)}>
+    <UnstyledButton className="area-progress-card" data-area={area} aria-pressed={isSelected} onClick={() => onSelect(area)}>
       {isMastered && <Shimmer />}
-      <span className="area-name">{area === '' ? t('world') : t(area, { ns: 'continents' })}</span>
-      <span className="area-learnt">
+      <Text span inherit className="area-name">
+        {area === '' ? t('world') : t(area, { ns: 'continents' })}
+      </Text>
+      <Group className="area-learnt" wrap="nowrap">
         {isMastered ? (
-          <span className="mastered-label">
+          <Group gap="0.35em" wrap="nowrap">
             <StarIcon />
             {t('mastered')}
-          </span>
+          </Group>
         ) : (
           <>
-            <span className="learnt-bar" style={{ background: `linear-gradient(to right, var(--mantine-color-green-7) ${percent}%, var(--mantine-color-ink-1) ${percent}%)` }} />
+            <Progress className="learnt-bar" value={(learnt / total) * 100} color="green.7" bg="ink.1" radius="xl" flex={1} aria-hidden />
             {learnt}/{total}
           </>
         )}
-      </span>
-    </button>
+      </Group>
+    </UnstyledButton>
   )
 }
 
@@ -64,13 +66,8 @@ type AreaProgressCardsProps = {
   onSelect: (area: Area) => void
 }
 
-export const SelectedAreaProgressCards = ({ selected, marks, masteredAreas, onSelect }: AreaProgressCardsProps) => (
-  <>
-    {selected !== '' && (
-      <AreaProgressCard key={selected} area={selected} marks={marks} isMastered={masteredAreas.includes(selected)} isSelected onSelect={onSelect} />
-    )}
-    <AreaProgressCard area="" marks={marks} isMastered={masteredAreas.includes('')} isSelected={selected === ''} onSelect={onSelect} />
-  </>
+export const WorldProgressCard = ({ selected, marks, masteredAreas, onSelect }: AreaProgressCardsProps) => (
+  <AreaProgressCard area="" marks={marks} isMastered={masteredAreas.includes('')} isSelected={selected === ''} onSelect={onSelect} />
 )
 
 export const MapAreaProgressCards = ({ selected, marks, masteredAreas, onSelect }: AreaProgressCardsProps) => {
@@ -78,21 +75,19 @@ export const MapAreaProgressCards = ({ selected, marks, masteredAreas, onSelect 
   const mapScale = useMapScale()
   if (mapScale === 0 || zoom > AREA_PROGRESS_CARD_MAX_ZOOM) return null
 
-  return continents
-    .filter(({ name }) => name !== selected)
-    .map(({ name }) => (
-      <Marker key={name} coordinates={CARD_POSITIONS[name]}>
-        <foreignObject
-          className="map-area-progress-card"
-          x={-CARD_SPACE.width / 2}
-          y={-CARD_SPACE.height / 2}
-          {...CARD_SPACE}
-          transform={`scale(${1 / zoom / mapScale})`}
-        >
-          <div>
-            <AreaProgressCard area={name} marks={marks} isMastered={masteredAreas.includes(name)} isSelected={false} onSelect={onSelect} />
-          </div>
-        </foreignObject>
-      </Marker>
-    ))
+  return continents.map(({ name }) => (
+    <Marker key={name} coordinates={CARD_POSITIONS[name]}>
+      <foreignObject
+        className="map-area-progress-card"
+        x={-CARD_SPACE.width / 2}
+        y={-CARD_SPACE.height / 2}
+        {...CARD_SPACE}
+        transform={`scale(${1 / zoom / mapScale})`}
+      >
+        <Center h="100%">
+          <AreaProgressCard area={name} marks={marks} isMastered={masteredAreas.includes(name)} isSelected={name === selected} onSelect={onSelect} />
+        </Center>
+      </foreignObject>
+    </Marker>
+  ))
 }

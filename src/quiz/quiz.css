@@ -521,7 +521,7 @@
   stroke-width: 3;
 }
 
-.finding .tiny-country-ring:hover .ring {
+.finding .ring.pointed-at {
   fill: var(--mantine-color-orange-7);
 }
 

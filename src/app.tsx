@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Button, Stack, Title } from '@mantine/core'
+import { Box, Button, Stack, Title } from '@mantine/core'
 import { areas, countries, type Area, type Country } from './countries/countries'
 import { CountryNames } from './country-names'
 import { getMatchingCountries, type Filters } from './country-filters'
@@ -24,7 +24,7 @@ import { useQuizHistory } from './quiz/use-quiz-history'
 import { LearningPopup } from './quiz/learning-popup'
 import { ResultsCard } from './quiz/results-card'
 import { TinyCountryRings } from './quiz/tiny-country-rings'
-import { MapAreaProgressCards, SelectedAreaProgressCards } from './main-page/area-progress-cards'
+import { MapAreaProgressCards, WorldProgressCard } from './main-page/area-progress-cards'
 import { DisplayOptions } from './main-page/display-options'
 import { LanguageIcon, LearningIcon, NoteIcon } from './main-page/icons'
 import { ButtonDropdownMenu } from './main-page/button-dropdown-menu'
@@ -230,9 +230,9 @@ export const App = () => {
           )}
         </Stack>
         {!isQuizzing && (
-          <Stack className="bottom-left" gap={8}>
-            <SelectedAreaProgressCards selected={filters.continent} marks={marks} masteredAreas={masteredAreas} onSelect={selectArea} />
-          </Stack>
+          <Box className="bottom-left">
+            <WorldProgressCard selected={filters.continent} marks={marks} masteredAreas={masteredAreas} onSelect={selectArea} />
+          </Box>
         )}
         {markChanges.answered.length > 0 && <ResultsCard markChanges={markChanges} />}
         <Stack className="top-right" gap={8}>
